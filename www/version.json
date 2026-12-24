@@ -1,5 +1,5 @@
 {
- "version": "1.9.0",
+ "version": "1.10.0",
  "base": "https://qapinext-john.github.io/atlas-corps/",
  "apkMin": 1,
  "files": {
@@ -8,8 +8,8 @@
    "s": 12774
   },
   "app.js": {
-   "h": "b4823f67f10f8652addb574d3689487d3e835d78c599442adb5b70038cb68a8c",
-   "s": 57687
+   "h": "44b8ddb54342c865a3ffc5f6b59ce588d62a3848a743311dc7910df3b1c3cc86",
+   "s": 59777
   },
   "arteres.json": {
    "h": "bf743723c1d6d2823ee8a663d855c4f1cc02f6b36b452e7c0f9816664846754e",
@@ -60,8 +60,8 @@
    "s": 62470
   },
   "fiches.json": {
-   "h": "5edc147b8e302612eebfc768feffcfff1d4a80747fba9f027e6a2d6442d49dfe",
-   "s": 196578
+   "h": "19976797e6fdaacf87afe3cd9ce27944a321892001a76142c0422a5cfbb4f58c",
+   "s": 205823
   },
   "fonts/alegreya-latin-600-normal.woff2": {
    "h": "613096d65a0b482ba1576510fcbed26db985c67aaa76d76b233321e75d1ff1ba",
@@ -88,12 +88,12 @@
    "s": 2391943
   },
   "index.html": {
-   "h": "7c239bf1f3e195a03ea922e8d0390ea854252bfa949249d19f6500a88026ee87",
-   "s": 12101
+   "h": "c65c6af0ea8da2ea1881a7d762aad98d39ebd8e8245b536f3c47d0b863c20202",
+   "s": 12057
   },
   "index.json": {
-   "h": "7bafc523872c4a525966fb0664225c91b08fd0d2a6b1e01b3ea9df51adf2c0db",
-   "s": 67218
+   "h": "ed9b8c71afcf57b8143680b14607398fe190e0a11fccbf07e09421cad8a84e70",
+   "s": 74614
   },
   "liens.json": {
    "h": "7a72ee313c50cf1ca7c1ad0096bf19586463091c4fc66a204527e8e923cda84c",
@@ -111,6 +111,10 @@
    "h": "6dac205bd7b44c5dd3e969f33f4c6394cb371f2f299128b3c0a6303da8d7b0a7",
    "s": 5473343
   },
+  "oeil-ouvert.json": {
+   "h": "064f977a2beee802191592cbbd31196160e4e3de7522cb4a14452e1f8d0e8abb",
+   "s": 911768
+  },
   "organes.json": {
    "h": "3ac4b38ae62789f6c9ace8efae230d794ad8221726a0289c2fd02b3b41c0d06f",
    "s": 1875421
@@ -122,6 +126,10 @@
   "peau.json": {
    "h": "4d0ab4f592f2e1621904c783ec528312377ecfa362cce99e57efcec9fad3471a",
    "s": 1286573
+  },
+  "rein-ouvert.json": {
+   "h": "85093c2b08b0a4e32c3e7a835c4216d08cf3e05e4fcb44ba4ae5a250d1a15d60",
+   "s": 1278025
   },
   "veines.json": {
    "h": "bc3ce2eb3e1ed6d27f426d82a9095131935e7511582504f5432dff40db2fd91e",
