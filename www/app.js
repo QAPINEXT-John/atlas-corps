@@ -134,24 +134,32 @@ function need(f){const s=f==='peau'?'':sex,id=f+s;return ld[id]||(wait.push(f),h
 const bad=new Set();function ensure(){for(const f in FILE)if(!ld[f+(f==='peau'?'':sex)]&&!bad.has(f+(f==='peau'?'':sex))&&Object.keys(G).some(g=>on[g]&&FILE[f].test(g)))need(f)}
 addEventListener('click',()=>bad.clear(),true);
 function ready(){const go=()=>{$('load').hidden=true;store('atlas-guide','1')};if($('guide').hidden)go();else{$('pb').hidden=$('msg').hidden=true;$('go').hidden=false;$('go').onclick=go}setTimeout(look4,4000)}
-fetch('index.json').then(r=>r.json()).then(d=>{IDX=d}).catch(e=>console.error(e));fetch('liens.json').then(r=>r.json()).then(d=>{LI=d}).catch(e=>console.error(e));
+fetch('index.json').then(r=>r.json()).then(d=>{IDX=d}).catch(e=>console.error(e));fetch('fiches.json').then(r=>r.json()).then(d=>{FI=d;if(sel)$('more').hidden=!FI[sel.n]}).catch(e=>console.error(e));fetch('liens.json').then(r=>r.json()).then(d=>{LI=d}).catch(e=>console.error(e));
 // survol, sélection et couches : état affiché
-function glow(p){const s=sel===p,h=hv===p,lk=!s&&LK.has(p),dim=sel&&!s&&!lk,b=bone(p),veil=b&&!s&&!lk&&!body()&&!solid(),lit=s?(p.mu||b?.25:.45):lk?(p.nv?.45:.2):h?(p.mu?.6:b?.35:.55):p.a<1?.4:.08;
+function glow(p){const s=sel===p,h=hv===p,lk=!s&&LK.has(p),dim=sel&&!s&&!lk,b=bone(p),veil=b&&!s&&!lk&&!body()&&!solid(),lit=s?iso?.1:(p.mu||b?.25:.45):lk?(p.nv?.45:.2):h?(p.mu?.6:b?.35:.55):p.a<1?.4:.08;
  p.mat.emissive.copy(p.c).multiplyScalar(lit);if(h&&p.nv)p.mat.emissive.addScalar(.4);p.f.value=p.nv?(s||h?1.9:lk?1.6:1):0;
  let a=dim?(h?.7:.13):s?(p.mu&&LK.size?.72:1):lk?(p.nv?1:.5):veil?.3:h&&p.a<1?.6:p.a;if(!sel)a*=(1-fade(p))*(b&&body()?boneA():1);
  const t=a<.999;p.mat.opacity=a;p.mat.transparent=t;p.mat.depthWrite=!t;if(p.z)p.z.visible=p.m.visible&&t;else{const y=p.m.visible&&t&&!dim&&!p.nv&&p.a===1;if(y)prep(p).visible=true;else if(p.y)p.y.visible=false}}
 // liens : ce que l'élément choisi commande ou alimente, et l'inverse
-let LI={commande:{},alimente:{}},rel=[],LK=new Set();
+let FI={},LI={commande:{},alimente:{}},rel=[],LK=new Set();
 function relate(p){rel=[];LK=new Set();if(!p)return;const ok=n=>IDX.find(q=>q.n===n&&(!q.z||q.z===sex)),put=(t,a)=>{a=a.filter(ok);if(a.length)rel.push([t,a])},inv=o=>Object.keys(o).filter(k=>o[k].includes(p.n));
  put('Commande',LI.commande[p.n]||[]);put('Alimente',LI.alimente[p.n]||[]);put('Commandé par',inv(LI.commande));put('Alimenté par',inv(LI.alimente));
  for(const[,a]of rel)for(const n of a)need(ok(n).f)}
-function look(){LK=new Set(rel.flatMap(x=>x[1]).map(find).filter(Boolean));for(const p of parts){const s=sel===p||LK.has(p),dim=sel&&!s;p.m.visible=(!p.s||p.s===sex)&&(s||on[p.g]&&!(body()&&!depth&&!sel)&&!gone.has(p)&&!(dim&&p.mu));p.mat.clippingPlanes=p.pk.clippingPlanes=!s&&(p.mu?half:p.g==='b1'&&cutB)?CUT[sex]:null;p.mat.needsUpdate=true;glow(p)}
- const amb=sel&&(sel.mu||LK.size||body());if(amb)need('corps');if(body()&&!sel&&depth<1)need('humain');for(const k in ctx)ctx[k].forEach(o=>o.visible=k==='skin'+sex&&(on.skin||!!amb));skinA();$('depth').hidden=!body();
+// vue isolée : l'élément seul, un seul côté quand il est pair
+let iso=null;const HALF=new T.Plane(new T.Vector3(1,0,0),0);
+function alone(){if(!sel)return;const p=sel,a=p.m.geometry.attributes.position,b=new T.Box3(),q=new T.Vector3(),mx=sex==='f'?-.007:0;let gap=1,R=0,Lf=0;for(let i=0;i<a.count;i++){const x=a.getX(i)-mx;gap=Math.min(gap,Math.abs(x));x>0?R++:Lf++}
+ const pair=gap>.006&&R>a.count*.2&&Lf>a.count*.2;for(let i=0;i<a.count;i++){q.fromBufferAttribute(a,i);if(!pair||q.x>mx)b.expandByPoint(q)}HALF.constant=-mx;
+ iso={pair,t:ctl.target.clone(),p:cam.position.clone()};look();$('card').classList.add('iso');$('one').lastChild.textContent='Revenir au corps';
+ const c=b.getCenter(new T.Vector3()),z=b.getSize(new T.Vector3()),w=Math.hypot(z.x,z.z),asp=(innerWidth-(wideW()?188:0))/innerHeight,use=(innerHeight-free()-(wideW()?56:106))/innerHeight;
+ fly(c.toArray(),Math.max(.03,z.y*1.12,w/asp*use*1.12),Math.atan2(cam.position.x-ctl.target.x,cam.position.z-ctl.target.z),.08)}
+function unalone(back){if(!iso)return;const o=iso;iso=null;$('card').classList.remove('iso');$('one').lastChild.textContent='Voir seul';if(back){look();move(o.t,o.p)}}
+function look(){LK=new Set(iso?[]:rel.flatMap(x=>x[1]).map(find).filter(Boolean));for(const p of parts){const s=sel===p||LK.has(p),dim=sel&&!s;p.m.visible=(!p.s||p.s===sex)&&(s||on[p.g]&&!(body()&&!depth&&!sel)&&!gone.has(p)&&!(dim&&p.mu))&&(!iso||sel===p);p.mat.clippingPlanes=p.pk.clippingPlanes=iso?iso.pair&&s?[HALF]:null:!s&&(p.mu?half:p.g==='b1'&&cutB)?CUT[sex]:null;p.mat.needsUpdate=true;glow(p)}
+ const amb=sel&&!iso&&(sel.mu||LK.size||body());if(amb)need('corps');if(body()&&!sel&&depth<1)need('humain');for(const k in ctx)ctx[k].forEach(o=>o.visible=k==='skin'+sex&&(on.skin&&!iso||!!amb));skinA();$('depth').hidden=!body();
  if($('mus').dataset.m!==String(subm))sub();
  for(const b of $('mus').querySelectorAll('[data-l]'))b.setAttribute('aria-pressed',on[b.dataset.l]);if($('half'))$('half').setAttribute('aria-pressed',subm==='Cerveau'?cutB:half);
  $('back').hidden=!gone.size;$('back').textContent='Remettre '+gone.size;for(const b of $('solo').children)b.setAttribute('aria-pressed',b.dataset.k===mode);$('mus').hidden=!subm;ensure();
  labels();dirty=true}
-function pick(p,go){sel=p;hover(null);relate(p);if(p){chips();$('toast').hidden=true;gone.delete(p);$('cn').textContent=p.n;$('cd').textContent=p.d;$('cs').textContent=G[p.g][0]+(p.x===2?' · schéma agrandi, pas à l’échelle':p.x?' · tracé approximatif, ajouté au modèle':'')+(p.s!=='f'||p.x?'':p.own?' · modèle d’une vraie femme':' · adapté au corps de la femme');if(!used){used=1;store('atlas-touche','1');hint()}}
+function pick(p,go){if(iso)unalone(!p);sel=p;$('more').hidden=!p||!FI[p.n];hover(null);relate(p);if(p){chips();$('toast').hidden=true;gone.delete(p);$('cn').textContent=p.n;$('cd').textContent=p.d;$('cs').textContent=G[p.g][0]+(p.x===2?' · schéma agrandi, pas à l’échelle':p.x?' · tracé approximatif, ajouté au modèle':'')+(p.s!=='f'||p.x?'':p.own?' · modèle d’une vraie femme':' · adapté au corps de la femme');if(!used){used=1;store('atlas-touche','1');hint()}}
  $('card').hidden=!p;document.querySelector('footer').classList.toggle('has',!!p);look();if(p&&go)zoomTo(p)}
 function chips(){const o=$('cl');o.textContent='';o.hidden=!rel.length;for(const[t,a]of rel){const w=el('div'),l=el('div','ch');w.append(el('b','',t),l);for(const n of a){const b=el('button','',n);b.style.setProperty('--c',G[IDX.find(q=>q.n===n&&(!q.z||q.z===sex)).g][1]);b.onclick=()=>{const q=find(n);if(q)pick(q)};l.append(b)}o.append(w)}}
 const wideW=()=>innerWidth>=900,free=()=>wideW()?56:document.querySelector('footer').offsetHeight;
@@ -160,8 +168,9 @@ function fly(t,h,az,el=.06){const H=innerHeight,f=free(),top=wideW()?56:106,use=
  // décale la cible pour centrer dans la zone libre
  const tg=new T.Vector3(...t);tg.y-=(f-top)/H/2*need;if(innerWidth>=900){const x=94/H*need;tg.x-=Math.cos(az)*x;tg.z+=Math.sin(az)*x}
  const e=tg.clone().add(new T.Vector3(Math.sin(az)*Math.cos(el),Math.sin(el),Math.cos(az)*Math.cos(el)).multiplyScalar(d));
- if(!ctl.enableDamping){ctl.target.copy(tg);cam.position.copy(e);dirty=true;return}
- const s0=new T.Spherical().setFromVector3(cam.position.clone().sub(ctl.target)),s1=new T.Spherical().setFromVector3(e.sub(tg));
+ move(tg,e)}
+function move(tg,e){if(!ctl.enableDamping){ctl.target.copy(tg);cam.position.copy(e);dirty=true;return}
+ const s0=new T.Spherical().setFromVector3(cam.position.clone().sub(ctl.target)),s1=new T.Spherical().setFromVector3(e.clone().sub(tg));
  let dt=s1.theta-s0.theta;dt=Math.atan2(Math.sin(dt),Math.cos(dt));anim={t0:performance.now(),a:ctl.target.clone(),b:tg,s0,s1,dt}}
 function setView(k){view=k;$('zn').textContent=k;const v=V[k];vt=k==='Peau'?v[0]:shape(v[0]);if(sel)pick(null);
  fly(vt,v[1],v[2],v[5]);look()}
@@ -197,7 +206,7 @@ let dn=null;const cv=r.domElement;
 cv.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'&&!e.buttons)mv=[e.clientX,e.clientY];else{mv=null;hover(null)}});
 cv.addEventListener('pointerleave',()=>{mv=null;hover(null)});
 cv.addEventListener('pointerdown',e=>{dn=dn||!e.isPrimary?{bad:1}:{x:e.clientX,y:e.clientY,t:performance.now()};anim=null});
-cv.addEventListener('pointerup',e=>{if(!e.isPrimary)return;const d=dn;dn=null;if(d&&!d.bad&&parts.length&&Math.hypot(e.clientX-d.x,e.clientY-d.y)<8&&performance.now()-d.t<500){if(body()&&depth<.5&&!sel)toast('C’est la peau. Fais glisser le curseur pour voir dessous.','OK',null,3500);else pick(hit(e.clientX,e.clientY))}});
+cv.addEventListener('pointerup',e=>{if(!e.isPrimary)return;const d=dn;dn=null;if(d&&!d.bad&&parts.length&&Math.hypot(e.clientX-d.x,e.clientY-d.y)<8&&performance.now()-d.t<500){if(iso)return;if(body()&&depth<.5&&!sel)toast('C’est la peau. Fais glisser le curseur pour voir dessous.','OK',null,3500);else pick(hit(e.clientX,e.clientY))}});
 cv.addEventListener('pointercancel',()=>dn=null);
 ctl.addEventListener('change',()=>dirty=true);
 // liste
@@ -206,8 +215,9 @@ function open(p){sheet();if(p.z&&p.z!==sex)gender(p.z);if(!on[p.g])solo(p.g==='o
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x)e.textContent=x;return e};
 let shown='';
 // un seul panneau : recherche, zones, couches, aide
-function sheet(k){const o=$('sb');shown=k||'';$('sheet').hidden=!k;$('f').hidden=k!=='find';$('sheet').className=k==='find'||k==='help'?'full':'';if(!k)return;hover(null);o.textContent='';o.scrollTop=0;
- $('sh').textContent={find:'Chercher',zone:'Quelle zone ?',lays:'Couches',help:'Aide et sources'}[k];
+function sheet(k){const o=$('sb');shown=k||'';$('sheet').hidden=!k;$('f').hidden=k!=='find';$('sheet').className=k==='find'||k==='help'||k==='fiche'?'full':'';if(!k)return;hover(null);o.textContent='';o.scrollTop=0;
+ $('sh').textContent={find:'Chercher',zone:'Quelle zone ?',lays:'Couches',help:'Aide et sources',fiche:sel&&sel.n}[k];
+ if(k==='fiche')fiche(o);
  if(k==='find'){$('q').value='';list();$('q').focus()}
  if(k==='zone'){const Z=[['Tête',50,16],['Cou',50,33],['Épaule',70,43],['Thorax',50,55],['Bras',78,72],['Tronc',50,78],['Bassin',50,100],['Main',84,113],['Genou',60,157],['Jambe',60,132],['Pied',61,204]];
   o.innerHTML='<div id="zg"><svg viewBox="0 0 100 215" aria-hidden="true"><g fill="none" stroke="#6b5173" stroke-linecap="round" stroke-linejoin="round"><circle cx="50" cy="16" r="12" fill="#6b5173"/><path stroke-width="9" d="M50 26v10"/><path stroke-width="11" d="M32 45 22 78 17 110M68 45l10 33 5 32"/><path stroke-width="15" d="M42 104 40 155 39 198M58 104l2 51 1 43"/><path stroke-width="8" d="M39 202l-5 3M61 202l5 3"/></g><path fill="#6b5173" d="M32 40q18-7 36 0 3 25-3 38l3 28q-18 9-36 0l3-28q-6-13-3-38z"/>'+Z.map(z=>`<circle data-z="${z[0]}" cx="${z[1]}" cy="${z[2]}" r="4.5"${z[0]===view?' class="on"':''}/>`).join('')+'</svg><div></div></div>';
@@ -220,6 +230,15 @@ function sheet(k){const o=$('sb');shown=k||'';$('sheet').hidden=!k;$('f').hidden
   else{o.append(el('h3','','Ajouter ou retirer un système'));for(const f of FAM)sw(f.t,f.c,()=>f.k.some(k=>on[k]),()=>{const v=!f.k.some(k=>on[k]);for(const k of f.k)on[k]=v;look()})}}
  if(k==='help'){o.append($('about').content.cloneNode(true));
   if(self.AndroidUpdate){const i=JSON.parse(AndroidUpdate.info()||'{}');o.append(el('h3','','Application'),el('p','','Version '+(i.version||'?')+'. Les mises à jour s’installent toutes seules, sans rien toucher.'));const b=el('button','','Chercher une mise à jour');b.style.background='var(--pan2)';b.onclick=()=>{asked=1;b.textContent='Recherche…';AndroidUpdate.check();upBtn=b};o.append(b)}}}
+// fiche complète
+const TITRES={N:{O:'D’où il part',T:'Son trajet',S:'Ce qu’il fait sentir',M:'Ce qu’il commande',R:'Bon à savoir',P:'Quand il y a un problème'},M:{O:'S’attache ici',I:'Et tire sur',M:'Son mouvement',R:'Pour le sentir',K:'Bon à savoir',P:'Quand il y a un problème'}},FEM=/^(Racine|Corde|Division|Moelle|Queue)/,PLU=/^(Nerfs|Rameaux|Racines|Ganglions|Muscles|Releveurs|Abaisseurs|Rotateurs)/;
+function fiche(o){const p=sel,f=FI[p.n],k=M.test(p.g)?'M':'N',fe=FEM.test(p.n),pl=PLU.test(p.n);o.append(el('p','lead',p.d));
+ const fix=t=>pl?t.replace('D’où il part',FEM.test(p.n)||/^Racines/.test(p.n)?'D’où elles partent':'D’où ils partent').replace('Son trajet','Leur trajet').replace(/qu’il /,/^Racines/.test(p.n)?'qu’elles ':'qu’ils ').replace('fait sentir','font sentir').replace('commande','commandent').replace('S’attache ici','S’attachent ici').replace('Et tire sur','Et tirent sur').replace('Son mouvement','Leur mouvement').replace('Pour le sentir','Pour les sentir'):fe?t.replace('D’où il part','D’où elle part').replace('qu’il ','qu’elle '):t;
+ const non=k==='M'&&/^(Aponévrose|Ligne|Tractus|Tendon)/.test(p.n),centre=/^(Chiasma|Mésencéphale|Pont$|Bulbe r|Moelle|Queue|Ganglions spinaux|Globe)/.test(p.n);
+ for(const c of'OITSMRKP')if(f[c]){let t=TITRES[k][c];if(non)t={O:'Part de',I:'Rejoint',M:'À quoi ça sert'}[c]||(c==='R'?'Pour le repérer':t);else if(centre)t={O:'Ce que c’est',T:'Où ça se trouve',S:'Ce qui y passe',M:'À quoi ça sert'}[c]||t;else t=fix(t);
+  const s=el('section',c==='P'?'pb':'');s.append(el('h3','',t),el('p','',f[c]));o.append(s)}
+ for(const[t,a]of rel){const s=el('section'),l=el('div','ch wrap');s.append(el('h3','',t),l);for(const n of a){const b=el('button','',n);b.style.setProperty('--c',G[IDX.find(q=>q.n===n&&(!q.z||q.z===sex)).g][1]);b.onclick=()=>{const q=find(n);if(q){sheet();pick(q)}};l.append(b)}o.append(s)}
+ const b=el('button','big','Voir seul en 3D');b.onclick=()=>{sheet();if(!iso)alone()};o.append(b,el('p','note','Pour comprendre, pas pour faire un diagnostic. Une douleur qui dure, une perte de force ou un engourdissement se montrent à un médecin.'))}
 function list(){const w=norm($('q').value).split(/\s+/).filter(Boolean),o=$('sb');o.textContent='';let n=0;
  const put=(t,c,m)=>{if(!m.length)return;n+=m.length;const h=el('h3','dot',t);h.style.setProperty('--c',c);o.append(h);for(const p of m){const b=el('button','it',p.n);b.onclick=()=>open(p);o.append(b)}},ok=p=>w.every(x=>norm(p.n+' '+p.d+' '+G[p.g][0]).includes(x));
  const q=' '+norm($('q').value).trim(),top=w.length?IDX.filter(p=>(!p.z||p.z===sex)&&(' '+norm(p.n)).includes(q)).sort((a,b)=>a.n.length-b.n.length).slice(0,4):[];put('Le plus proche','#ffd23f',top);
@@ -230,8 +249,8 @@ let tm=0;function toast(t,b,f,ms){$('tt').textContent=t;$('tb').textContent=b||'
 $('q').oninput=list;$('f').onsubmit=e=>{e.preventDefault();const b=$('sb').querySelector('.it');b&&b.click()};
 $('open').onclick=()=>sheet('find');$('zone').onclick=()=>sheet(shown==='zone'?'':'zone');$('lays').onclick=()=>sheet(shown==='lays'?'':'lays');$('help').onclick=()=>sheet('help');$('close').onclick=()=>sheet();
 $('home').onclick=()=>setView(view);cv.addEventListener('pointerdown',()=>shown&&sheet());
-const backKey=()=>{if(shown){sheet();return true}if(sel){pick(null);return true}return false};addEventListener('keydown',e=>{if(e.key==='Escape')backKey()});
-$('zoom').onclick=()=>zoomTo(sel);$('clr').onclick=()=>pick(null);
+const backKey=()=>{if(shown){sheet();return true}if(iso){unalone(true);return true}if(sel){pick(null);return true}return false};addEventListener('keydown',e=>{if(e.key==='Escape')backKey()});
+$('zoom').onclick=()=>zoomTo(sel);$('more').onclick=()=>sheet('fiche');$('one').onclick=()=>iso?unalone(true):alone();$('clr').onclick=()=>pick(null);
 $('off').onclick=()=>{const p=sel;pick(null);gone.add(p);look();toast('Caché : '+p.n,'Annuler',()=>{gone.delete(p);look()},5000)};
 $('back').onclick=()=>{gone.clear();look()};
 function sub(){const m=$('mus');m.dataset.m=subm;if(!subm)return;m.setAttribute('aria-label','Couches : '+subm);m.scrollLeft=0;

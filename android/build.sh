@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Compile l'APK sans Android Studio. Ubuntu/Debian : sudo apt install aapt dalvik-exchange zipalign apksigner libandroid-23-java default-jdk python3-pil
 set -euo pipefail
-cd "$(dirname "$0")"; python3 ../tools/release.py; python3 icones.py
+cd "$(dirname "$0")"; python3 ../tools/fiches.py; python3 ../tools/release.py; python3 icones.py
 JAR=${ANDROID_JAR:-/usr/lib/android-sdk/platforms/android-23/android.jar}; O=build; rm -rf $O; mkdir -p $O/classes $O/gen $O/dex $O/assets
 cp -r ../www $O/assets/www; rm -f $O/assets/www/Atlas.apk
 aapt package -f -m -J $O/gen -M AndroidManifest.xml -S res -I "$JAR"
