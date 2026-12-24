@@ -1,0 +1,4 @@
+# Clé de signature : ne jamais la publier
+android/signature/
+android/build/
+*.idsig

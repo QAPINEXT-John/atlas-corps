@@ -1,0 +1,25 @@
+# Atlas du corps
+
+Atlas 3D du corps humain, en français : appli Android et site web, à partir du même dossier `www`.
+
+## Publier une mise à jour
+
+1. Modifie les fichiers dans `www`.
+2. Augmente `version` dans `release.json` (par exemple `1.0.1`).
+3. `git push` : GitHub Pages met en ligne la nouvelle version.
+
+Les applis installées la téléchargent toutes seules au lancement suivant (seulement les fichiers changés, vérifiés par empreinte). Elle s'active au démarrage d'après, ou tout de suite avec « Relancer ».
+
+## Quand faut-il un nouvel APK ?
+
+Seulement si le dossier `android` change. Augmente alors `versionCode` dans `android/AndroidManifest.xml`, `apkMin` et `version` dans `release.json`, puis lance `./android/build.sh`. L'appli propose « Installer » et le nouvel APK s'installe par-dessus l'ancien, sans désinstaller.
+
+La clé de signature (`android/signature/`) n'est pas dans le dépôt. Sans elle, impossible de publier un APK qui remplace l'ancien : garde-la en lieu sûr.
+
+## Sources et licences
+
+- Corps principal : [Z-Anatomy](https://github.com/LluisV/Z-Anatomy) (Gauthier Kervyn, Lluís Vinent), dérivé de BodyParts3D (DBCLS), CC BY-SA 4.0.
+- Corps féminin : [bibliothèque 3D HuBMAP](https://hubmapconsortium.github.io/ccf/pages/ccf-3d-reference-library.html) (Browne et al.), CC BY 4.0.
+- Modèles adaptés (fichiers `www/*.json`) : CC BY-SA 4.0. three.js : MIT. Polices Alegreya et Alegreya Sans : OFL.
+
+Outil pour apprendre, pas un document médical.

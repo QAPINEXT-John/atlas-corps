@@ -1,0 +1,99 @@
+{
+ "version": "1.0.0",
+ "base": "https://qapinext-john.github.io/atlas-corps/",
+ "apkMin": 1,
+ "files": {
+  "app.css": {
+   "h": "022386b802d1defa0222d90c1d3d85a1c526468b761c92933a0482dffcef816d",
+   "s": 8206
+  },
+  "app.js": {
+   "h": "2f0d2757f093237fd4eaaf85049dfbff8deea7de321631f72b73dd3c5c5a540b",
+   "s": 33446
+  },
+  "arteres.json": {
+   "h": "2b60fd075c63f8f77b3ec840973955f3739c0b174faec8da3b47b5f3c3050d5d",
+   "s": 2891603
+  },
+  "articulations.json": {
+   "h": "77e232ef7278e856cb279c7e2e5a1feda9782e948b6ad9628d39aafa4c88b2b8",
+   "s": 1240786
+  },
+  "cerveau.json": {
+   "h": "a07cdfba1fce74ac67ffdcc5e7d76fe51ce259840d45885a5f4ba0518a06bbfb",
+   "s": 1955086
+  },
+  "coeur.json": {
+   "h": "1a6de03fd7d1d9282f7d7a9a2fc5fdab45e638996b0bdab8211df7bb2167c715",
+   "s": 152349
+  },
+  "corps.json": {
+   "h": "6a586db89e6a5b4f816418c5a986f99649807a5be88dbad1cc7072cecb165d3d",
+   "s": 509725
+  },
+  "femme.json": {
+   "h": "e855bbd2306829f8d26901371973455020ea546dcace91226da4afdf177a9ca4",
+   "s": 3326058
+  },
+  "fonts/alegreya-latin-600-normal.woff2": {
+   "h": "613096d65a0b482ba1576510fcbed26db985c67aaa76d76b233321e75d1ff1ba",
+   "s": 24448
+  },
+  "fonts/alegreya-sans-latin-400-normal.woff2": {
+   "h": "b2a5a35a2563a2f9bf9fb91939fc6ea6c115e9811cda5c4a37d02f623c7c4dbe",
+   "s": 23708
+  },
+  "fonts/alegreya-sans-latin-500-normal.woff2": {
+   "h": "55b61d22cc7afd0bca94d17a84f0e92963b8f5216dbfbde56b2f6cf530c9b2dd",
+   "s": 23928
+  },
+  "fonts/alegreya-sans-latin-700-normal.woff2": {
+   "h": "5acd19a588614d23e52b741a21dd8555178ab4932c3195c6d8fb4b296f84acae",
+   "s": 23976
+  },
+  "index.html": {
+   "h": "0e1dd48963e4caa0993d8327cc6731c3c1b27e48f1e0f03c02c2bbae00609025",
+   "s": 7949
+  },
+  "index.json": {
+   "h": "90c76a1e277a262bb3ec75fdcadeb8d3947643c944f40efdf81af90e463707b1",
+   "s": 64004
+  },
+  "lymphe.json": {
+   "h": "593746bc59d20835543805225b3a98562673b58cef26cedf6f7ee994ce813da3",
+   "s": 1582467
+  },
+  "muscles.json": {
+   "h": "e994d8c9da4c715827c1ad347767113e5b01e8e9617b5f347e2483d56f066d04",
+   "s": 3299078
+  },
+  "nerfs.json": {
+   "h": "459d4a2de7b75c380defa1450942cb8e7e39e44b4d3c1faecc79e8f084c1bec8",
+   "s": 5473304
+  },
+  "organes.json": {
+   "h": "6d4f30c73b04e8f5c9c9b22e8fffe270e427cfce5b0fb0aa853ddd0ada9e84b6",
+   "s": 1546135
+  },
+  "os.json": {
+   "h": "45f5870a002c502e92891f2d3d240ba1172138f5bb630c90988afee544417542",
+   "s": 1751392
+  },
+  "peau.json": {
+   "h": "4d0ab4f592f2e1621904c783ec528312377ecfa362cce99e57efcec9fad3471a",
+   "s": 1286573
+  },
+  "veines.json": {
+   "h": "5dd2ad6832a738e316319e6b5bcecb956d58ab37f147d45871fd5234acb125eb",
+   "s": 1417814
+  },
+  "vendor/OrbitControls.js": {
+   "h": "02bb4ade710f3e607329e37a21f098bc3ac70eb6e33daf8a65e79f4db785e7b2",
+   "s": 26375
+  },
+  "vendor/three.min.js": {
+   "h": "9274bbcec8d96168626c732b5d31c775aa8cfb7eaa0599bec0c175908a2c1ce2",
+   "s": 603445
+  }
+ }
+}
