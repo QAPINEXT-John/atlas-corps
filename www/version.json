@@ -1,15 +1,15 @@
 {
- "version": "1.8.0",
+ "version": "1.9.0",
  "base": "https://qapinext-john.github.io/atlas-corps/",
  "apkMin": 1,
  "files": {
   "app.css": {
-   "h": "c1efe170d1c705b2090968ce8583cf008a0253ac5fa6bd34626361135aad45e4",
-   "s": 11144
+   "h": "b46dbc13e51d619f0c4f4d4d630ac925f9521c9b12d5a909186d5cd9ee994e40",
+   "s": 12774
   },
   "app.js": {
-   "h": "fb41429116ce7f2bad427a4c8c788f6ace8ddcba7092c080cc0014cca7a3672c",
-   "s": 53585
+   "h": "b4823f67f10f8652addb574d3689487d3e835d78c599442adb5b70038cb68a8c",
+   "s": 57687
   },
   "arteres.json": {
    "h": "bf743723c1d6d2823ee8a663d855c4f1cc02f6b36b452e7c0f9816664846754e",
@@ -22,6 +22,10 @@
   "cerveau.json": {
    "h": "a07cdfba1fce74ac67ffdcc5e7d76fe51ce259840d45885a5f4ba0518a06bbfb",
    "s": 1955086
+  },
+  "coeur-ouvert.json": {
+   "h": "daaaa3e4904208cba5ab2223a913f07bb6b732296c9f0913922d701114582db7",
+   "s": 1464974
   },
   "coeur.json": {
    "h": "1a6de03fd7d1d9282f7d7a9a2fc5fdab45e638996b0bdab8211df7bb2167c715",
@@ -56,8 +60,8 @@
    "s": 62470
   },
   "fiches.json": {
-   "h": "f292c461e65f1b8ddf9bee78e9176ba3cbb39fe98f8661370d288f704a927c8b",
-   "s": 189384
+   "h": "5edc147b8e302612eebfc768feffcfff1d4a80747fba9f027e6a2d6442d49dfe",
+   "s": 196578
   },
   "fonts/alegreya-latin-600-normal.woff2": {
    "h": "613096d65a0b482ba1576510fcbed26db985c67aaa76d76b233321e75d1ff1ba",
@@ -84,12 +88,12 @@
    "s": 2391943
   },
   "index.html": {
-   "h": "2d79feebae99036c6dbcc572d58bc2d998b48417006811a883d33403bc5e73b2",
-   "s": 11505
+   "h": "7c239bf1f3e195a03ea922e8d0390ea854252bfa949249d19f6500a88026ee87",
+   "s": 12101
   },
   "index.json": {
-   "h": "6dce6e266692fcac6b2fc3cfccf11fc7c0a1154ab282e8fa24414d3c80aedc4c",
-   "s": 66308
+   "h": "7bafc523872c4a525966fb0664225c91b08fd0d2a6b1e01b3ea9df51adf2c0db",
+   "s": 67218
   },
   "liens.json": {
    "h": "7a72ee313c50cf1ca7c1ad0096bf19586463091c4fc66a204527e8e923cda84c",
