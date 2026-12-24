@@ -97,7 +97,7 @@ function need(f){const s=f==='peau'?'':sex,id=f+s;return ld[id]||(wait.push(f),h
   bad.add(id);hint('Impossible de charger : '+(SAY[f]||f)+'. Touche à nouveau le bouton pour réessayer.')}}))}
 const bad=new Set();function ensure(){for(const f in FILE)if(!ld[f+(f==='peau'?'':sex)]&&!bad.has(f+(f==='peau'?'':sex))&&Object.keys(G).some(g=>on[g]&&FILE[f].test(g)))need(f)}
 addEventListener('click',()=>bad.clear(),true);
-function ready(){const go=()=>{$('load').hidden=true;store('atlas-guide','1')};if($('guide').hidden)go();else{$('pb').hidden=$('msg').hidden=true;$('go').hidden=false;$('go').onclick=go}setTimeout(()=>self.AndroidUpdate&&AndroidUpdate.check(),4000)}
+function ready(){const go=()=>{$('load').hidden=true;store('atlas-guide','1')};if($('guide').hidden)go();else{$('pb').hidden=$('msg').hidden=true;$('go').hidden=false;$('go').onclick=go}setTimeout(look4,4000)}
 fetch('index.json').then(r=>r.json()).then(d=>{IDX=d}).catch(e=>console.error(e));
 // survol, sélection et couches : état affiché
 function glow(p){const s=sel===p,h=hv===p,dim=sel&&!s,veil=bone(p)&&!s&&!solid();p.mat.emissive.copy(p.c).multiplyScalar(s?(p.mu||bone(p)?.25:.45):h?(p.mu?.6:bone(p)?.35:.55):p.a<1?.4:.08);if(h&&p.nv)p.mat.emissive.addScalar(.4);p.f.value=p.nv?(s||h?1.9:1):0;p.mat.opacity=dim?(h?.7:.13):veil?.3:s?1:h?.6:p.a;p.mat.transparent=!!(dim||veil||p.a<1);p.mat.depthWrite=!p.mat.transparent;if(p.z)p.z.visible=p.m.visible&&p.mat.transparent}
@@ -173,7 +173,7 @@ function sheet(k){const o=$('sb');shown=k||'';$('sheet').hidden=!k;$('f').hidden
   if(mode==='Peau')o.append(el('p','','La coupe de peau est un modèle à part. Retire ses couches avec les boutons au-dessus de la barre du bas.'));
   else{o.append(el('h3','','Ajouter ou retirer un système'));for(const f of FAM)sw(f.t,f.c,()=>f.k.some(k=>on[k]),()=>{const v=!f.k.some(k=>on[k]);for(const k of f.k)on[k]=v;look()})}}
  if(k==='help'){o.append($('about').content.cloneNode(true));
-  if(self.AndroidUpdate){const i=JSON.parse(AndroidUpdate.info()||'{}');o.append(el('h3','','Application'),el('p','','Version '+(i.version||'?')+'. Les mises à jour s’installent toutes seules.'));const b=el('button','','Chercher une mise à jour');b.style.background='var(--pan2)';b.onclick=()=>{asked=1;b.textContent='Recherche…';AndroidUpdate.check();upBtn=b};o.append(b)}}}
+  if(self.AndroidUpdate){const i=JSON.parse(AndroidUpdate.info()||'{}');o.append(el('h3','','Application'),el('p','','Version '+(i.version||'?')+'. Les mises à jour s’installent toutes seules, sans rien toucher.'));const b=el('button','','Chercher une mise à jour');b.style.background='var(--pan2)';b.onclick=()=>{asked=1;b.textContent='Recherche…';AndroidUpdate.check();upBtn=b};o.append(b)}}}
 function list(){const w=norm($('q').value).split(/\s+/).filter(Boolean),o=$('sb');o.textContent='';let n=0;
  const put=(t,c,m)=>{if(!m.length)return;n+=m.length;const h=el('h3','dot',t);h.style.setProperty('--c',c);o.append(h);for(const p of m){const b=el('button','it',p.n);b.onclick=()=>open(p);o.append(b)}},ok=p=>w.every(x=>norm(p.n+' '+p.d+' '+G[p.g][0]).includes(x));
  for(const g in G)put(G[g][0],G[g][1],IDX.filter(p=>p.g===g&&(!p.z||p.z===sex)&&ok(p)));
@@ -197,14 +197,23 @@ function gender(s){if(s===sex)return;if(sel)pick(null);gone.clear();sex=s;$('man
  const go=()=>{if(sex!==s)return;look();const v=V[view];vt=view==='Peau'?v[0]:shape(v[0]);labels();fly(vt,v[1],v[2],v[5])};if(s==='f'&&!form)shapeUp().then(go,e=>{console.error(e);hint('Impossible de charger le corps de la femme. Vérifie ta connexion.')});go()}
 $('man').onclick=()=>{sheet();gender('h')};$('woman').onclick=()=>{sheet();gender('f')};
 // appli Android : bouton retour et mises à jour silencieuses
-let asked=0,upBtn=null;self.Atlas={back:()=>backKey(),onUpdate(m){const say=t=>{if(upBtn)upBtn.textContent=t};
+let asked=0,upBtn=null,pending='',touched=0,checked=0;
+// Mise a jour sans clic : installee des que l'atlas passe en arriere-plan, ou apres 20 s sans toucher l'ecran
+// (jamais pendant la lecture d'une fiche). On revient ensuite au meme corps, au meme systeme et a la meme zone.
+function install(){if(!pending||store('atlas-maj')===pending&&!asked)return;store('atlas-maj',pending);store('atlas-etat',JSON.stringify({sex,mode,view:/Cerveau|Peau/.test(view)?before:view}));pending='';AndroidUpdate.restart()}
+const look4=()=>{if(self.AndroidUpdate&&!pending&&Date.now()-checked>6e5){checked=Date.now();AndroidUpdate.check()}};
+for(const e of['pointerdown','pointermove','wheel','keydown'])addEventListener(e,()=>touched=Date.now(),{capture:true,passive:true});
+document.addEventListener('visibilitychange',()=>document.hidden?install():look4());addEventListener('online',look4);
+setInterval(()=>{if(pending&&!sel&&!shown&&Date.now()-touched>2e4)install()},3000);
+function resume(){const e=store('atlas-etat');if(!e)return;store('atlas-etat','');try{const o=JSON.parse(e);if(ORDER.includes(o.mode)&&V[o.view]){if(o.sex==='f')gender('f');setView(o.view);solo(o.mode);toast('Atlas mis à jour','OK',null,4000)}}catch(x){console.error(x)}}
+self.Atlas={back:()=>backKey(),onUpdate(m){const say=t=>{if(upBtn)upBtn.textContent=t};
  if(m.t==='avail'){if(m.needApk)toast('Une nouvelle version de l’appli est prête','Installer',()=>AndroidUpdate.openApk());else{say('Téléchargement…');AndroidUpdate.apply()}}
  if(m.t==='progress')say('Téléchargement '+m.done+' / '+m.total);
- if(m.t==='ready'){if(upBtn){say('Relancer pour installer');upBtn.onclick=()=>AndroidUpdate.restart()}toast('Nouvelle version prête','Relancer',()=>AndroidUpdate.restart(),15000)}
+ if(m.t==='ready'){say('Installation…');pending=m.v;if(document.hidden||asked)install()}
  if(m.t==='none')say('L’appli est à jour');if(m.t==='error'){say('Réessayer');if(asked)toast(m.msg,'OK',null,5000)}if(m.t!=='progress')asked=0}};
 if(!store('atlas-guide')){$('guide').hidden=false}else $('load').className='lite';
 function size(){r.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();K.value=2*Math.tan(cam.fov*Math.PI/360)/innerHeight*.62;dirty=true}
-size();cam.position.set(0,1,5);setView(view);hint();if(anim){ctl.target.copy(anim.b);cam.position.setFromSpherical(anim.s1).add(anim.b);anim=null}
+size();cam.position.set(0,1,5);setView(view);hint();resume();if(anim){ctl.target.copy(anim.b);cam.position.setFromSpherical(anim.s1).add(anim.b);anim=null}
 let lw=innerWidth;addEventListener('resize',()=>{size();if(innerWidth!==lw){lw=innerWidth;if(!sel)setView(view)}});
 function frame(now){if(anim){const a=anim,t=Math.min(1,(now-a.t0)/800),e=t<0?0:1-Math.pow(1-t,3),L=(x,y)=>x+(y-x)*e;ctl.target.lerpVectors(a.a,a.b,e);
   cam.position.setFromSphericalCoords(Math.exp(L(Math.log(a.s0.radius),Math.log(a.s1.radius))),L(a.s0.phi,a.s1.phi),a.s0.theta+a.dt*e).add(ctl.target);cam.lookAt(ctl.target);dirty=true;if(t>=1)anim=null}

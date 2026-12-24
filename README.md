@@ -8,7 +8,7 @@ Atlas 3D du corps humain, en français : appli Android et site web, à partir du
 2. Augmente `version` dans `release.json` (par exemple `1.0.1`).
 3. `git push` : GitHub Pages met en ligne la nouvelle version.
 
-Les applis installées la téléchargent toutes seules au lancement suivant (seulement les fichiers changés, vérifiés par empreinte). Elle s'active au démarrage d'après, ou tout de suite avec « Relancer ».
+Les applis installées la téléchargent toutes seules à l'ouverture (seulement les fichiers changés, vérifiés par empreinte). Elle s'installe sans clic : quand l'appli passe en arrière-plan, ou après 20 s sans toucher l'écran, puis l'atlas revient là où il était.
 
 ## Quand faut-il un nouvel APK ?
 
