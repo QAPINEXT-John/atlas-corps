@@ -2,24 +2,35 @@
 {
 const $=i=>document.getElementById(i), T=THREE;
 const G={cra:['Nerfs crâniens','#ff7a8a'],bra:['Cou et bras','#ffd23f'],tho:['Thorax','#7fe0a0'],lum:['Bassin et jambes','#5fb8ff'],aut:['Autonome','#cf9dff'],art:['Artères','#ff4a3a'],m1:['Muscles de surface','#93403a'],m2:['Muscles intermédiaires','#7d3538'],m3:['Muscles profonds','#692d38'],cns:['Tronc cérébral et moelle','#ffb27a'],hrt:['Cœur','#e0503f'],o1:['Respiration','#e8b0a8'],o2:['Digestion','#e08c6c'],o3:['Reins et vessie','#e3bf6a'],o4:['Glandes','#f0a84a'],o5:['Reproduction','#e0708a'],o6:['Seins','#f0a0a8'],b1:['Cerveau, surface','#e9b496'],b2:['Cerveau profond','#58c4b0'],b3:['Ventricules du cerveau','#5ec8e8'],vei:['Veines','#4f7fe0'],s1:['Os : tête','#cdbb98'],s2:['Os : colonne et thorax','#cdbb98'],s3:['Os : bras','#cdbb98'],s4:['Os : jambes','#cdbb98'],j:['Articulations','#5fb3c0'],ly1:['Vaisseaux lymphatiques','#8fdc9c'],ly2:['Ganglions','#8fcf86'],ly3:['Organes de défense','#c98aa8'],p1:['Peau : épiderme','#e8b48f'],p2:['Peau : derme','#e8b3a6'],p3:['Peau : graisse et muscle','#f2cf6e'],p4:['Peau : poils et glandes','#c98a6a'],p5:['Peau : vaisseaux et nerfs','#f0a040'],skin:['Silhouette','#b88fa8']};
-const on={},M=/^m\d/,gone=new Set();for(const k in G)on[k]=/^(cra|bra|tho|lum|aut|cns|skin)$/.test(k);let half=true,mode='Nerfs',subm='Nerfs',cutB=false,names=true;
+const on={},M=/^m\d/,gone=new Set();for(const k in G)on[k]=false;let half=false,mode='Corps',subm=null,cutB=false,names=true;
 const store=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}};
 // n'afficher qu'un système
-const NV=['cra','bra','tho','lum','aut'],SOLO={'Tout':null,'Nerfs':[...NV,'cns','skin'],'Muscles':['m1','m2','m3'],'Organes':['o1','o2','o3','o4','o5','o6','ly3','hrt','skin'],'Artères':['art','hrt','skin'],'Veines':['vei','hrt','skin'],'Lymphe':['ly1','ly2','ly3','skin'],'Squelette':['s1','s2','s3','s4'],'Articulations':['s1','s2','s3','s4','j'],'Cerveau':['b1','b2','b3','cns'],'Peau':['p1','p2','p3','p4','p5']};
-// absents de « Tout » : autre corps, autre échelle, ou trop chargé
-const EX=/^(j|p\d|ly[12])$/;
+const NV=['cra','bra','tho','lum','aut'],SOLO={'Corps':null,'Nerfs':[...NV,'cns','skin'],'Muscles':['m1','m2','m3'],'Organes':['o1','o2','o3','o4','o5','o6','ly3','hrt','skin'],'Artères':['art','hrt','skin'],'Veines':['vei','hrt','skin'],'Lymphe':['ly1','ly2','ly3','skin'],'Squelette':['s1','s2','s3','s4'],'Articulations':['s1','s2','s3','s4','j'],'Cerveau':['b1','b2','b3','cns'],'Peau':['p1','p2','p3','p4','p5']};
+// « Corps » : du dehors vers le dedans ; le curseur enlève les couches dans cet ordre
+const LV=[['Peau'],['Muscles de surface','m1','o6'],['Muscles du milieu','m2'],['Muscles profonds','m3'],['Vaisseaux et nerfs',...NV,'art','vei'],['Organes','o1','o2','o3','o4','o5','ly3','hrt','b1','b2','b3','cns'],['Os','s1','s2','s3','s4']],LAY={};LV.forEach((l,i)=>l.slice(1).forEach(g=>LAY[g]=i));
+let depth=0,slid=0;const body=()=>mode==='Corps',fade=p=>body()&&LAY[p.g]===(depth|0)?depth%1:0;
+// os : pleins sous les muscles, voilés pour laisser voir les organes, pleins à la fin
+const boneA=()=>depth<=3?1:depth<=4?1-(depth-3)*.75:depth<=5?.25:.25+(depth-5)*.75;
+function layers(){for(const g in G){const l=LAY[g];on[g]=l!==undefined&&l>=(depth|0)&&(l<4||l===6||depth>2)&&(!/^o[56]$/.test(g)||sex==='f')}on.skin=depth>3&&depth<5.5}
+function setDepth(v){const a=depth|0,b=Math.round(depth),u=depth>2,k=on.skin,z=!depth;if(sel)pick(null);depth=v;slid=1;layers();
+ if(a!==(depth|0)||u!==(depth>2)||k!==on.skin||z!==!depth)look();else{for(const p of parts)if(p.m.visible&&(LAY[p.g]===a||depth>3&&bone(p)))glow(p);skinA();if(b!==Math.round(depth))labels()}
+ dep();if(depth>=1)for(const f of['organes','cerveau','coeur','nerfs','arteres','veines'])need(f);hint()}
+function dep(){const l=LV[Math.round(depth)][0];$('dn').textContent=l;$('dr').value=depth;$('dr').setAttribute('aria-valuetext',l);$('dr').style.setProperty('--p',depth/6*100+'%')}
+function skinA(){const o=ctx['sk'+sex];if(!o)return;const v=body()&&depth<1&&!sel,t=depth>0;o[0].visible=v;o[1].visible=v&&t;o[0].material.opacity=1-depth;o[0].material.transparent=t;o[0].material.depthWrite=!t;dirty=true}
 // sous-couches affichées selon le mode ; familles de la rangée du bas
 const SUB={'Nerfs':[['Tête','cra'],['Cou et bras','bra'],['Thorax','tho'],['Bassin et jambes','lum'],['Autonome','aut'],['Moelle','cns']],'Lymphe':[['Vaisseaux','ly1'],['Ganglions','ly2'],['Organes','ly3']],'Peau':[['Épiderme','p1'],['Derme','p2'],['Graisse','p3'],['Poils et glandes','p4'],['Vaisseaux et nerfs','p5']],'Squelette':[['Tête','s1'],['Tronc','s2'],['Bras','s3'],['Jambes','s4'],['Articulations','j']],'Muscles':[['Surface','m1'],['Milieu','m2'],['Profonds','m3']],'Cerveau':[['Surface','b1'],['Profond','b2'],['Ventricules','b3']],'Organes':[['Respiration','o1'],['Digestion','o2'],['Reins','o3'],['Glandes','o4'],['Défense','ly3'],['Reproduction','o5'],['Seins','o6'],['Cœur','hrt']]};
 // panneau « Couches » : systèmes que l'on peut ajouter à celui affiché
 const FAM=[['Nerfs','#ffd23f',...NV],['Moelle épinière','#ffb27a','cns'],['Muscles','#b0504a','m1','m2','m3'],['Os','#cdbb98','s1','s2','s3','s4'],['Articulations','#5fb3c0','j'],['Organes','#e08c6c','o1','o2','o3','o4','ly3'],['Reproduction','#e0708a','o5','o6'],['Cœur','#e0503f','hrt'],['Artères','#ff4a3a','art'],['Veines','#4f7fe0','vei'],['Lymphe','#8fdc9c','ly1','ly2'],['Cerveau','#e9b496','b1','b2','b3'],['Silhouette','#b88fa8','skin']].map(a=>({t:a[0],c:a[1],k:a.slice(2)}));
-const ORDER=['Nerfs','Muscles','Squelette','Organes','Cerveau','Artères','Veines','Articulations','Lymphe','Peau','Tout'],NAME={Squelette:'Os'},SHORT={Articulations:'Articul.'};
+const ORDER=['Corps','Nerfs','Muscles','Squelette','Organes','Cerveau','Artères','Veines','Articulations','Lymphe','Peau'],NAME={Squelette:'Os'},SHORT={Articulations:'Articul.'};
 let sex='h',before='Corps entier';
-const solo=k=>{if(sel)pick(null);$('toast').hidden=true;mode=k;const l=SOLO[k];for(const g in G)on[g]=(l?l.includes(g):!EX.test(g))&&(!/^o[56]$/.test(g)||sex==='f');subm=k==='Articulations'?'Squelette':SUB[k]?k:l?null:'Muscles';if(!l&&V[view][4])on.b1=false;half=k!=='Muscles';cutB=false;look();$('zone').hidden=k==='Peau';$('hint').textContent='';hint();{const b=$('solo').querySelector('[data-k='+k+']');b&&b.scrollIntoView({block:'nearest',inline:'center',behavior:ctl.enableDamping?'smooth':'auto'})} // la vue ne bouge pas, sauf si le système n'a rien à montrer à cet endroit
+const solo=k=>{if(sel)pick(null);$('toast').hidden=true;mode=k;const l=SOLO[k];if(l)for(const g in G)on[g]=l.includes(g)&&(!/^o[56]$/.test(g)||sex==='f');else layers();subm=k==='Articulations'?'Squelette':SUB[k]?k:null;half=!/Muscles|Corps/.test(k);cutB=false;look();$('zone').hidden=k==='Peau';$('hint').textContent='';hint();{const b=$('solo').querySelector('[data-k='+k+']');b&&b.scrollIntoView({block:'nearest',inline:'center',behavior:ctl.enableDamping?'smooth':'auto'})} // la vue ne bouge pas, sauf si le système n'a rien à montrer à cet endroit
  const apart=/Cerveau|Peau/;if(apart.test(k)){if(!apart.test(view))before=view;setView(k)}
  else{const v=apart.test(view)?before:view;const vide=k==='Organes'&&/Main|Pied|Jambe|Genou|Bras|Épaule/.test(v);if(vide)setView('Corps entier');else if(v!==view)setView(v)}
  {const b=$('solo').querySelector('[data-k='+k+']');b&&b.scrollIntoView({block:'nearest',inline:'center',behavior:ctl.enableDamping?'smooth':'auto'})}};
 // étiquettes des muscles et des artères : de face, de dos
-const MIX=(a=>[a,a])(['Poumon gauche','Cœur','Estomac','Intestin grêle','Nerf radial','Nerf médian','Nerf saphène','Nerf tibial','Nerf axillaire','Nerf ulnaire']),TAG={'Lymphe':(a=>[a,a])(['Conduit thoracique','Ganglions lymphatiques','Vaisseaux lymphatiques des membres','Rate','Thymus','Citerne du chyle','Conduit lymphatique droit','Amygdales de la gorge','Vaisseaux entre les ganglions']),
+const TAG={c2:[['Muscle temporal','Muscle petit pectoral','Muscle brachial','Muscle oblique interne','Muscles intercostaux externes','Muscle vaste intermédiaire','Muscle long adducteur','Muscle soléaire','Muscle fléchisseur superficiel des doigts','Muscle moyen fessier'],['Muscles splénius','Muscles rhomboïdes','Muscle infra-épineux','Muscle grand rond','Muscle longissimus','Muscle ilio-costal','Muscle moyen fessier','Muscle semi-membraneux','Muscle soléaire']],
+c3:[['Diaphragme','Muscle transverse de l’abdomen','Muscle ilio-psoas','Muscle subscapulaire','Muscles scalènes','Muscle fléchisseur profond des doigts','Muscle grand adducteur','Muscle tibial postérieur','Muscles intercostaux internes et intimes'],['Muscles semi-épineux','Muscles multifides et petits muscles vertébraux','Muscle carré des lombes','Muscle piriforme','Muscle grand adducteur','Muscle poplité','Muscle tibial postérieur','Muscle long fléchisseur de l’hallux']],
+c4:(a=>[a,a])(['Artère carotide commune','Nerf radial','Nerf médian','Artère brachiale','Aorte abdominale','Nerf ulnaire','Artère fémorale','Nerf fémoral','Grande veine saphène','Nerf saphène','Nerf tibial','Nerf sciatique']),'Lymphe':(a=>[a,a])(['Conduit thoracique','Ganglions lymphatiques','Vaisseaux lymphatiques des membres','Rate','Thymus','Citerne du chyle','Conduit lymphatique droit','Amygdales de la gorge','Vaisseaux entre les ganglions']),
 'Peau':(a=>[a,a])(['Couche cornée','Épiderme vivant','Derme','Hypoderme (graisse)','Glandes sudoripares','Glandes sébacées','Follicules pileux','Corpuscules de Pacini','Corpuscules de Meissner','Muscles redresseurs du poil','Artérioles de la peau','Nerfs de la peau','Fascia et muscle']),'Squelette':[['Os frontal','Mandibule','Clavicules','Sternum','Humérus','Radius','Ulna (cubitus)','Os coxaux (bassin)','Fémurs','Rotules','Tibias','Fibulas (péronés)','Os zygomatiques','Maxillaires','Os pariétaux','Os temporaux','Dents','Vertèbres cervicales (C3 à C7)','Scapulas (omoplates)','Vraies côtes (1 à 7)','Fausses côtes (8 à 10)','Vertèbres lombaires (L1 à L5)','Sacrum','Os scaphoïde','Os lunatum','Trapèze et trapézoïde','Métacarpiens','Phalanges de la main','Talus','Calcanéus','Naviculaire, cuboïde et cunéiformes','Métatarsiens','Phalanges du pied'],['Os occipital','Os pariétaux','Vertèbres cervicales (C3 à C7)','Scapulas (omoplates)','Vertèbres thoraciques (T1 à T12)','Vertèbres lombaires (L1 à L5)','Sacrum','Côtes flottantes (11 et 12)','Humérus','Fémurs','Tibias','Fibulas (péronés)','Calcanéus']],'Articulations':(a=>[a,a])(['Ligament croisé antérieur','Ligament croisé postérieur','Ménisque médial','Ménisque latéral','Ligament collatéral médial du genou','Ligament collatéral latéral du genou','Coussinet graisseux du genou','Ligaments de l’épaule','Bourrelet de l’épaule (labrum)','Articulation acromio-claviculaire','Articulation sterno-claviculaire','Capsule de l’épaule','Ligaments du poignet','Articulations des doigts','Membrane entre radius et ulna','Ligaments externes de la cheville','Ligament interne de la cheville','Ligaments du pied','Articulations des orteils','Ligaments du bassin','Ligaments de la hanche','Symphyse pubienne','Disques intervertébraux','Ligaments du coude','Articulation de la mâchoire']),'Veines':(a=>[a,a])(['Veine jugulaire interne','Veine cave inférieure','Veine cave supérieure','Veine céphalique','Veines basilique et médiane de l’avant-bras','Veine fémorale','Grande veine saphène','Veines profondes de la jambe','Veines jugulaires externe et antérieure','Sinus veineux du cerveau','Veines du visage et de la gorge','Veine subclavière','Veine axillaire et ses branches','Veines pulmonaires','Veine porte et veines digestives','Veines rénales','Veine iliaque externe','Veine médiane du coude','Veines de la main','Veine poplitée','Petite veine saphène','Veines du pied']),'Cerveau':(a=>[a,a])(['Gyrus frontal moyen','Gyrus frontal inférieur (aire de Broca)','Gyrus précentral (cortex moteur)','Gyrus postcentral (cortex du toucher)','Gyrus temporal supérieur (aire de Wernicke)','Gyrus angulaire','Cervelet','Bulbe rachidien','Corps calleux','Thalamus','Hippocampe','Amygdale','Noyau caudé','Putamen','Hypothalamus','Ventricules latéraux','Quatrième ventricule','Plexus choroïdes']),
 'Organes':(a=>[a,a])(['Cœur','Poumon gauche','Poumon droit','Foie','Estomac','Intestin grêle','Côlon','Vessie','Reins','Trachée','Rate','Pancréas','Thyroïde','Vésicule biliaire et voie biliaire','Langue','Glandes salivaires','Glandes surrénales','Prostate et vésicules séminales']),
 'Muscles':[['Muscle deltoïde','Muscle grand pectoral','Muscle biceps brachial','Muscle droit de l’abdomen','Muscle oblique externe','Muscle droit fémoral','Muscle sartorius','Muscle tibial antérieur','Muscle sterno-cléido-mastoïdien','Muscle masséter','Muscle orbiculaire de l’œil','Muscles zygomatiques','Muscle occipito-frontal','Muscle brachio-radial','Muscle fléchisseur radial du carpe','Muscles superficiels de la paume','Muscle long adducteur','Muscle tenseur du fascia lata','Muscle long fibulaire','Muscle long extenseur des orteils','Tendon d’Achille'],
@@ -68,10 +79,13 @@ const geo=(d,w)=>{const q=b64(d.p,Uint16Array),p=new Float32Array(q.length),g=ne
  g.setAttribute('position',new T.BufferAttribute(p,3));g.setIndex(new T.BufferAttribute(b64(d.i,d.w===2?Uint16Array:Uint32Array),1));g.computeVertexNormals();g.computeBoundingSphere();return g};
 async function get(u,size,pr){const a=await fetch(u);if(!a.ok)throw Error(a.status);const rd=a.body.getReader(),c=[];let n=0;for(;;){const{done,value}=await rd.read();if(done)break;c.push(value);n+=value.length;pr&&pr(Math.min(1,n/size))}return JSON.parse(await new Blob(c).text())}
 const tick=()=>new Promise(f=>setTimeout(f));
-const bone=p=>p.g[0]==='s'&&p.g!=='skin',solid=()=>!Object.keys(G).some(g=>on[g]&&!/^(s\d|j|skin)$/.test(g)),pre=new T.MeshBasicMaterial({colorWrite:false,transparent:true});
+const bone=p=>p.g[0]==='s'&&p.g!=='skin',solid=()=>body()?depth<=3.3||depth>5.6:!Object.keys(G).some(g=>on[g]&&!/^(s\d|j|skin)$/.test(g)),pre=new T.MeshBasicMaterial({colorWrite:false,transparent:true});
 function ghost(k,g){const s=new T.Mesh(g,new T.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{c:{value:new T.Color('#e3a9c0')}},
    vertexShader:'varying vec3 n,v;void main(){vec4 p=modelViewMatrix*vec4(position,1.);n=normalMatrix*normal;v=-p.xyz;gl_Position=projectionMatrix*p;}',
-   fragmentShader:'varying vec3 n,v;uniform vec3 c;void main(){float f=1.-abs(dot(normalize(n),normalize(v)));gl_FragColor=vec4(c,.05+.5*pow(f,2.6));}'}));s.renderOrder=3;ctx[k]=[s];sc.add(s)}
+   fragmentShader:'varying vec3 n,v;uniform vec3 c;void main(){float f=1.-abs(dot(normalize(n),normalize(v)));gl_FragColor=vec4(c,.05+.5*pow(f,2.6));}'}));s.renderOrder=3;ctx[k]=[s];s.visible=false;sc.add(s);
+ const o=new T.Mesh(g,new T.MeshPhongMaterial({color:'#d8a58c',shininess:12,specular:0x1c1412})),z=new T.Mesh(g,pre);o.renderOrder=5;z.renderOrder=4;ctx[k.replace('skin','sk')]=[o,z];sc.add(o,z);skinA()}
+// passe de profondeur : une couche transparente se lit comme une seule surface
+const pre2=pre.clone();pre2.side=T.DoubleSide;function prep(p){if(!p.y){p.y=new T.Mesh(p.m.geometry,p.mu?pre2:pre);p.y.renderOrder=1;p.m.renderOrder=2;sc.add(p.y)}return p.y}
 async function add(D,pr,s,w){for(const d of D)if(d.n==='Cœur'||d.n==='Valves du cœur')d.g='hrt';
  for(let i=0;i<D.length;i++){const d=D[i];if(d.z&&s&&d.z!==s)continue;const mu=M.test(d.g),nv=/^(cra|bra|tho|lum|aut|art|vei|ly1)$/.test(d.g),k=parts.length+1,f={value:nv?1:0},c=new T.Color(d.k?d.k:d.t===1?'#e6d8bd':d.t===2?'#8d7bd8':G[d.g][1]);
   if(mu&&!d.t)c.offsetHSL((k%5-2)*.007,0,(k%3-1)*.035);
@@ -81,34 +95,43 @@ async function add(D,pr,s,w){for(const d of D)if(d.n==='Cœur'||d.n==='Valves du
   if(bone(P)){P.z=new T.Mesh(m.geometry,pre);P.z.renderOrder=1;P.z.visible=false;m.renderOrder=2;sc.add(P.z)}if(i%12===11){pr&&pr(i/D.length);await tick()}}}
 const HINT='Touche un élément pour lire son rôle.',FILE={nerfs:/^(cra|bra|tho|lum|aut|cns)$/,corps:/^skin$/,muscles:/^m/,coeur:/^hrt$/,organes:/^(o\d|ly3)$/,lymphe:/^ly[12]$/,peau:/^p\d$/,os:/^s\d$/,arteres:/^art$/,veines:/^vei$/,cerveau:/^b\d$/,articulations:/^j$/},SAY={lymphe:'lymphe',arteres:'artères',coeur:'cœur',corps:'silhouette'};
 let IDX=[],queue=Promise.resolve(),want=null;const ld={},wait=[];
-let used=store('atlas-touche');const hint=t=>{const x=t||(wait.length?'Chargement : '+wait.map(f=>SAY[f]||f).join(', ')+'…':used?'':HINT);$('hint').textContent=x;$('hint').hidden=!x;dirty=true};
+let used=store('atlas-touche');const hint=t=>{const x=t||(body()&&!slid?'Fais glisser le curseur pour enlever les couches.':wait.length?'Chargement : '+wait.map(f=>SAY[f]||f).join(', ')+'…':used?'':HINT);$('hint').textContent=x;$('hint').hidden=!x;dirty=true};
 // fichiers propres a la femme ; ceux marques 1 partent du modele masculin et passent par la grille
 const PLUS={organes:[['femme-organes',0]],os:[['femme-os',0]],arteres:[['femme-arteres',1]],veines:[['femme-veines',1]]};
 const shapeUp=async()=>{if(form)return;const r=(await get('forme.json',1))[0],u=b64(r.d,Int16Array),d=new Float32Array(u.length),ny=r.n[1];for(let i=0,a=0;i<u.length;i++){if(i%ny===0)a=0;d[i]=a+=u[i]}form={o:r.o,h:r.h,n:r.n,d}};
 function need(f){const s=f==='peau'?'':sex,id=f+s;return ld[id]||(wait.push(f),hint(),ld[id]=queue=queue.then(async()=>{
- try{const first=!parts.length&&f==='nerfs',w=s==='f';if(w)await shapeUp();
-  if(f==='corps')ghost('skin'+s,geo((await get(w?'femme-corps.json':'corps.json',1))[0]));
+ try{const first=!parts.ready,w=s==='f';if(w)await shapeUp();
+  if(f==='corps')ghost('skin'+s,geo((await get(w?'femme-corps.json':'corps.json',7e5,parts.ready?null:x=>$('bar').style.width=x*100+'%'))[0]));
   else{await add(await get(f+'.json',5473304,first&&(x=>$('bar').style.width=x*90+'%')),first&&(x=>$('bar').style.width=90+x*10+'%'),s,w);
    if(w)for(const[e,v]of PLUS[f]||[])await add(await get(e+'.json',1),null,s,!!v)}
   if(!parts.ready){parts.ready=1;ready()}wait.splice(wait.indexOf(f),1);look();hint();
   if(want&&want.f===f&&s!==(sex==='f'?'h':'f')){const p=find(want.n);if(p){want=null;pick(p,true)}}
  }catch(e){console.error(e);wait.splice(wait.indexOf(f),1);delete ld[id];
-  if(!parts.length)$('msg').textContent='Le modèle n’a pas pu se charger. Vérifie ta connexion puis recharge la page.';
+  if(!parts.ready)$('msg').textContent='Le modèle n’a pas pu se charger. Vérifie ta connexion puis recharge la page.';
   bad.add(id);hint('Impossible de charger : '+(SAY[f]||f)+'. Touche à nouveau le bouton pour réessayer.')}}))}
 const bad=new Set();function ensure(){for(const f in FILE)if(!ld[f+(f==='peau'?'':sex)]&&!bad.has(f+(f==='peau'?'':sex))&&Object.keys(G).some(g=>on[g]&&FILE[f].test(g)))need(f)}
 addEventListener('click',()=>bad.clear(),true);
 function ready(){const go=()=>{$('load').hidden=true;store('atlas-guide','1')};if($('guide').hidden)go();else{$('pb').hidden=$('msg').hidden=true;$('go').hidden=false;$('go').onclick=go}setTimeout(look4,4000)}
-fetch('index.json').then(r=>r.json()).then(d=>{IDX=d}).catch(e=>console.error(e));
+fetch('index.json').then(r=>r.json()).then(d=>{IDX=d}).catch(e=>console.error(e));fetch('liens.json').then(r=>r.json()).then(d=>{LI=d}).catch(e=>console.error(e));
 // survol, sélection et couches : état affiché
-function glow(p){const s=sel===p,h=hv===p,dim=sel&&!s,veil=bone(p)&&!s&&!solid();p.mat.emissive.copy(p.c).multiplyScalar(s?(p.mu||bone(p)?.25:.45):h?(p.mu?.6:bone(p)?.35:.55):p.a<1?.4:.08);if(h&&p.nv)p.mat.emissive.addScalar(.4);p.f.value=p.nv?(s||h?1.9:1):0;p.mat.opacity=dim?(h?.7:.13):veil?.3:s?1:h?.6:p.a;p.mat.transparent=!!(dim||veil||p.a<1);p.mat.depthWrite=!p.mat.transparent;if(p.z)p.z.visible=p.m.visible&&p.mat.transparent}
-function look(){for(const p of parts){const s=sel===p,dim=sel&&!s;p.m.visible=(!p.s||p.s===sex)&&(s||on[p.g]&&!gone.has(p)&&!(dim&&p.mu));p.mat.clippingPlanes=p.pk.clippingPlanes=!s&&(p.mu?half:p.g==='b1'&&cutB)?CUT[sex]:null;p.mat.needsUpdate=true;glow(p)}
- const amb=sel&&sel.mu;if(amb)need('corps');for(const k in ctx)ctx[k].forEach(o=>o.visible=k==='skin'+sex&&(on.skin||!!amb));
+function glow(p){const s=sel===p,h=hv===p,lk=!s&&LK.has(p),dim=sel&&!s&&!lk,b=bone(p),veil=b&&!s&&!lk&&!body()&&!solid(),lit=s?(p.mu||b?.25:.45):lk?(p.nv?.45:.2):h?(p.mu?.6:b?.35:.55):p.a<1?.4:.08;
+ p.mat.emissive.copy(p.c).multiplyScalar(lit);if(h&&p.nv)p.mat.emissive.addScalar(.4);p.f.value=p.nv?(s||h?1.9:lk?1.6:1):0;
+ let a=dim?(h?.7:.13):s?(p.mu&&LK.size?.72:1):lk?(p.nv?1:.5):veil?.3:h&&p.a<1?.6:p.a;if(!sel)a*=(1-fade(p))*(b&&body()?boneA():1);
+ const t=a<.999;p.mat.opacity=a;p.mat.transparent=t;p.mat.depthWrite=!t;if(p.z)p.z.visible=p.m.visible&&t;else{const y=p.m.visible&&t&&!dim&&!p.nv&&p.a===1;if(y)prep(p).visible=true;else if(p.y)p.y.visible=false}}
+// liens : ce que l'élément choisi commande ou alimente, et l'inverse
+let LI={commande:{},alimente:{}},rel=[],LK=new Set();
+function relate(p){rel=[];LK=new Set();if(!p)return;const ok=n=>IDX.find(q=>q.n===n&&(!q.z||q.z===sex)),put=(t,a)=>{a=a.filter(ok);if(a.length)rel.push([t,a])},inv=o=>Object.keys(o).filter(k=>o[k].includes(p.n));
+ put('Commande',LI.commande[p.n]||[]);put('Alimente',LI.alimente[p.n]||[]);put('Commandé par',inv(LI.commande));put('Alimenté par',inv(LI.alimente));
+ for(const[,a]of rel)for(const n of a)need(ok(n).f)}
+function look(){LK=new Set(rel.flatMap(x=>x[1]).map(find).filter(Boolean));for(const p of parts){const s=sel===p||LK.has(p),dim=sel&&!s;p.m.visible=(!p.s||p.s===sex)&&(s||on[p.g]&&!(body()&&!depth&&!sel)&&!gone.has(p)&&!(dim&&p.mu));p.mat.clippingPlanes=p.pk.clippingPlanes=!s&&(p.mu?half:p.g==='b1'&&cutB)?CUT[sex]:null;p.mat.needsUpdate=true;glow(p)}
+ const amb=sel&&(sel.mu||LK.size||body());if(amb||body())need('corps');for(const k in ctx)ctx[k].forEach(o=>o.visible=k==='skin'+sex&&(on.skin||!!amb));skinA();$('depth').hidden=!body();
  if($('mus').dataset.m!==String(subm))sub();
  for(const b of $('mus').querySelectorAll('[data-l]'))b.setAttribute('aria-pressed',on[b.dataset.l]);if($('half'))$('half').setAttribute('aria-pressed',subm==='Cerveau'?cutB:half);
  $('back').hidden=!gone.size;$('back').textContent='Remettre '+gone.size;for(const b of $('solo').children)b.setAttribute('aria-pressed',b.dataset.k===mode);$('mus').hidden=!subm;ensure();
  labels();dirty=true}
-function pick(p,go){sel=p;hover(null);if(p){$('toast').hidden=true;gone.delete(p);$('cn').textContent=p.n;$('cd').textContent=p.d;$('cs').textContent=G[p.g][0]+(p.x===2?' · schéma agrandi, pas à l’échelle':p.x?' · tracé approximatif, ajouté au modèle':'')+(p.s!=='f'?'':p.own?' · modèle d’une vraie femme':' · adapté au corps de la femme');if(!used){used=1;store('atlas-touche','1');hint()}}
+function pick(p,go){sel=p;hover(null);relate(p);if(p){chips();$('toast').hidden=true;gone.delete(p);$('cn').textContent=p.n;$('cd').textContent=p.d;$('cs').textContent=G[p.g][0]+(p.x===2?' · schéma agrandi, pas à l’échelle':p.x?' · tracé approximatif, ajouté au modèle':'')+(p.s!=='f'?'':p.own?' · modèle d’une vraie femme':' · adapté au corps de la femme');if(!used){used=1;store('atlas-touche','1');hint()}}
  $('card').hidden=!p;document.querySelector('footer').classList.toggle('has',!!p);look();if(p&&go)zoomTo(p)}
+function chips(){const o=$('cl');o.textContent='';o.hidden=!rel.length;for(const[t,a]of rel){const w=el('div'),l=el('div','ch');w.append(el('b','',t),l);for(const n of a){const b=el('button','',n);b.style.setProperty('--c',G[IDX.find(q=>q.n===n&&(!q.z||q.z===sex)).g][1]);b.onclick=()=>{const q=find(n);if(q)pick(q)};l.append(b)}o.append(w)}}
 const wideW=()=>innerWidth>=900,free=()=>wideW()?56:document.querySelector('footer').offsetHeight;
 function fly(t,h,az,el=.06){const H=innerHeight,f=free(),top=wideW()?56:106,use=Math.max(.35,(H-f-top)/H);
  const asp=innerWidth/innerHeight,need=Math.max(h/use,h*.42/asp),d=need/2/Math.tan(cam.fov*Math.PI/360);
@@ -119,15 +142,15 @@ function fly(t,h,az,el=.06){const H=innerHeight,f=free(),top=wideW()?56:106,use=
  const s0=new T.Spherical().setFromVector3(cam.position.clone().sub(ctl.target)),s1=new T.Spherical().setFromVector3(e.sub(tg));
  let dt=s1.theta-s0.theta;dt=Math.atan2(Math.sin(dt),Math.cos(dt));anim={t0:performance.now(),a:ctl.target.clone(),b:tg,s0,s1,dt}}
 function setView(k){view=k;$('zn').textContent=k;const v=V[k];vt=k==='Peau'?v[0]:shape(v[0]);if(sel)pick(null);
- if(mode==='Tout')on.b1=!v[4];fly(vt,v[1],v[2],v[5]);look()}
+ fly(vt,v[1],v[2],v[5]);look()}
 function zoomTo(p){const a=p.m.geometry.attributes.position,b=new T.Box3(),q=new T.Vector3();let s=0;for(let i=0;i<a.count;i++)s+=Math.abs(a.getX(i));const half=s/a.count>.03;
  for(let i=0;i<a.count;i++){q.fromBufferAttribute(a,i);if(!half||q.x>0)b.expandByPoint(q)}
  const c=b.getCenter(new T.Vector3()),z=b.getSize(new T.Vector3());const az=Math.atan2(cam.position.x-ctl.target.x,cam.position.z-ctl.target.z);fly(c.toArray(),Math.max(.15,z.y*1.2,z.x*2.4,z.z*1.5),az,.08)}
 // étiquettes
 let L=[];function labels(){$('lab').textContent='';L=[];const v=V[view];if(!parts.length)return;
- const back=Math.cos(v[2])<0,tg=mode==='Articulations'&&/entier|Tronc|Dos|Jambe|Bras/.test(view)?JOINTS:TAG[mode]||(mode==='Tout'&&/entier|Tronc|Thorax/.test(view)?MIX:null);let N=sel||!names?[]:tg?tg[+back]:v[3];if(sex==='f'){N=N.map(n=>FN[n]===undefined?n:FN[n]);if(mode==='Organes'&&N.length)N=[...N.slice(0,3),FO[0],...N.slice(3),...FO.slice(1)]}
- for(const n of N){if(tg&&L.length>(mode==='Peau'?11:innerWidth<900?7:9))break;const p=find(n);if(!p||!on[p.g]||mode==='Cerveau'&&(p.g==='b1'?cutB:p.g[0]==='b'&&on.b1&&!cutB))continue;
-  const a=p.m.geometry.attributes.position,c=[];for(let i=0;i<a.count;i++)if((a.getX(i)>-.002||mode==='Organes')&&(mode!=='Peau'||a.getZ(i)>-.003)&&(!tg||Math.abs(a.getX(i)-vt[0])<v[1]*.3)&&Math.abs(a.getY(i)-vt[1])<v[1]*.42)c.push(i);if(!c.length)continue;
+ const lv=body()?Math.round(depth):-1,md=lv<0?mode:['','Muscles','c2','c3','c4','Organes','Squelette'][lv];const back=Math.cos(v[2])<0,tg=mode==='Articulations'&&/entier|Tronc|Dos|Jambe|Bras/.test(view)?JOINTS:TAG[md]||null;let N=sel||!names||!md?[]:tg?tg[+back]:v[3];if(sex==='f'){N=N.map(n=>FN[n]===undefined?n:FN[n]);if(md==='Organes'&&N.length)N=[...N.slice(0,3),FO[0],...N.slice(3),...FO.slice(1)]}
+ for(const n of N){if(tg&&L.length>(mode==='Peau'?11:innerWidth<900?7:9))break;const p=find(n);if(!p||!on[p.g]||lv>=0&&LAY[p.g]!==lv||mode==='Cerveau'&&(p.g==='b1'?cutB:p.g[0]==='b'&&on.b1&&!cutB))continue;
+  const a=p.m.geometry.attributes.position,c=[];for(let i=0;i<a.count;i++)if((a.getX(i)>-.002||md==='Organes')&&(mode!=='Peau'||a.getZ(i)>-.003)&&(!tg||Math.abs(a.getX(i)-vt[0])<v[1]*.3)&&Math.abs(a.getY(i)-vt[1])<v[1]*.42)c.push(i);if(!c.length)continue;
   c.sort((i,j)=>a.getY(i)-a.getY(j));const q=new T.Vector3().fromBufferAttribute(a,c[c.length>>1]);
   const b=document.createElement('button'),d=document.createElement('i'),u=document.createElement('u');b.textContent=(p.g==='b1'?n.replace(/.*\((.)(.*)\)/,(_,a,z)=>a.toUpperCase()+z):n).replace('digitaux palmaires propres','digitaux').replace(', partie thoraco-abdominale','');b.onclick=()=>{hover(null);pick(p)};b.onpointerenter=e=>e.pointerType==='mouse'&&hover(p,e.clientX,e.clientY);b.onpointerleave=()=>hover(null);d.style.background=G[p.g][1];$('lab').append(u,d,b);L.push({q,b,d,u,w:b.offsetWidth,h:b.offsetHeight})}}
 function place(){const W=innerWidth,H=innerHeight,wide=W>=900,x0=wide?188:0,Y0=wide?74:112,B=H-document.querySelector('footer').offsetHeight-4,q=new T.Vector3();
@@ -141,7 +164,7 @@ function place(){const W=innerWidth,H=innerHeight,wide=W>=900,x0=wide?188:0,Y0=w
 const S=31,rt=new T.WebGLRenderTarget(S,S);
 function hit(x,y){const w=innerWidth,h=innerHeight,hid=[];cam.setViewOffset(w,h,x-S/2,y-S/2,S,S);
  for(const k in ctx)for(const o of ctx[k])if(o.visible){o.visible=false;hid.push(o)}
- const sol=solid();for(const p of parts){p.m.material=p.pk;if(p.z){if(p.z.visible){p.z.visible=false;hid.push(p.z)}if(!sol&&p.m.visible&&sel!==p){p.m.visible=false;hid.push(p.m)}}else if(p.a<1&&p.m.visible){p.m.visible=false;hid.push(p.m)}}r.setRenderTarget(rt);r.setClearColor(0);r.clear();r.render(sc,cam);const b=new Uint8Array(S*S*4);r.readRenderTargetPixels(rt,0,0,S,S,b);
+ const sol=solid();for(const p of parts){p.m.material=p.pk;if(p.z){if(p.z.visible){p.z.visible=false;hid.push(p.z)}if(!sol&&p.m.visible&&sel!==p){p.m.visible=false;hid.push(p.m)}}else if((p.a<1||fade(p)>.5)&&p.m.visible){p.m.visible=false;hid.push(p.m)}}for(const p of parts)if(p.y&&p.y.visible){p.y.visible=false;hid.push(p.y)}r.setRenderTarget(rt);r.setClearColor(0);r.clear();r.render(sc,cam);const b=new Uint8Array(S*S*4);r.readRenderTargetPixels(rt,0,0,S,S,b);
  r.setRenderTarget(null);r.setClearColor('#1d1220');cam.clearViewOffset();for(const p of parts)p.m.material=p.mat;hid.forEach(o=>o.visible=true);
  let best=null,bd=1e9;for(let i=0;i<S*S;i++){const id=b[i*4]+b[i*4+1]*256;if(!id)continue;const p=parts[id-1];if(!p)continue;const d=Math.hypot(i%S-S/2,(i/S|0)-S/2)+(p.nv?0:3);if(d<bd){bd=d;best=p}}return best}
 // survol à la souris : surbrillance et nom
@@ -152,7 +175,7 @@ let dn=null;const cv=r.domElement;
 cv.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'&&!e.buttons)mv=[e.clientX,e.clientY];else{mv=null;hover(null)}});
 cv.addEventListener('pointerleave',()=>{mv=null;hover(null)});
 cv.addEventListener('pointerdown',e=>{dn=dn||!e.isPrimary?{bad:1}:{x:e.clientX,y:e.clientY,t:performance.now()};anim=null});
-cv.addEventListener('pointerup',e=>{if(!e.isPrimary)return;const d=dn;dn=null;if(d&&!d.bad&&parts.length&&Math.hypot(e.clientX-d.x,e.clientY-d.y)<8&&performance.now()-d.t<500)pick(hit(e.clientX,e.clientY))});
+cv.addEventListener('pointerup',e=>{if(!e.isPrimary)return;const d=dn;dn=null;if(d&&!d.bad&&parts.length&&Math.hypot(e.clientX-d.x,e.clientY-d.y)<8&&performance.now()-d.t<500){if(body()&&depth<.5&&!sel)toast('C’est la peau. Fais glisser le curseur pour voir dessous.','OK',null,3500);else pick(hit(e.clientX,e.clientY))}});
 cv.addEventListener('pointercancel',()=>dn=null);
 ctl.addEventListener('change',()=>dirty=true);
 // liste
@@ -171,12 +194,14 @@ function sheet(k){const o=$('sb');shown=k||'';$('sheet').hidden=!k;$('f').hidden
  if(k==='lays'){const sw=(t,c,v,f)=>{const b=el('button','sw');b.setAttribute('role','switch');b.append(el('span','',t));b.style.setProperty('--c',c);b.setAttribute('aria-checked',v());b.onclick=()=>{f();b.setAttribute('aria-checked',v())};o.append(b)};
   sw('Noms sur le dessin','#fbeee6',()=>names,()=>{names=!names;look()});
   if(mode==='Peau')o.append(el('p','','La coupe de peau est un modèle à part. Retire ses couches avec les boutons au-dessus de la barre du bas.'));
+  else if(body())o.append(el('p','','Ici, c’est le curseur du bas qui enlève les couches. Choisis un autre système dans la barre du bas pour en combiner plusieurs.'));
   else{o.append(el('h3','','Ajouter ou retirer un système'));for(const f of FAM)sw(f.t,f.c,()=>f.k.some(k=>on[k]),()=>{const v=!f.k.some(k=>on[k]);for(const k of f.k)on[k]=v;look()})}}
  if(k==='help'){o.append($('about').content.cloneNode(true));
   if(self.AndroidUpdate){const i=JSON.parse(AndroidUpdate.info()||'{}');o.append(el('h3','','Application'),el('p','','Version '+(i.version||'?')+'. Les mises à jour s’installent toutes seules, sans rien toucher.'));const b=el('button','','Chercher une mise à jour');b.style.background='var(--pan2)';b.onclick=()=>{asked=1;b.textContent='Recherche…';AndroidUpdate.check();upBtn=b};o.append(b)}}}
 function list(){const w=norm($('q').value).split(/\s+/).filter(Boolean),o=$('sb');o.textContent='';let n=0;
  const put=(t,c,m)=>{if(!m.length)return;n+=m.length;const h=el('h3','dot',t);h.style.setProperty('--c',c);o.append(h);for(const p of m){const b=el('button','it',p.n);b.onclick=()=>open(p);o.append(b)}},ok=p=>w.every(x=>norm(p.n+' '+p.d+' '+G[p.g][0]).includes(x));
- for(const g in G)put(G[g][0],G[g][1],IDX.filter(p=>p.g===g&&(!p.z||p.z===sex)&&ok(p)));
+ const q=' '+norm($('q').value).trim(),top=w.length?IDX.filter(p=>(!p.z||p.z===sex)&&(' '+norm(p.n)).includes(q)).sort((a,b)=>a.n.length-b.n.length).slice(0,4):[];put('Le plus proche','#ffd23f',top);
+ for(const g in G)put(G[g][0],G[g][1],IDX.filter(p=>p.g===g&&(!p.z||p.z===sex)&&!top.includes(p)&&ok(p)));
  if(w.length)put(sex==='f'?'Seulement sur le modèle d’homme':'Seulement sur le modèle de femme','#ffd23f',IDX.filter(p=>p.z&&p.z!==sex&&ok(p)&&!IDX.some(q=>q.z===sex&&q.n===p.n)))
  if(!n)o.append(el('p','',IDX.length?'Rien trouvé. Essaie une partie du corps, comme « pied » ou « joue ».':'Chargement de la liste…'))}
 let tm=0;function toast(t,b,f,ms){$('tt').textContent=t;$('tb').textContent=b||'OK';$('toast').hidden=false;$('tb').onclick=()=>{$('toast').hidden=true;dirty=true;f&&f()};clearTimeout(tm);if(ms)tm=setTimeout(()=>{$('toast').hidden=true;dirty=true},ms);dirty=true}
@@ -193,19 +218,20 @@ function sub(){const m=$('mus');m.dataset.m=subm;if(!subm)return;m.setAttribute(
  if($('half'))$('half').onclick=()=>{if(subm==='Cerveau')cutB=!cutB;else half=!half;look()}}
 for(const k of ORDER){const b=el('button');b.dataset.k=k;b.innerHTML='<svg><use href="#i-'+k+'"/></svg><span></span>';b.lastChild.textContent=(!wideW()&&SHORT[k])||NAME[k]||k;b.onclick=()=>{sheet();solo(k)};$('solo').append(b)}
 // homme / femme : meme systeme, meme zone, memes couches ; seul le corps change
-function gender(s){if(s===sex)return;if(sel)pick(null);gone.clear();sex=s;$('man').setAttribute('aria-pressed',s==='h');$('woman').setAttribute('aria-pressed',s==='f');on.o5=on.o6=s==='f'&&(!SOLO[mode]||SOLO[mode].includes('o5'));$('mus').dataset.m='';
+function gender(s){if(s===sex)return;if(sel)pick(null);gone.clear();sex=s;$('man').setAttribute('aria-pressed',s==='h');$('woman').setAttribute('aria-pressed',s==='f');if(body())layers();else on.o5=on.o6=s==='f'&&SOLO[mode].includes('o5');$('mus').dataset.m='';
  const go=()=>{if(sex!==s)return;look();const v=V[view];vt=view==='Peau'?v[0]:shape(v[0]);labels();fly(vt,v[1],v[2],v[5])};if(s==='f'&&!form)shapeUp().then(go,e=>{console.error(e);hint('Impossible de charger le corps de la femme. Vérifie ta connexion.')});go()}
+$('dr').oninput=()=>setDepth(+$('dr').value);
 $('man').onclick=()=>{sheet();gender('h')};$('woman').onclick=()=>{sheet();gender('f')};
 // appli Android : bouton retour et mises à jour silencieuses
 let asked=0,upBtn=null,pending='',touched=0,checked=0;
 // Mise a jour sans clic : installee des que l'atlas passe en arriere-plan, ou apres 20 s sans toucher l'ecran
 // (jamais pendant la lecture d'une fiche). On revient ensuite au meme corps, au meme systeme et a la meme zone.
-function install(){if(!pending||store('atlas-maj')===pending&&!asked)return;store('atlas-maj',pending);store('atlas-etat',JSON.stringify({sex,mode,view:/Cerveau|Peau/.test(view)?before:view}));pending='';AndroidUpdate.restart()}
+function install(){if(!pending||store('atlas-maj')===pending&&!asked)return;store('atlas-maj',pending);store('atlas-etat',JSON.stringify({sex,mode,depth,view:/Cerveau|Peau/.test(view)?before:view}));pending='';AndroidUpdate.restart()}
 const look4=()=>{if(self.AndroidUpdate&&!pending&&Date.now()-checked>6e5){checked=Date.now();AndroidUpdate.check()}};
 for(const e of['pointerdown','pointermove','wheel','keydown'])addEventListener(e,()=>touched=Date.now(),{capture:true,passive:true});
 document.addEventListener('visibilitychange',()=>document.hidden?install():look4());addEventListener('online',look4);
 setInterval(()=>{if(pending&&!sel&&!shown&&Date.now()-touched>2e4)install()},3000);
-function resume(){const e=store('atlas-etat');if(!e)return;store('atlas-etat','');try{const o=JSON.parse(e);if(ORDER.includes(o.mode)&&V[o.view]){if(o.sex==='f')gender('f');setView(o.view);solo(o.mode);toast('Atlas mis à jour','OK',null,4000)}}catch(x){console.error(x)}}
+function resume(){const e=store('atlas-etat');if(!e)return;store('atlas-etat','');try{const o=JSON.parse(e);if(o.mode==='Tout')o.mode='Corps';if(o.depth>0&&o.depth<=6)depth=o.depth;if(ORDER.includes(o.mode)&&V[o.view]){if(o.sex==='f')gender('f');setView(o.view);solo(o.mode);toast('Atlas mis à jour','OK',null,4000)}}catch(x){console.error(x)}}
 self.Atlas={back:()=>backKey(),onUpdate(m){const say=t=>{if(upBtn)upBtn.textContent=t};
  if(m.t==='avail'){if(m.needApk)toast('Une nouvelle version de l’appli est prête','Installer',()=>AndroidUpdate.openApk());else{say('Téléchargement…');AndroidUpdate.apply()}}
  if(m.t==='progress')say('Téléchargement '+m.done+' / '+m.total);
@@ -213,12 +239,12 @@ self.Atlas={back:()=>backKey(),onUpdate(m){const say=t=>{if(upBtn)upBtn.textCont
  if(m.t==='none')say('L’appli est à jour');if(m.t==='error'){say('Réessayer');if(asked)toast(m.msg,'OK',null,5000)}if(m.t!=='progress')asked=0}};
 if(!store('atlas-guide')){$('guide').hidden=false}else $('load').className='lite';
 function size(){r.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();K.value=2*Math.tan(cam.fov*Math.PI/360)/innerHeight*.62;dirty=true}
-size();cam.position.set(0,1,5);setView(view);hint();resume();if(anim){ctl.target.copy(anim.b);cam.position.setFromSpherical(anim.s1).add(anim.b);anim=null}
+size();cam.position.set(0,1,5);layers();dep();setView(view);$('solo').firstChild.setAttribute('aria-pressed',true);hint();resume();dep();if(anim){ctl.target.copy(anim.b);cam.position.setFromSpherical(anim.s1).add(anim.b);anim=null}
 let lw=innerWidth;addEventListener('resize',()=>{size();if(innerWidth!==lw){lw=innerWidth;if(!sel)setView(view)}});
 function frame(now){if(anim){const a=anim,t=Math.min(1,(now-a.t0)/800),e=t<0?0:1-Math.pow(1-t,3),L=(x,y)=>x+(y-x)*e;ctl.target.lerpVectors(a.a,a.b,e);
   cam.position.setFromSphericalCoords(Math.exp(L(Math.log(a.s0.radius),Math.log(a.s1.radius))),L(a.s0.phi,a.s1.phi),a.s0.theta+a.dt*e).add(ctl.target);cam.lookAt(ctl.target);dirty=true;if(t>=1)anim=null}
  else ctl.update();
- if(mv&&!anim&&!dn&&parts.length&&now-last>50){const[x,y]=mv;mv=null;last=now;hover(hit(x,y),x,y)}
+ if(mv&&!anim&&!dn&&parts.length&&!(body()&&depth<.5&&!sel)&&now-last>50){const[x,y]=mv;mv=null;last=now;hover(hit(x,y),x,y)}
  if(dirty){dirty=false;r.render(sc,cam);place()}if(!self.STOP)requestAnimationFrame(frame)}
 requestAnimationFrame(frame);
 }

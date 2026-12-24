@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8">
 <title>Atlas du corps humain</title>
-<meta name="claude:search" content="Atlas 3D interactif du corps humain, en français. On choisit un système (nerfs, muscles, os, organes, cerveau, artères, veines, articulations, lymphe, peau), chez l’homme ou la femme, on tourne et on zoome, et on touche un élément pour lire son nom et son rôle. Barre de systèmes à icônes, choix de la zone sur une silhouette, couches à retirer, fond aubergine sombre.">
+<meta name="claude:search" content="Atlas 3D interactif du corps humain, en français. On choisit un système (nerfs, muscles, os, organes, cerveau, artères, veines, articulations, lymphe, peau), chez l’homme ou la femme, on tourne et on zoome, et on touche un élément pour lire son nom et son rôle. Barre de systèmes à icônes, choix de la zone sur une silhouette, couches à retirer, curseur de profondeur de la peau aux os, liens entre nerfs et muscles, fond aubergine sombre.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="app.css"></head><body>
 <canvas id="v" aria-label="Modèle 3D du corps humain. Glisser pour tourner, pincer pour zoomer."></canvas>
@@ -12,17 +12,18 @@
 </header>
 <footer>
 <div id="toast" role="status" hidden><span id="tt"></span><button id="tb"></button></div>
-<section id="card" aria-live="polite" hidden><button id="clr" aria-label="Fermer la fiche"><svg><use href="#i-x"/></svg></button><h2 id="cn"></h2><p id="cd"></p><small id="cs"></small><div><button id="zoom"><svg><use href="#i-zoom"/></svg>Zoomer</button><button id="off"><svg><use href="#i-eye"/></svg>Cacher</button></div></section>
+<section id="card" aria-live="polite" hidden><button id="clr" aria-label="Fermer la fiche"><svg><use href="#i-x"/></svg></button><h2 id="cn"></h2><p id="cd"></p><small id="cs"></small><div id="cl" hidden></div><div><button id="zoom"><svg><use href="#i-zoom"/></svg>Zoomer</button><button id="off"><svg><use href="#i-eye"/></svg>Cacher</button></div></section>
 <p id="hint"></p>
 <div class="row" id="mus" role="group"></div>
+<div id="depth"><div><span>Peau</span><b id="dn">Peau</b><span>Os</span></div><input id="dr" type="range" min="0" max="6" step=".05" value="0" aria-label="Profondeur : de la peau aux os"></div>
 <nav id="solo" aria-label="Système à afficher"></nav>
 </footer>
 <section id="sheet" role="dialog" aria-modal="true" aria-labelledby="sh" hidden><div id="shh"><h2 id="sh"></h2><button id="close" aria-label="Fermer"><svg><use href="#i-x"/></svg></button></div><form id="f" hidden><input id="q" type="search" placeholder="Sciatique, foie, mémoire…" aria-label="Chercher dans l’atlas" autocomplete="off" enterkeyhint="search"></form><div id="sb"></div></section>
 <div id="load"><div><h1>Atlas du corps humain</h1>
-<ul id="guide" hidden><li><svg><use href="#i-turn"/></svg><span><b>Glisse</b> pour tourner le corps</span></li><li><svg><use href="#i-zoom"/></svg><span><b>Écarte deux doigts</b> pour zoomer</span></li><li><svg><use href="#i-tap"/></svg><span><b>Touche</b> un élément pour savoir à quoi il sert</span></li><li><svg><use href="#i-lay"/></svg><span><b>En bas</b>, choisis ce que tu veux voir</span></li></ul>
+<ul id="guide" hidden><li><svg><use href="#i-turn"/></svg><span><b>Glisse</b> pour tourner le corps</span></li><li><svg><use href="#i-zoom"/></svg><span><b>Écarte deux doigts</b> pour zoomer</span></li><li><svg><use href="#i-tap"/></svg><span><b>Touche</b> un élément pour savoir à quoi il sert</span></li><li><svg><use href="#i-lay"/></svg><span><b>En bas</b>, enlève les couches ou choisis un système</span></li></ul>
 <p id="msg">Chargement…</p><div id="pb"><b id="bar"></b></div><button id="go" hidden>Commencer</button></div></div>
 <template id="about">
-<h3>Les gestes</h3><p>Glisse pour tourner, écarte deux doigts pour zoomer, déplace deux doigts pour décaler. Touche un élément pour lire son rôle.</p>
+<h3>Les gestes</h3><p>Glisse pour tourner, écarte deux doigts pour zoomer, déplace deux doigts pour décaler. Touche un élément pour lire son rôle.</p><p>Dans « Corps », le curseur enlève les couches une à une, de la peau aux os. La fiche d’un muscle montre le nerf qui le commande, celle d’un nerf ou d’une artère montre ce qu’il commande ou alimente. Seuls les liens principaux sont indiqués.</p>
 <h3>Ce que l’atlas montre</h3>
 <p>Les structures qui ont un nom et se voient à l’œil nu. Le microscopique n’y est pas, et il manque quelques muscles et petites branches. Les petites pièces voisines sont regroupées sous un même nom.</p>
 <p>Le bouton Homme / Femme change de corps. Chez la femme, la silhouette, le bassin, les seins, l’appareil reproducteur et les grands organes (poumons, foie, reins, intestins, vessie…) viennent du modèle d’une vraie femme. Il n’existe pas de modèle libre pour ses nerfs, ses muscles, ses autres os et ses vaisseaux : ils partent du modèle d’homme, adapté à son corps par calcul. Leur forme est donc une bonne approximation, pas un relevé exact. Le vagin et la vulve ne sont pas modélisés.</p>
@@ -53,7 +54,7 @@
 <symbol id="i-Femme" viewBox="0 0 24 24"><path d="M12 14a5 5 0 1 0 0-10 5 5 0 0 0 0 10zM12 14v7M9 18h6"/></symbol>
 <symbol id="i-man" viewBox="0 0 24 24"><path d="M10 20a6 6 0 1 0 0-12 6 6 0 0 0 0 12zM14.5 9.5 20 4M15 4h5v5"/></symbol>
 <symbol id="i-Peau" viewBox="0 0 24 24"><path d="M3 8h18M3 13c3-2 6 2 9 0s6 2 9 0M3 18h18M8 8c0-2 1-4 2-5M16 8c0-2 1-4 2-5"/></symbol>
-<symbol id="i-Tout" viewBox="0 0 24 24"><path d="M12 6.500a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM5 10h14M12 10v5M8.5 21.5 12 15l3.5 6.5"/></symbol>
+<symbol id="i-Corps" viewBox="0 0 24 24"><path d="M12 6.500a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM5 10h14M12 10v5M8.5 21.5 12 15l3.5 6.5"/></symbol>
 </defs></svg>
 <script src="vendor/three.min.js"></script><script src="vendor/OrbitControls.js"></script><script src="app.js"></script>
 </body></html>

@@ -1,15 +1,15 @@
 {
- "version": "1.1.1",
+ "version": "1.2.0",
  "base": "https://qapinext-john.github.io/atlas-corps/",
  "apkMin": 1,
  "files": {
   "app.css": {
-   "h": "793520b7a72982d28f19b34ea8c906f6cf36dc2add2ba599a28f1adb17d07ac4",
-   "s": 8637
+   "h": "ed8da069cfe05c20e798eccbb030c58e12e71f2d26bc27b4ba4c27182e34ef10",
+   "s": 10118
   },
   "app.js": {
-   "h": "945282f7d87b05a5453b04f21ee7cb427538ccef5aae58211927844ea83502a3",
-   "s": 37625
+   "h": "d48bb59443d5a580e86469b85b5b9cec0e21438005f52b0e6d957aa15d727762",
+   "s": 43006
   },
   "arteres.json": {
    "h": "bf743723c1d6d2823ee8a663d855c4f1cc02f6b36b452e7c0f9816664846754e",
@@ -28,8 +28,8 @@
    "s": 152349
   },
   "corps.json": {
-   "h": "6a586db89e6a5b4f816418c5a986f99649807a5be88dbad1cc7072cecb165d3d",
-   "s": 509725
+   "h": "7647d7cc7abd6c8abbf9d78cd4b1a8cec8813710cb31a3a661d3985b45384f81",
+   "s": 768106
   },
   "femme-arteres.json": {
    "h": "ddc223c2dedfae995fd503a54ffebef60c9093ee2b2555e764a726d8ff15a3c3",
@@ -72,12 +72,16 @@
    "s": 2460224
   },
   "index.html": {
-   "h": "a3ba40c9dabc668af1582e7e1bb809b35a2d1458cc85c65b65c2a20b1088a2c4",
-   "s": 8628
+   "h": "b26927a3d78aa2ebc4ba5d48f2a353d34a1b8702d1e90f4cf71bb5ccf3360bef",
+   "s": 9196
   },
   "index.json": {
    "h": "253c778928b347e0c577679988bde1e6f873840cf9baf39e83d4e249d220dc45",
    "s": 63608
+  },
+  "liens.json": {
+   "h": "345f6f1d5ca70e8d79b8c1ad1407849b67a2ab2369aaf6c1bd8a273010cca7bd",
+   "s": 8206
   },
   "lymphe.json": {
    "h": "593746bc59d20835543805225b3a98562673b58cef26cedf6f7ee994ce813da3",
