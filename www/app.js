@@ -5,26 +5,26 @@ const G={cra:['Nerfs crâniens','#ff7a8a'],bra:['Cou et bras','#ffd23f'],tho:['T
 const on={},M=/^m\d/,gone=new Set();for(const k in G)on[k]=false;let half=false,mode='Corps',subm=null,cutB=false,names=true;
 const store=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}};
 // n'afficher qu'un système
-const NV=['cra','bra','tho','lum','aut'],SOLO={'Corps':null,'Nerfs':[...NV,'cns','skin'],'Muscles':['m1','m2','m3'],'Organes':['o1','o2','o3','o4','o5','o6','ly3','hrt','skin'],'Artères':['art','hrt','skin'],'Veines':['vei','hrt','skin'],'Lymphe':['ly1','ly2','ly3','skin'],'Squelette':['s1','s2','s3','s4'],'Articulations':['s1','s2','s3','s4','j'],'Cerveau':['b1','b2','b3','cns'],'Peau':['p1','p2','p3','p4','p5']};
+const NV=['cra','bra','tho','lum','aut'],SOLO={'Corps':null,'Génital':['o5','o3','skin'],'Nerfs':[...NV,'cns','skin'],'Muscles':['m1','m2','m3'],'Organes':['o1','o2','o3','o4','o5','o6','ly3','hrt','skin'],'Artères':['art','hrt','skin'],'Veines':['vei','hrt','skin'],'Lymphe':['ly1','ly2','ly3','skin'],'Squelette':['s1','s2','s3','s4'],'Articulations':['s1','s2','s3','s4','j'],'Cerveau':['b1','b2','b3','cns'],'Peau':['p1','p2','p3','p4','p5']};
 // « Corps » : du dehors vers le dedans ; le curseur enlève les couches dans cet ordre
 const LV=[['Peau'],['Muscles de surface','m1','o6'],['Muscles du milieu','m2'],['Muscles profonds','m3'],['Vaisseaux et nerfs',...NV,'art','vei'],['Organes','o1','o2','o3','o4','o5','ly3','hrt','b1','b2','b3','cns'],['Os','s1','s2','s3','s4']],LAY={};LV.forEach((l,i)=>l.slice(1).forEach(g=>LAY[g]=i));
 let depth=0,slid=0;const body=()=>mode==='Corps',fade=p=>body()&&LAY[p.g]===(depth|0)?depth%1:0;
 // os : pleins sous les muscles, voilés pour laisser voir les organes, pleins à la fin
 const boneA=()=>depth<=3?1:depth<=4?1-(depth-3)*.75:depth<=5?.25:.25+(depth-5)*.75;
-function layers(){for(const g in G){const l=LAY[g];on[g]=l!==undefined&&l>=(depth|0)&&(l<4||l===6||depth>2)&&(g!=='o6'||sex==='f')}on.skin=depth>3&&depth<5.5}
+function layers(){for(const g in G){const l=LAY[g];on[g]=l!==undefined&&l>=(depth|0)&&(l<4||l===6||depth>2||g==='o5')&&(g!=='o6'||sex==='f')}on.skin=depth>3&&depth<5.5}
 function setDepth(v){const a=depth|0,b=Math.round(depth),u=depth>2,k=on.skin,z=!depth;if(sel)pick(null);depth=v;slid=1;layers();
  if(a!==(depth|0)||u!==(depth>2)||k!==on.skin||z!==!depth)look();else{for(const p of parts)if(p.m.visible&&(LAY[p.g]===a||depth>3&&bone(p)))glow(p);skinA();if(b!==Math.round(depth))labels()}
  dep();if(depth>=1)for(const f of['organes','cerveau','coeur','nerfs','arteres','veines'])need(f);hint()}
 function dep(){const l=LV[Math.round(depth)][0];$('dn').textContent=l;$('dr').value=depth;$('dr').setAttribute('aria-valuetext',l);$('dr').style.setProperty('--p',depth/6*100+'%')}
 function skinA(){const o=ctx['sk'+sex];if(!o)return;const v=body()&&depth<1&&!sel,t=depth>0;for(const x of o){x.visible=v&&(!x.z||t);if(x.z)continue;const m=x.material;m.opacity=1-depth;if(m.uniforms)m.uniforms.o.value=1-depth;m.transparent=t;m.depthWrite=!t}dirty=true}
 // sous-couches affichées selon le mode ; familles de la rangée du bas
-const SUB={'Nerfs':[['Tête','cra'],['Cou et bras','bra'],['Thorax','tho'],['Bassin et jambes','lum'],['Autonome','aut'],['Moelle','cns']],'Lymphe':[['Vaisseaux','ly1'],['Ganglions','ly2'],['Organes','ly3']],'Peau':[['Épiderme','p1'],['Derme','p2'],['Graisse','p3'],['Poils et glandes','p4'],['Vaisseaux et nerfs','p5']],'Squelette':[['Tête','s1'],['Tronc','s2'],['Bras','s3'],['Jambes','s4'],['Articulations','j']],'Muscles':[['Surface','m1'],['Milieu','m2'],['Profonds','m3']],'Cerveau':[['Surface','b1'],['Profond','b2'],['Ventricules','b3']],'Organes':[['Respiration','o1'],['Digestion','o2'],['Reins','o3'],['Glandes','o4'],['Défense','ly3'],['Reproduction','o5'],['Seins','o6'],['Cœur','hrt']]};
+const SUB={'Génital':[['Reproduction','o5'],['Vessie et reins','o3']],'Nerfs':[['Tête','cra'],['Cou et bras','bra'],['Thorax','tho'],['Bassin et jambes','lum'],['Autonome','aut'],['Moelle','cns']],'Lymphe':[['Vaisseaux','ly1'],['Ganglions','ly2'],['Organes','ly3']],'Peau':[['Épiderme','p1'],['Derme','p2'],['Graisse','p3'],['Poils et glandes','p4'],['Vaisseaux et nerfs','p5']],'Squelette':[['Tête','s1'],['Tronc','s2'],['Bras','s3'],['Jambes','s4'],['Articulations','j']],'Muscles':[['Surface','m1'],['Milieu','m2'],['Profonds','m3']],'Cerveau':[['Surface','b1'],['Profond','b2'],['Ventricules','b3']],'Organes':[['Respiration','o1'],['Digestion','o2'],['Reins','o3'],['Glandes','o4'],['Défense','ly3'],['Reproduction','o5'],['Seins','o6'],['Cœur','hrt']]};
 // panneau « Couches » : systèmes que l'on peut ajouter à celui affiché
 const FAM=[['Nerfs','#ffd23f',...NV],['Moelle épinière','#ffb27a','cns'],['Muscles','#b0504a','m1','m2','m3'],['Os','#cdbb98','s1','s2','s3','s4'],['Articulations','#5fb3c0','j'],['Organes','#e08c6c','o1','o2','o3','o4','ly3'],['Reproduction','#e0708a','o5','o6'],['Cœur','#e0503f','hrt'],['Artères','#ff4a3a','art'],['Veines','#4f7fe0','vei'],['Lymphe','#8fdc9c','ly1','ly2'],['Cerveau','#e9b496','b1','b2','b3'],['Silhouette','#b88fa8','skin']].map(a=>({t:a[0],c:a[1],k:a.slice(2)}));
-const ORDER=['Corps','Nerfs','Muscles','Squelette','Organes','Cerveau','Artères','Veines','Articulations','Lymphe','Peau'],NAME={Squelette:'Os'},SHORT={Articulations:'Articul.'};
+const ORDER=['Corps','Génital','Nerfs','Muscles','Squelette','Organes','Cerveau','Artères','Veines','Articulations','Lymphe','Peau'],NAME={Squelette:'Os'},SHORT={Articulations:'Articul.'};
 const GEN='Appareil génital';let sex='h',before='Corps entier';
 const solo=k=>{if(sel)pick(null);$('toast').hidden=true;mode=k;const l=SOLO[k];if(l)for(const g in G)on[g]=l.includes(g)&&(g!=='o6'||sex==='f');else layers();subm=k==='Articulations'?'Squelette':SUB[k]?k:null;half=!/Muscles|Corps/.test(k);cutB=false;look();$('zone').hidden=k==='Peau';$('hint').textContent='';hint();{const b=$('solo').querySelector('[data-k='+k+']');b&&b.scrollIntoView({block:'nearest',inline:'center',behavior:ctl.enableDamping?'smooth':'auto'})} // la vue ne bouge pas, sauf si le système n'a rien à montrer à cet endroit
- const apart=/Cerveau|Peau/;if(apart.test(k)){if(!apart.test(view))before=view;setView(k)}
+ const apart=/Cerveau|Peau|génital/;if(/Cerveau|Peau|Génital/.test(k)){if(!apart.test(view))before=view;setView(k==='Génital'?GEN:k)}
  else{const v=apart.test(view)?before:view;const vide=k==='Organes'&&/Main|Pied|Jambe|Genou|Bras|Épaule/.test(v);if(vide)setView('Corps entier');else if(v!==view)setView(v)}
  {const b=$('solo').querySelector('[data-k='+k+']');b&&b.scrollIntoView({block:'nearest',inline:'center',behavior:ctl.enableDamping?'smooth':'auto'})}};
 // étiquettes des muscles et des artères : de face, de dos
@@ -170,7 +170,7 @@ function zoomTo(p){const a=p.m.geometry.attributes.position,b=new T.Box3(),q=new
  const c=b.getCenter(new T.Vector3()),z=b.getSize(new T.Vector3());const az=Math.atan2(cam.position.x-ctl.target.x,cam.position.z-ctl.target.z);fly(c.toArray(),Math.max(.15,z.y*1.2,z.x*2.4,z.z*1.5),az,.08)}
 // étiquettes
 let L=[];function labels(){$('lab').textContent='';L=[];const v=V[view];if(!parts.length)return;
- const lv=body()?Math.round(depth):-1,md=lv<0?mode:['','Muscles','c2','c3','c4','Organes','Squelette'][lv];const back=Math.cos(v[2])<0,tg=mode==='Articulations'&&/entier|Tronc|Dos|Jambe|Bras/.test(view)?JOINTS:view===GEN&&md==='Organes'?[REP[sex],REP[sex]]:TAG[md]||null;let N=sel||!names||!md?[]:tg?tg[+back]:v[3];if(sex==='f'&&view!==GEN){N=N.map(n=>FN[n]===undefined?n:FN[n]);if(md==='Organes'&&N.length)N=[...N.slice(0,3),FO[0],...N.slice(3),...FO.slice(1)]}
+ const lv=body()?Math.round(depth):-1,md=lv<0?mode:['','Muscles','c2','c3','c4','Organes','Squelette'][lv];const back=Math.cos(v[2])<0,tg=mode==='Articulations'&&/entier|Tronc|Dos|Jambe|Bras/.test(view)?JOINTS:view===GEN&&/Organes|Génital/.test(md)?[REP[sex],REP[sex]]:TAG[md]||null;let N=sel||!names||!md?[]:tg?tg[+back]:v[3];if(sex==='f'&&view!==GEN){N=N.map(n=>FN[n]===undefined?n:FN[n]);if(md==='Organes'&&N.length)N=[...N.slice(0,3),FO[0],...N.slice(3),...FO.slice(1)]}
  for(const n of N){if(tg&&L.length>(mode==='Peau'?11:innerWidth<900?7:9))break;const p=find(n);if(!p||!on[p.g]||lv>=0&&LAY[p.g]!==lv||mode==='Cerveau'&&(p.g==='b1'?cutB:p.g[0]==='b'&&on.b1&&!cutB))continue;
   const a=p.m.geometry.attributes.position,c=[];for(let i=0;i<a.count;i++)if((a.getX(i)>-.002||md==='Organes')&&(mode!=='Peau'||a.getZ(i)>-.003)&&(!tg||Math.abs(a.getX(i)-vt[0])<v[1]*.3)&&Math.abs(a.getY(i)-vt[1])<v[1]*.42)c.push(i);if(!c.length)continue;
   c.sort((i,j)=>a.getY(i)-a.getY(j));const q=new T.Vector3().fromBufferAttribute(a,c[c.length>>1]);
@@ -202,7 +202,7 @@ cv.addEventListener('pointercancel',()=>dn=null);
 ctl.addEventListener('change',()=>dirty=true);
 // liste
 const norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[’']/g,' ').toLowerCase();
-function open(p){sheet();if(p.z&&p.z!==sex)gender(p.z);if(!on[p.g])solo(ORDER.find(k=>SOLO[k]&&SOLO[k].includes(p.g)));if(p.g==='o5'){on.o5=true;look()}const q=find(p.n);if(q)pick(q,true);else{pick(null);want=p;need(p.f)}}
+function open(p){sheet();if(p.z&&p.z!==sex)gender(p.z);if(!on[p.g])solo(p.g==='o5'?'Génital':ORDER.find(k=>k!=='Génital'&&SOLO[k]&&SOLO[k].includes(p.g)));if(p.g==='o5'){on.o5=true;look()}const q=find(p.n);if(q)pick(q,true);else{pick(null);want=p;need(p.f)}}
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x)e.textContent=x;return e};
 let shown='';
 // un seul panneau : recherche, zones, couches, aide
@@ -211,7 +211,7 @@ function sheet(k){const o=$('sb');shown=k||'';$('sheet').hidden=!k;$('f').hidden
  if(k==='find'){$('q').value='';list();$('q').focus()}
  if(k==='zone'){const Z=[['Tête',50,16],['Cou',50,33],['Épaule',70,43],['Thorax',50,55],['Bras',78,72],['Tronc',50,78],['Bassin',50,100],['Main',84,113],['Genou',60,157],['Jambe',60,132],['Pied',61,204]];
   o.innerHTML='<div id="zg"><svg viewBox="0 0 100 215" aria-hidden="true"><g fill="none" stroke="#6b5173" stroke-linecap="round" stroke-linejoin="round"><circle cx="50" cy="16" r="12" fill="#6b5173"/><path stroke-width="9" d="M50 26v10"/><path stroke-width="11" d="M32 45 22 78 17 110M68 45l10 33 5 32"/><path stroke-width="15" d="M42 104 40 155 39 198M58 104l2 51 1 43"/><path stroke-width="8" d="M39 202l-5 3M61 202l5 3"/></g><path fill="#6b5173" d="M32 40q18-7 36 0 3 25-3 38l3 28q-18 9-36 0l3-28q-6-13-3-38z"/>'+Z.map(z=>`<circle data-z="${z[0]}" cx="${z[1]}" cy="${z[2]}" r="4.5"${z[0]===view?' class="on"':''}/>`).join('')+'</svg><div></div></div>';
-  const go=z=>{sheet();if(z===GEN){solo('Organes');for(const g of SOLO.Organes)on[g]=/^(o[35]|skin)$/.test(g)}setView(z);if(z===GEN){const b=$('mus').querySelector('[data-l=o5]');b&&b.scrollIntoView({block:'nearest',inline:'center'})}};for(const c of o.querySelectorAll('[data-z]'))c.onclick=()=>go(c.dataset.z);
+  const go=z=>{sheet();if(z===GEN)return solo('Génital');if(mode==='Génital')solo('Organes');setView(z)};for(const c of o.querySelectorAll('[data-z]'))c.onclick=()=>go(c.dataset.z);
   for(const z of ['Corps entier','Dos','Tête','Cou','Épaule','Bras','Main','Thorax','Tronc','Bassin',GEN,'Jambe','Genou','Pied']){const b=el('button','',z==='Dos'?'De dos':z);b.setAttribute('aria-pressed',z===view);b.onclick=()=>go(z);o.querySelector('#zg div').append(b)}}
  if(k==='lays'){const sw=(t,c,v,f)=>{const b=el('button','sw');b.setAttribute('role','switch');b.append(el('span','',t));b.style.setProperty('--c',c);b.setAttribute('aria-checked',v());b.onclick=()=>{f();b.setAttribute('aria-checked',v())};o.append(b)};
   sw('Noms sur le dessin','#fbeee6',()=>names,()=>{names=!names;look()});
@@ -248,7 +248,7 @@ $('man').onclick=()=>{sheet();gender('h')};$('woman').onclick=()=>{sheet();gende
 let asked=0,upBtn=null,pending='',touched=0,checked=0;
 // Mise a jour sans clic : installee des que l'atlas passe en arriere-plan, ou apres 20 s sans toucher l'ecran
 // (jamais pendant la lecture d'une fiche). On revient ensuite au meme corps, au meme systeme et a la meme zone.
-function install(){if(!pending||store('atlas-maj')===pending&&!asked)return;store('atlas-maj',pending);store('atlas-etat',JSON.stringify({sex,mode,depth,view:/Cerveau|Peau/.test(view)?before:view}));pending='';AndroidUpdate.restart()}
+function install(){if(!pending||store('atlas-maj')===pending&&!asked)return;store('atlas-maj',pending);store('atlas-etat',JSON.stringify({sex,mode,depth,view:/Cerveau|Peau|génital/.test(view)?before:view}));pending='';AndroidUpdate.restart()}
 const look4=()=>{if(self.AndroidUpdate&&!pending&&Date.now()-checked>6e5){checked=Date.now();AndroidUpdate.check()}};
 for(const e of['pointerdown','pointermove','wheel','keydown'])addEventListener(e,()=>touched=Date.now(),{capture:true,passive:true});
 document.addEventListener('visibilitychange',()=>document.hidden?install():look4());addEventListener('online',look4);
