@@ -1,5 +1,5 @@
 {
- "version": "1.10.0",
+ "version": "1.11.0",
  "base": "https://qapinext-john.github.io/atlas-corps/",
  "apkMin": 1,
  "files": {
@@ -8,8 +8,8 @@
    "s": 12774
   },
   "app.js": {
-   "h": "44b8ddb54342c865a3ffc5f6b59ce588d62a3848a743311dc7910df3b1c3cc86",
-   "s": 59777
+   "h": "fb05a70a993ca9ba4557965c56ecb4b6b99f4d4f0bd3fc636025647b8a621ba4",
+   "s": 61263
   },
   "arteres.json": {
    "h": "bf743723c1d6d2823ee8a663d855c4f1cc02f6b36b452e7c0f9816664846754e",
@@ -34,6 +34,10 @@
   "corps.json": {
    "h": "7647d7cc7abd6c8abbf9d78cd4b1a8cec8813710cb31a3a661d3985b45384f81",
    "s": 768106
+  },
+  "dent-ouverte.json": {
+   "h": "ba46ee4c6065e7c2ff1a6f8bc44b99e0895b14103f8c0511166bd122250e77ca",
+   "s": 1213085
   },
   "femme-arteres.json": {
    "h": "ddc223c2dedfae995fd503a54ffebef60c9093ee2b2555e764a726d8ff15a3c3",
@@ -60,8 +64,8 @@
    "s": 62470
   },
   "fiches.json": {
-   "h": "19976797e6fdaacf87afe3cd9ce27944a321892001a76142c0422a5cfbb4f58c",
-   "s": 205823
+   "h": "d7fde1779dd19aa69595f72eb9731ddc80d2d191376ebc940bf2daa99b5b02c3",
+   "s": 213181
   },
   "fonts/alegreya-latin-600-normal.woff2": {
    "h": "613096d65a0b482ba1576510fcbed26db985c67aaa76d76b233321e75d1ff1ba",
@@ -88,12 +92,12 @@
    "s": 2391943
   },
   "index.html": {
-   "h": "c65c6af0ea8da2ea1881a7d762aad98d39ebd8e8245b536f3c47d0b863c20202",
-   "s": 12057
+   "h": "acabe9b4898786b4c80e65d917cff72140f65e1884ae1df1e5692a1e8e7c2938",
+   "s": 12138
   },
   "index.json": {
-   "h": "ed9b8c71afcf57b8143680b14607398fe190e0a11fccbf07e09421cad8a84e70",
-   "s": 74614
+   "h": "e4574037bf2670b1eff57b57ce816c91941e2a07808ea1cdbe1688dd7b4bd391",
+   "s": 76751
   },
   "liens.json": {
    "h": "7a72ee313c50cf1ca7c1ad0096bf19586463091c4fc66a204527e8e923cda84c",
@@ -114,6 +118,10 @@
   "oeil-ouvert.json": {
    "h": "064f977a2beee802191592cbbd31196160e4e3de7522cb4a14452e1f8d0e8abb",
    "s": 911768
+  },
+  "oreille-ouverte.json": {
+   "h": "8820d9a89a8f8b2f22b54da11229018919bfc4e80216aa2895e904e5b3145c5f",
+   "s": 966005
   },
   "organes.json": {
    "h": "3ac4b38ae62789f6c9ace8efae230d794ad8221726a0289c2fd02b3b41c0d06f",
