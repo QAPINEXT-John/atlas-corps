@@ -11,11 +11,8 @@ permissions:
 concurrency:
   group: pages
 jobs:
-  pages:
+  paquet:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
       - run: python3 tools/release.py && cp android/Atlas.apk www/Atlas.apk
@@ -23,5 +20,18 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         with:
           path: www
-      - id: deploy
+  # Travail séparé : le paquet a le temps d'être visible, et un second essai rattrape un raté de GitHub.
+  mise-en-ligne:
+    needs: paquet
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: https://qapinext-john.github.io/atlas-corps/
+    steps:
+      - id: essai
+        uses: actions/deploy-pages@v4
+        continue-on-error: true
+      - if: steps.essai.outcome == 'failure'
+        run: sleep 45
+      - if: steps.essai.outcome == 'failure'
         uses: actions/deploy-pages@v4
