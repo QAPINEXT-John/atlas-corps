@@ -210,7 +210,7 @@ cv.addEventListener('pointerup',e=>{if(!e.isPrimary)return;const d=dn;dn=null;if
 cv.addEventListener('pointercancel',()=>dn=null);
 ctl.addEventListener('change',()=>dirty=true);
 // liste
-const norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[’']/g,' ').toLowerCase();
+const norm=s=>norm0(s).replace(/œ/g,'oe').replace(/æ/g,'ae').replace(/[’']/g,' '),norm0=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[’']/g,' ').toLowerCase();
 function open(p){sheet();if(p.z&&p.z!==sex)gender(p.z);if(!on[p.g])solo(p.g==='o5'?'Génital':ORDER.find(k=>k!=='Génital'&&SOLO[k]&&SOLO[k].includes(p.g)));if(p.g==='o5'){on.o5=true;look()}const q=find(p.n);if(q)pick(q,true);else{pick(null);want=p;need(p.f)}}
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x)e.textContent=x;return e};
 let shown='';
@@ -231,11 +231,11 @@ function sheet(k){const o=$('sb');shown=k||'';$('sheet').hidden=!k;$('f').hidden
  if(k==='help'){o.append($('about').content.cloneNode(true));
   if(self.AndroidUpdate){const i=JSON.parse(AndroidUpdate.info()||'{}');o.append(el('h3','','Application'),el('p','','Version '+(i.version||'?')+'. Les mises à jour s’installent toutes seules, sans rien toucher.'));const b=el('button','','Chercher une mise à jour');b.style.background='var(--pan2)';b.onclick=()=>{asked=1;b.textContent='Recherche…';AndroidUpdate.check();upBtn=b};o.append(b)}}}
 // fiche complète
-const TITRES={N:{O:'D’où il part',T:'Son trajet',S:'Ce qu’il fait sentir',M:'Ce qu’il commande',R:'Bon à savoir',P:'Quand il y a un problème'},M:{O:'S’attache ici',I:'Et tire sur',M:'Son mouvement',R:'Pour le sentir',K:'Bon à savoir',P:'Quand il y a un problème'}},FEM=/^(Racine|Corde|Division|Moelle|Queue)/,PLU=/^(Nerfs|Rameaux|Racines|Ganglions|Muscles|Releveurs|Abaisseurs|Rotateurs)/;
-function fiche(o){const p=sel,f=FI[p.n],k=M.test(p.g)?'M':'N',fe=FEM.test(p.n),pl=PLU.test(p.n);o.append(el('p','lead',p.d));
+const TITRES={X:{L:'Où ça se trouve',V:'Ce qu’il touche',C:'De quoi c’est fait',A:'À quoi ça sert',D:'La taille',R:'Pour le sentir',K:'Bon à savoir',P:'Quand il y a un problème'},N:{O:'D’où il part',T:'Son trajet',S:'Ce qu’il fait sentir',M:'Ce qu’il commande',R:'Bon à savoir',P:'Quand il y a un problème'},M:{O:'S’attache ici',I:'Et tire sur',M:'Son mouvement',R:'Pour le sentir',K:'Bon à savoir',P:'Quand il y a un problème'}},FEM=/^(Racine|Corde|Division|Moelle|Queue)/,PLU=/^(Nerfs|Rameaux|Racines|Ganglions|Muscles|Releveurs|Abaisseurs|Rotateurs)/;
+function fiche(o){const p=sel,f=FI[p.n],k=f.L?'X':M.test(p.g)?'M':'N',fe=FEM.test(p.n),pl=PLU.test(p.n);o.append(el('p','lead',p.d));
  const fix=t=>pl?t.replace('D’où il part',FEM.test(p.n)||/^Racines/.test(p.n)?'D’où elles partent':'D’où ils partent').replace('Son trajet','Leur trajet').replace(/qu’il /,/^Racines/.test(p.n)?'qu’elles ':'qu’ils ').replace('fait sentir','font sentir').replace('commande','commandent').replace('S’attache ici','S’attachent ici').replace('Et tire sur','Et tirent sur').replace('Son mouvement','Leur mouvement').replace('Pour le sentir','Pour les sentir'):fe?t.replace('D’où il part','D’où elle part').replace('qu’il ','qu’elle '):t;
  const non=k==='M'&&/^(Aponévrose|Ligne|Tractus|Tendon)/.test(p.n),centre=/^(Chiasma|Mésencéphale|Pont$|Bulbe r|Moelle|Queue|Ganglions spinaux|Globe)/.test(p.n);
- for(const c of'OITSMRKP')if(f[c]){let t=TITRES[k][c];if(non)t={O:'Part de',I:'Rejoint',M:'À quoi ça sert'}[c]||(c==='R'?'Pour le repérer':t);else if(centre)t={O:'Ce que c’est',T:'Où ça se trouve',S:'Ce qui y passe',M:'À quoi ça sert'}[c]||t;else t=fix(t);
+ for(const c of'OITSMLVCADRKP')if(f[c]){let t=TITRES[k][c];if(non)t={O:'Part de',I:'Rejoint',M:'À quoi ça sert'}[c]||(c==='R'?'Pour le repérer':t);else if(k==='X'){if(c==='V')t='Autour';if(c==='R')t='Pour le repérer sur toi'}else if(centre)t={O:'Ce que c’est',T:'Où ça se trouve',S:'Ce qui y passe',M:'À quoi ça sert'}[c]||t;else t=fix(t);
   const s=el('section',c==='P'?'pb':'');s.append(el('h3','',t),el('p','',f[c]));o.append(s)}
  for(const[t,a]of rel){const s=el('section'),l=el('div','ch wrap');s.append(el('h3','',t),l);for(const n of a){const b=el('button','',n);b.style.setProperty('--c',G[IDX.find(q=>q.n===n&&(!q.z||q.z===sex)).g][1]);b.onclick=()=>{const q=find(n);if(q){sheet();pick(q)}};l.append(b)}o.append(s)}
  const b=el('button','big','Voir seul en 3D');b.onclick=()=>{sheet();if(!iso)alone()};o.append(b,el('p','note','Pour comprendre, pas pour faire un diagnostic. Une douleur qui dure, une perte de force ou un engourdissement se montrent à un médecin.'))}

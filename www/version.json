@@ -1,5 +1,5 @@
 {
- "version": "1.6.0",
+ "version": "1.7.0",
  "base": "https://qapinext-john.github.io/atlas-corps/",
  "apkMin": 1,
  "files": {
@@ -8,8 +8,8 @@
    "s": 11144
   },
   "app.js": {
-   "h": "9f884ef0b7861804c89b23f0fa8ca1048291b561741ef1dfb1a83dd9ef268106",
-   "s": 53001
+   "h": "29059039080065398384c681be22ea7d5cd58fccdd1089585a2d6a3a2afdfa26",
+   "s": 53349
   },
   "arteres.json": {
    "h": "bf743723c1d6d2823ee8a663d855c4f1cc02f6b36b452e7c0f9816664846754e",
@@ -56,8 +56,8 @@
    "s": 62470
   },
   "fiches.json": {
-   "h": "e513b94385be1b2a97792c5d266caf61a2f45c999083950bcce113afa1bd053a",
-   "s": 74525
+   "h": "f3fcf2757abfe8364d8b454987e83ae26fad65726ea4aa3c4334a75d3ebda1de",
+   "s": 128862
   },
   "fonts/alegreya-latin-600-normal.woff2": {
    "h": "613096d65a0b482ba1576510fcbed26db985c67aaa76d76b233321e75d1ff1ba",
@@ -84,8 +84,8 @@
    "s": 2391943
   },
   "index.html": {
-   "h": "06887512dd8b737d1355d5ac34be102db27553e94dd6dcbc668a78d633d62f58",
-   "s": 11078
+   "h": "32b7563a353f8ff7233855685a1a00cdb4a85abadef3f3632d0e38333bddffd6",
+   "s": 11339
   },
   "index.json": {
    "h": "6dce6e266692fcac6b2fc3cfccf11fc7c0a1154ab282e8fa24414d3c80aedc4c",
