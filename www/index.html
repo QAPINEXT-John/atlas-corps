@@ -1,13 +1,13 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8">
 <title>Atlas du corps humain</title>
-<meta name="claude:search" content="Atlas 3D interactif du corps humain, en français. On choisit un système (nerfs, muscles, os, organes, cerveau, artères, veines, articulations, lymphe, corps féminin, peau), on tourne et on zoome, et on touche un élément pour lire son nom et son rôle. Barre de systèmes à icônes, choix de la zone sur une silhouette, couches à retirer, fond aubergine sombre.">
+<meta name="claude:search" content="Atlas 3D interactif du corps humain, en français. On choisit un système (nerfs, muscles, os, organes, cerveau, artères, veines, articulations, lymphe, peau), chez l’homme ou la femme, on tourne et on zoome, et on touche un élément pour lire son nom et son rôle. Barre de systèmes à icônes, choix de la zone sur une silhouette, couches à retirer, fond aubergine sombre.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="app.css"></head><body>
 <canvas id="v" aria-label="Modèle 3D du corps humain. Glisser pour tourner, pincer pour zoomer."></canvas>
 <div id="lab"></div><div id="tip" hidden></div>
 <header>
-<div id="bar1"><button id="open"><svg><use href="#i-search"/></svg><span>Chercher un os, un nerf, un organe</span></button><button id="help" aria-label="Aide et informations"><svg><use href="#i-help"/></svg></button></div>
+<div id="bar1"><div id="sex" role="group" aria-label="Corps affiché"><button id="man" aria-pressed="true"><svg><use href="#i-man"/></svg>Homme</button><button id="woman" aria-pressed="false"><svg><use href="#i-Femme"/></svg>Femme</button></div><button id="open" aria-label="Chercher"><svg><use href="#i-search"/></svg><span>Chercher</span></button><button id="help" aria-label="Aide et informations"><svg><use href="#i-help"/></svg></button></div>
 <div id="tools"><button id="zone"><svg><use href="#i-zone"/></svg><span id="zn">Corps entier</span></button><button id="lays"><svg><use href="#i-lay"/></svg>Couches</button><button id="home" aria-label="Recentrer la vue"><svg><use href="#i-home"/></svg></button><button id="back" hidden></button></div>
 </header>
 <footer>
@@ -25,7 +25,7 @@
 <h3>Les gestes</h3><p>Glisse pour tourner, écarte deux doigts pour zoomer, déplace deux doigts pour décaler. Touche un élément pour lire son rôle.</p>
 <h3>Ce que l’atlas montre</h3>
 <p>Les structures qui ont un nom et se voient à l’œil nu. Le microscopique n’y est pas, et il manque quelques muscles et petites branches. Les petites pièces voisines sont regroupées sous un même nom.</p>
-<p>Le corps principal est celui d’un homme. « Femme » montre un autre corps, issu d’une vraie femme, avec ses propres proportions ; le vagin et la vulve n’y sont pas modélisés.</p>
+<p>Le corps principal est celui d’un homme. Le bouton « Femme », en haut, montre un autre corps, issu d’une vraie femme, avec ses propres proportions ; le vagin et la vulve n’y sont pas modélisés.</p>
 <p>Les éléments signalés « tracé approximatif » ont été ajoutés à la main à partir de leur trajet décrit en anatomie : c’est le cas des vaisseaux lymphatiques et de quelques nerfs. La coupe de peau est un schéma agrandi. Les couches de muscles et les rôles des zones du cerveau sont simplifiés.</p>
 <p><b>Outil pour apprendre, pas un document médical.</b></p>
 <h3>Sources</h3>
@@ -51,6 +51,10 @@
 <symbol id="i-Articulations" viewBox="0 0 24 24"><path d="M8.5 3v4.500a3.5 3.5 0 0 0 7 0V3M8.5 21v-3.500a3.5 3.5 0 0 1 7 0V21M5 12.500h14"/></symbol>
 <symbol id="i-Lymphe" viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6zM12 8.500v6M9 11.500h6"/></symbol>
 <symbol id="i-Femme" viewBox="0 0 24 24"><path d="M12 14a5 5 0 1 0 0-10 5 5 0 0 0 0 10zM12 14v7M9 18h6"/></symbol>
+<symbol id="i-man" viewBox="0 0 24 24"><path d="M10 20a6 6 0 1 0 0-12 6 6 0 0 0 0 12zM14.5 9.5 20 4M15 4h5v5"/></symbol>
+<symbol id="i-FRepro" viewBox="0 0 24 24"><path d="M12 20v-6c-3.5 0-4-3.5-4.5-6S5 5 3.5 7M12 14c3.5 0 4-3.5 4.5-6S19 5 20.5 7M10 20h4M4 9.500v.5M20 9.500v.5"/></symbol>
+<symbol id="i-FSeins" viewBox="0 0 24 24"><path d="M4 5c-1 8 1 12.5 4.5 12.5 2.5 0 3.5-2 3.5-4 0 2 1 4 3.5 4 3.5 0 5.5-4.5 4.5-12.500M8 13v.3M16 13v.3"/></symbol>
+<symbol id="i-FBassin" viewBox="0 0 24 24"><path d="M12 9C10 6 7 4 4 6c-1 4 1 7 4 8l1 5h6l1-5c3-1 5-4 4-8-3-2-6 0-8 3zM12 9v4M10.5 16h3"/></symbol>
 <symbol id="i-Peau" viewBox="0 0 24 24"><path d="M3 8h18M3 13c3-2 6 2 9 0s6 2 9 0M3 18h18M8 8c0-2 1-4 2-5M16 8c0-2 1-4 2-5"/></symbol>
 <symbol id="i-Tout" viewBox="0 0 24 24"><path d="M12 6.500a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM5 10h14M12 10v5M8.5 21.5 12 15l3.5 6.5"/></symbol>
 </defs></svg>
