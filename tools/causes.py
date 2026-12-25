@@ -37,6 +37,7 @@ dos|Zona|f||Brûlure ou fourmis en bande, d’un seul côté, puis des boutons q
 ventre|Estomac ou reflux|r|y>1.07|Brûlure ou crampe en haut du ventre, liée aux repas.|Vois un médecin si ça dure ou si tu prends des anti-inflammatoires.
 ventre|Vésicule biliaire|ra|y>1.05;dr|Forte douleur sous les côtes à droite, souvent après un repas, qui peut aller vers l’omoplate.|Vois un médecin. Avec fièvre ou peau jaune : va aux urgences.
 ventre|Appendicite|rab|y<1.08;dr|Commence souvent autour du nombril, puis se fixe en bas à droite. Marcher ou tousser fait mal.|Va aux urgences sans attendre et ne mange pas avant d’avoir été vu.
+ventre|Diverticulite|rab|y<1.08;ga|Douleur en bas à gauche, souvent avec de la fièvre et un transit déréglé. Surtout après 40 ans.|Vois un médecin le jour même. Forte douleur, vomissements ou ventre dur : va aux urgences.
 ventre|Intestin irrité, gaz ou constipation|r||Crampes qui vont et viennent, ventre gonflé, soulagées après les toilettes.|Vois un médecin si ça dure, si tu maigris ou s’il y a du sang.
 ventre|Muscle du ventre|ba||Mal en te relevant ou en toussant, souvent après un effort.|Repos quelques jours.
 ventre|Zona|f||Brûlure ou fourmis en bande, d’un seul côté, puis des boutons quelques jours après.|Vois un médecin dès que tu y penses : le traitement marche mieux dans les trois jours après les boutons.

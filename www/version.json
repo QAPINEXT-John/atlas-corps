@@ -1,15 +1,15 @@
 {
- "version": "1.17.0",
+ "version": "1.17.1",
  "base": "https://qapinext-john.github.io/atlas-corps/",
  "apkMin": 1,
  "files": {
   "app.css": {
-   "h": "031fbe1d66a31f7468d6e9d8b499c2aea4fb9780a8f5105f69eb4cdbfc24ac0d",
-   "s": 68680
+   "h": "29cd694ef18c2687f9fd18d027c377633040e7c573c13a4518390936753ebcbc",
+   "s": 68708
   },
   "app.js": {
-   "h": "d8fa53a95b609e9b2598dc9bd2bfbc57a8dda678615a30ad5917c7ae8cf4a699",
-   "s": 83299
+   "h": "9dc9891dc90ec7decb98377032550204811a9487c3fdbef79c18eace97b37944",
+   "s": 83731
   },
   "arteres.json": {
    "h": "bf743723c1d6d2823ee8a663d855c4f1cc02f6b36b452e7c0f9816664846754e",
@@ -20,8 +20,8 @@
    "s": 1240786
   },
   "causes.json": {
-   "h": "2768517382a07fd789ab80de3d4fdeb67bd7deb06131070212877a48510e0ae3",
-   "s": 13746
+   "h": "150ea55ef6c1c449d1f70dc54e80d67d7df038686ffae3818b108a22e720f396",
+   "s": 14018
   },
   "cerveau-ouvert.json": {
    "h": "addf8d66cf6d6f2f64fa75b4388f30917a2e55e7351846710dd82600f10ec4c1",
