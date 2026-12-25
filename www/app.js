@@ -195,7 +195,7 @@ function look(){LK=new Set(iso?[]:rel.flatMap(x=>x[1]).map(find).filter(Boolean)
  const amb=sel&&!iso&&!inn&&(sel.mu||LK.size||body());if(amb)need('corps');if(body()&&!sel&&!inn&&depth<1)need('humain');for(const k in ctx)ctx[k].forEach(o=>o.visible=k==='skin'+sex&&(on.skin&&!iso&&!inn||!!amb));skinA();$('depth').hidden=!body()||!!inn;
  if($('mus').dataset.m!==String(subm))sub();
  for(const b of $('mus').querySelectorAll('[data-l]'))b.setAttribute('aria-pressed',on[b.dataset.l]);if($('half'))$('half').setAttribute('aria-pressed',subm==='Cerveau'?cutB:half);
- $('back').hidden=!gone.size;$('back').textContent='Remettre '+gone.size;for(const b of $('solo').children)b.setAttribute('aria-pressed',b.dataset.k===mode);$('mus').hidden=!subm||!!inn;ensure();
+ $('back').hidden=!gone.size;$('back').textContent='Remettre '+gone.size;for(const b of $('solo').children)b.dataset.k&&b.setAttribute('aria-pressed',b.dataset.k===mode);$('mus').hidden=!subm||!!inn;ensure();
  labels();dirty=true}
 function pick(p,go){if(inn&&p&&!INN[p.g])closeIn();if(iso)unalone(!p);sel=p;$('ins').hidden=!p||!!INN[p.g]||!ouv(p.n);$('more').hidden=!p||!FI[p.n];hover(null);relate(p);if(p){chips();$('toast').hidden=true;gone.delete(p);$('cn').textContent=p.n;$('cd').textContent=p.d;$('cs').textContent=G[p.g][0]+(p.x===2?' · schéma agrandi, pas à l’échelle':p.x?' · tracé approximatif, ajouté au modèle':'')+(p.s!=='f'||p.x?'':p.own?' · modèle d’une vraie femme':' · adapté au corps de la femme');if(!used){used=1;store('atlas-touche','1');hint()}}
  $('card').hidden=!p;document.querySelector('footer').classList.toggle('has',!!p);look();if(p&&go)zoomTo(p)}
@@ -258,9 +258,10 @@ function open(p){sheet();if(INN[p.g])return openIn(p.g,p.n);if(p.z&&p.z!==sex)ge
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x)e.textContent=x;return e};
 let shown='';
 // un seul panneau : recherche, zones, couches, aide
-function sheet(k){const o=$('sb');shown=k||'';$('sheet').hidden=!k;$('f').hidden=k!=='find';$('sheet').className=k==='find'||k==='help'||k==='fiche'?'full':'';if(!k)return;hover(null);o.textContent='';o.scrollTop=0;
- $('sh').textContent={find:'Chercher',zone:'Quelle zone ?',lays:'Couches',help:'Aide et sources',fiche:sel&&sel.n}[k];
+function sheet(k){const o=$('sb');shown=k||'';$('sheet').hidden=!k;$('f').hidden=k!=='find';$('sheet').className=k==='find'||k==='help'||k==='fiche'||k==='ouvrir'?'full':'';if(!k)return;hover(null);o.textContent='';o.scrollTop=0;
+ $('sh').textContent={find:'Chercher',zone:'Quelle zone ?',lays:'Couches',ouvrir:'Voir l’intérieur',help:'Aide et sources',fiche:sel&&sel.n}[k];
  if(k==='fiche')fiche(o);
+ if(k==='ouvrir'){o.append(el('p','','Touche une partie du corps pour la couper et regarder dedans.'));const g=el('div');g.id='og';ORG.forEach((x,i)=>{const b=el('button'),v=el('i');v.style.backgroundPosition=i%3*50+'% '+(i/3|0)*50+'%';b.append(v,el('span','',x[1]));if(inn&&inn.g===x[0])b.setAttribute('aria-current','true');b.onclick=()=>openIn(x[0]);g.append(b)});o.append(g)}
  if(k==='find'){$('q').value='';list();$('q').focus()}
  if(k==='zone'){const Z=[['Tête',50,16],['Cou',50,33],['Épaule',70,43],['Thorax',50,55],['Bras',78,72],['Tronc',50,78],['Bassin',50,100],['Main',84,113],['Genou',60,157],['Jambe',60,132],['Pied',61,204]];
   o.innerHTML='<div id="zg"><svg viewBox="0 0 100 215" aria-hidden="true"><g fill="none" stroke="#6b5173" stroke-linecap="round" stroke-linejoin="round"><circle cx="50" cy="16" r="12" fill="#6b5173"/><path stroke-width="9" d="M50 26v10"/><path stroke-width="11" d="M32 45 22 78 17 110M68 45l10 33 5 32"/><path stroke-width="15" d="M42 104 40 155 39 198M58 104l2 51 1 43"/><path stroke-width="8" d="M39 202l-5 3M61 202l5 3"/></g><path fill="#6b5173" d="M32 40q18-7 36 0 3 25-3 38l3 28q-18 9-36 0l3-28q-6-13-3-38z"/>'+Z.map(z=>`<circle data-z="${z[0]}" cx="${z[1]}" cy="${z[2]}" r="4.5"${z[0]===view?' class="on"':''}/>`).join('')+'</svg><div></div></div>';
@@ -296,7 +297,7 @@ $('q').oninput=list;$('f').onsubmit=e=>{e.preventDefault();const b=$('sb').query
 $('open').onclick=()=>sheet('find');$('zone').onclick=()=>sheet(shown==='zone'?'':'zone');$('lays').onclick=()=>sheet(shown==='lays'?'':'lays');$('help').onclick=()=>sheet('help');$('close').onclick=()=>sheet();
 $('home').onclick=()=>inn?face(inn.m):setView(view);cv.addEventListener('pointerdown',()=>shown&&sheet());
 const backKey=()=>{if(shown){sheet();return true}if(iso){unalone(true);return true}if(sel){pick(null);return true}if(inn){closeIn(true);return true}return false};addEventListener('keydown',e=>{if(e.key==='Escape')backKey()});
-$('ins').onclick=()=>openIn(ouv(sel.n));$('cx').onclick=()=>closeIn(true);$('cr').oninput=()=>{const c=cur();plane(c.a-(c.a-c.b)*$('cr').value);labels()};
+$('ins').onclick=()=>openIn(ouv(sel.n));$('cx').onclick=()=>closeIn(true);$('ca').onclick=()=>sheet('ouvrir');$('cr').oninput=()=>{const c=cur();plane(c.a-(c.a-c.b)*$('cr').value);labels()};
 $('zoom').onclick=()=>zoomTo(sel);$('more').onclick=()=>sheet('fiche');$('one').onclick=()=>iso?unalone(true):alone();$('clr').onclick=()=>pick(null);
 $('off').onclick=()=>{const p=sel;pick(null);gone.add(p);look();toast('Caché : '+p.n,'Annuler',()=>{gone.delete(p);look()},5000)};
 $('back').onclick=()=>{gone.clear();look()};
@@ -304,7 +305,7 @@ function sub(){const m=$('mus');m.dataset.m=subm;if(!subm)return;m.setAttribute(
  m.innerHTML=(/Muscles|Cerveau/.test(subm)?'<button id="half">Une moitié</button>':'')+SUB[subm].filter(x=>x[1]!=='o6'||sex==='f').map(([t,l])=>`<button data-l="${l}" style="--c:${G[l][1]}">${t}</button>`).join('');
  for(const b of m.querySelectorAll('[data-l]'))b.onclick=()=>{on[b.dataset.l]=!on[b.dataset.l];look()};
  if($('half'))$('half').onclick=()=>{if(subm==='Cerveau')cutB=!cutB;else half=!half;look()}}
-for(const k of ORDER){const b=el('button');b.dataset.k=k;b.innerHTML='<svg><use href="#i-'+k+'"/></svg><span></span>';b.lastChild.textContent=(!wideW()&&SHORT[k])||NAME[k]||k;b.onclick=()=>{sheet();solo(k)};$('solo').append(b)}
+for(const k of ORDER){const b=el('button');b.dataset.k=k;b.innerHTML='<svg><use href="#i-'+k+'"/></svg><span></span>';b.lastChild.textContent=(!wideW()&&SHORT[k])||NAME[k]||k;b.onclick=()=>{sheet();solo(k)};$('solo').append(b);if(k==='Corps'){const u=el('button','ouv');u.innerHTML='<svg><use href="#i-ins"/></svg><span>Ouvrir</span>';u.setAttribute('aria-haspopup','dialog');u.onclick=()=>sheet('ouvrir');$('solo').append(u)}}
 // homme / femme : meme systeme, meme zone, memes couches ; seul le corps change
 function gender(s){if(s===sex)return;closeIn();if(sel)pick(null);gone.clear();sex=s;$('man').setAttribute('aria-pressed',s==='h');$('woman').setAttribute('aria-pressed',s==='f');if(body())layers();else on.o6=s==='f'&&SOLO[mode].includes('o6')&&on.o5;$('mus').dataset.m='';
  const go=()=>{if(sex!==s)return;look();const v=V[view];vt=view==='Peau'?v[0]:shape(v[0]);labels();fly(vt,v[1],v[2],v[5])};if(s==='f'&&!form)shapeUp().then(go,e=>{console.error(e);hint('Impossible de charger le corps de la femme. Vérifie ta connexion.')});go()}
