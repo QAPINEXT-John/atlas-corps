@@ -1,5 +1,5 @@
 {
-  "version": "1.15.0",
+  "version": "1.16.0",
   "base": "https://qapinext-john.github.io/atlas-corps/",
   "apkMin": 1,
   "_aide": "version : à augmenter à chaque publication. apkMin : à augmenter (avec versionCode) seulement si le dossier android/src change."

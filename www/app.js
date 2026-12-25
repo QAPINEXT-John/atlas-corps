@@ -87,11 +87,12 @@ function ghost(k,g){const s=new T.Mesh(g,new T.ShaderMaterial({transparent:true,
    fragmentShader:'varying vec3 n,v;uniform vec3 c;void main(){float f=1.-abs(dot(normalize(n),normalize(v)));gl_FragColor=vec4(c,.05+.5*pow(f,2.6));}'}));s.renderOrder=3;ctx[k]=[s];s.visible=false;sc.add(s);}
 // corps habille de l'accueil : peau, yeux, cheveux, sous-vetements
 const NOISE='float h3(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}float ns(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z);}\n';
+const SPOT={value:new T.Vector4(0,9,0,.03)};
 function human(s,d){const L=[],put=(g,m,od)=>{const o=new T.Mesh(g,m),z=new T.Mesh(g,pre2);z.z=1;o.renderOrder=5;z.renderOrder=4;o.visible=z.visible=false;L.push(o,z);sc.add(o,z)},A=(g,n,a,k,nz)=>g.setAttribute(n,new T.BufferAttribute(a,k,nz));
  const g=geo(d);A(g,'color',b64(d.c,Uint8Array),3,true);A(g,'ak',b64(d.k,Int8Array),1,true);A(g,'ag',b64(d.g,Uint8Array),1,true);A(g,'am',b64(d.m,Uint8Array),1,true);
- const m=new T.MeshPhongMaterial({vertexColors:true,shininess:26,specular:0x241d1c});m.onBeforeCompile=q=>{q.uniforms.cl={value:new T.Color(s==='f'?'#5b4a78':'#39465e')};
+ const m=new T.MeshPhongMaterial({vertexColors:true,shininess:26,specular:0x241d1c});m.onBeforeCompile=q=>{q.uniforms.sp=SPOT;q.uniforms.cl={value:new T.Color(s==='f'?'#5b4a78':'#39465e')};
   q.vertexShader='attribute float ak,ag,am;varying vec3 vP;varying vec3 vK;\n'+q.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvP=position;vK=vec3(ak*127./6.,ag,am);');
-  q.fragmentShader='varying vec3 vP;varying vec3 vK;uniform vec3 cl;float cth;\n'+NOISE+q.fragmentShader.replace('#include <lights_phong_pars_fragment>',T.ShaderChunk.lights_phong_pars_fragment.replace('vec3 irradiance = dotNL * directLight.color;','vec3 wr=vec3(.48,.24,.18)*(1.-cth);float rw=dot(geometry.normal,directLight.direction);vec3 irradiance=clamp((vec3(rw)+wr)/(1.+wr),0.,1.)*directLight.color;'))
+  q.fragmentShader='varying vec3 vP;varying vec3 vK;uniform vec3 cl;uniform vec4 sp;float cth;\n'+NOISE+q.fragmentShader.replace('#include <dithering_fragment>','#include <dithering_fragment>\nfloat se=distance(vP,sp.xyz)/sp.w,sw=max(fwidth(se),.02);gl_FragColor.rgb=mix(gl_FragColor.rgb,vec3(.11,.07,.13),1.-smoothstep(1.14-sw,1.14+sw,se));gl_FragColor.rgb=mix(gl_FragColor.rgb,vec3(1.,.83,.2),1.-smoothstep(.98-sw,.98+sw,se));').replace('#include <lights_phong_pars_fragment>',T.ShaderChunk.lights_phong_pars_fragment.replace('vec3 irradiance = dotNL * directLight.color;','vec3 wr=vec3(.48,.24,.18)*(1.-cth);float rw=dot(geometry.normal,directLight.direction);vec3 irradiance=clamp((vec3(rw)+wr)/(1.+wr),0.,1.)*directLight.color;'))
    .replace('#include <color_fragment>','#include <color_fragment>\nfloat e_=max(fwidth(vK.x),.05);cth=smoothstep(-e_,e_,vK.x);float a_=ns(vP*38.),b_=ns(vP*150.),c_=ns(vP*900.);diffuseColor.rgb*=mix(vec3(1.),vec3(.965+.07*a_,.93+.12*a_*.6+.07*b_,.92+.1*a_+.07*b_)*(.97+.06*c_),1.-cth);float wv=.93+.07*sin(vP.y*5200.)*sin((vP.x+vP.z)*5200.);vec3 cc=cl*wv*(1.+.25*vK.z)*(.55+.45*smoothstep(0.,.35,vK.x));float lum=clamp(dot(diffuseColor.rgb,vec3(.6))*1.15,.35,1.1);diffuseColor.rgb=mix(diffuseColor.rgb*(1.-.35*smoothstep(-1.,0.,vK.x)*(1.-cth)),cc*lum,cth);')
    .replace('#include <specularmap_fragment>','float specularStrength=mix(.35+.6*c_+1.1*vK.y,.12,cth);')};put(g,m);
  for(const[x,y,z,R]of d.e){const an=[0,.15,.17,.19,.24,.33,.40,.435,.46,.50,.62,.8,1.1,1.6,2.2],N=36,p=[],c=[],ix=[],I=s==='f'?[.36,.42,.26]:[.40,.25,.14];an.forEach((a,i)=>{for(let j=0;j<=N;j++){const t=j/N*6.28319,sa=Math.sin(a)*R;p.push(x+sa*Math.cos(t),y+sa*Math.sin(t),z+Math.cos(a)*R*(a<.42?1.02:1));
@@ -246,9 +247,9 @@ let hv=null,mv=null,last=0;
 function hover(p,x,y){if(p!==hv){const o=hv;hv=p;if(o)glow(o);if(p)glow(p);$('tip').textContent=p?p.n:'';$('tip').hidden=!p;r.domElement.style.cursor=p?'pointer':'grab';dirty=true}
  if(p){const t=$('tip'),X=x+16+t.offsetWidth>innerWidth-8?x-12-t.offsetWidth:x+16,Y=Math.min(y+18,innerHeight-t.offsetHeight-8);t.style.transform=`translate(${Math.max(8,X)}px,${Y}px)`}}
 let dn=null;const cv=r.domElement;
-cv.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'&&!e.buttons)mv=[e.clientX,e.clientY];else{mv=null;hover(null)}});
-cv.addEventListener('pointerleave',()=>{mv=null;hover(null)});
-cv.addEventListener('pointerdown',e=>{dn=dn||!e.isPrimary?{bad:1}:{x:e.clientX,y:e.clientY,t:performance.now()};anim=null});
+cv.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'&&!e.buttons)mv=[e.clientX,e.clientY];else{mv=null;hover(null);if(mal&&!mal.p){spot(null);$('tip').hidden=true}}});
+cv.addEventListener('pointerleave',()=>{mv=null;hover(null);if(mal&&!mal.p){spot(null);$('tip').hidden=true}});
+cv.addEventListener('pointerdown',e=>{dn=dn||!e.isPrimary?{bad:1}:{x:e.clientX,y:e.clientY,t:performance.now()};anim=null;if(mal&&!mal.p&&!dn.bad&&e.pointerType!=='mouse')spot(malRay(e.clientX,e.clientY))});
 cv.addEventListener('pointerup',e=>{if(!e.isPrimary)return;const d=dn;dn=null;if(d&&!d.bad&&parts.length&&Math.hypot(e.clientX-d.x,e.clientY-d.y)<8&&performance.now()-d.t<500){if(iso)return;if(mal&&!mal.p)return void malAt(e.clientX,e.clientY);if(body()&&depth<.5&&!sel&&!inn)toast('C’est la peau. Fais glisser le curseur pour voir dessous.','OK',null,3500);else pick(hit(e.clientX,e.clientY))}});
 cv.addEventListener('pointercancel',()=>dn=null);
 ctl.addEventListener('change',()=>dirty=true);
@@ -271,13 +272,23 @@ genou:['Genou','Genou bloqué, très gonflé, ou impossible d’appuyer après u
 jambe:['Jambe','Mollet gonflé, chaud ou douloureux d’un seul côté : vois un médecin le jour même. Avec un essoufflement : appelle le 15 ou le 112.','Une douleur dans la jambe peut venir du bas du dos, comme dans la sciatique.'],
 pied:['Cheville et pied','Impossible de faire quatre pas après un choc, pied froid ou très pâle : va aux urgences. Plaie au pied avec un diabète : vois un médecin le jour même.','Des fourmis ou une douleur dans le pied peuvent venir du bas du dos ou de la cheville.']};
 function malZone(P,n){const x=Math.abs(P.x),y=P.y,bk=n.z<-.35;if(y>1.47)return'tete';if(y>1.4&&x<.085)return'cou';if(x>.165&&y>.6)return y<.87?'main':'bras';if(y>1.33&&x>.145)return'bras';if(y>1.14)return bk?'dos':'thorax';if(y>.99)return bk?'dos':'ventre';if(y>.84&&x<.1&&!bk)return'bassin';if(y>.55)return'hanche';if(y>.40)return'genou';return y>.12?'jambe':'pied'}
-function malOff(){if(!mal)return;mal=null;pin.visible=false;document.body.classList.remove('mal');$('mb').hidden=true;$('ml').hidden=true;look()}
+function malOff(){if(!mal)return;mal=null;spot(null);$('tip').hidden=true;pin.visible=false;document.body.classList.remove('mal');$('mb').hidden=true;$('ml').hidden=true;look()}
 function malOn(){sheet();malOff();solo('Corps');$('dr').value=0;$('dr').dispatchEvent(new Event('input'));setView('Corps entier');mal={};document.body.classList.add('mal');$('mb').hidden=false;$('hint').hidden=true;look();for(const f of MF)need(f)}
-async function malAt(x,y){const o=ctx['sk'+sex];if(!o)return;const rc=new T.Raycaster(),at=(a,b)=>{rc.setFromCamera(new T.Vector2(a/innerWidth*2-1,1-b/innerHeight*2),cam);return rc.intersectObject(o[1])[0]};o[1].updateMatrixWorld();let h=at(x,y);for(const q of[5,10,16])for(let i=0;i<8&&!h;i++)h=at(x+q*Math.cos(i*Math.PI/4),y+q*Math.sin(i*Math.PI/4)); // le doigt vise rarement au pixel près
- if(!h)return toast('C’est à côté du corps. Touche directement l’endroit.','OK',null,3000);
- const P=h.point.clone(),n=h.face.normal.clone();if(n.dot(rc.ray.direction)>0)n.negate();const d=n.clone().negate().multiplyScalar(.75).addScaledVector(rc.ray.direction,.25).normalize(),me=mal={p:P,n,d,l:null};
+// peau découpée en tranches de hauteur : le rayon ne teste que les triangles proches, le survol reste fluide
+const BD={};function bands(g){const a=g.attributes.position.array,ix=g.index.array,N=72,L=Array.from({length:N},()=>[]);for(let i=0;i<ix.length;i+=3){const y=[a[ix[i]*3+1],a[ix[i+1]*3+1],a[ix[i+2]*3+1]],l=Math.max(0,Math.min(...y)*40|0),h=Math.min(N-1,Math.max(...y)*40|0);for(let k=l;k<=h;k++)L[k].push(i)}return L}
+function skinRay(ray){const o=ctx['sk'+sex];if(!o)return null;const g=o[0].geometry,a=g.attributes.position.array,ix=g.index.array,L=BD[sex]=BD[sex]||bands(g),d=ray.direction,p=ray.origin;let t0=0,t1=99;
+ // portion du rayon qui traverse la boîte du corps
+ for(const[k,l,h]of[['x',-.95,.95],['y',-.02,1.8],['z',-.35,.35]]){if(Math.abs(d[k])<1e-9){if(p[k]<l||p[k]>h)return null;continue}let u=(l-p[k])/d[k],v=(h-p[k])/d[k];if(u>v)[u,v]=[v,u];t0=Math.max(t0,u);t1=Math.min(t1,v)}if(t0>t1)return null;
+ const ya=p.y+d.y*t0,yb=p.y+d.y*t1,l=Math.max(0,Math.min(ya,yb)*40|0),h=Math.min(71,Math.max(ya,yb)*40|0),A=new T.Vector3(),B=new T.Vector3(),C=new T.Vector3(),q=new T.Vector3();let bt=1e9,bi=-1;
+ for(let k=l;k<=h;k++)for(const i of L[k]){A.fromArray(a,ix[i]*3);B.fromArray(a,ix[i+1]*3);C.fromArray(a,ix[i+2]*3);if(ray.intersectTriangle(A,B,C,false,q)){const t=q.distanceTo(p);if(t<bt){bt=t;bi=i}}}if(bi<0)return null;
+ A.fromArray(a,ix[bi]*3);B.fromArray(a,ix[bi+1]*3);C.fromArray(a,ix[bi+2]*3);return{point:ray.at(bt,new T.Vector3()),distance:bt,normal:T.Triangle.getNormal(A,B,C,new T.Vector3())}}
+const MR=new T.Raycaster();function malRay(x,y){const at=(a,b)=>{MR.setFromCamera(new T.Vector2(a/innerWidth*2-1,1-b/innerHeight*2),cam);return skinRay(MR.ray)};let h=at(x,y);for(const q of[5,10,16])for(let i=0;i<8&&!h;i++)h=at(x+q*Math.cos(i*Math.PI/4),y+q*Math.sin(i*Math.PI/4));if(h&&h.normal.dot(MR.ray.direction)>0)h.normal.negate();return h} // le doigt vise rarement au pixel près
+function spot(h){if(h)SPOT.value.set(h.point.x,h.point.y,h.point.z,Math.min(.05,Math.max(.018,15*2*h.distance*Math.tan(cam.fov*Math.PI/360)/innerHeight)));else SPOT.value.y=9;dirty=true}
+function malHover(x,y){const h=malRay(x,y),t=$('tip');spot(h);t.hidden=!h;r.domElement.style.cursor=h?'pointer':'grab';if(!h)return;t.textContent=MZ[malZone(h.point,h.normal)][0];const X=x+22+t.offsetWidth>innerWidth-8?x-18-t.offsetWidth:x+22;t.style.transform=`translate(${Math.max(8,X)}px,${Math.max(8,y-34)}px)`}
+async function malAt(x,y){const o=ctx['sk'+sex];if(!o)return;const h=malRay(x,y);if(!h)return toast('C’est à côté du corps. Touche directement l’endroit.','OK',null,3000);const rc=MR;spot(h);$('tip').hidden=true;
+ const P=h.point.clone(),n=h.normal.clone();const d=n.clone().negate().multiplyScalar(.75).addScaledVector(rc.ray.direction,.25).normalize(),me=mal={p:P,n,d,l:null};
  document.body.classList.remove('mal');$('mb').hidden=true;pin.position.copy(P);pin.visible=true;sheet('mal');dirty=true;const s=sex;await Promise.all(MF.map(need));if(mal!==me||s!==sex)return;me.miss=MF.some(f=>!ld[f+s]);
- rc.set(P.clone().addScaledVector(d,.003),d);const ex=rc.intersectObject(o[1])[0],th=ex?ex.distance+.003:.2,mx=th>.16?.11:Math.max(.02,th*.62),R=Math.min(.02,Math.max(.007,th*.2)),mid=P.clone().addScaledVector(d,mx/2),f=[];
+ rc.set(P.clone().addScaledVector(d,.003),d);const ex=skinRay(rc.ray),th=ex?ex.distance+.003:.2,mx=th>.16?.11:Math.max(.02,th*.62),R=Math.min(.02,Math.max(.007,th*.2)),mid=P.clone().addScaledVector(d,mx/2),f=[];
  for(const p of parts){if((p.s&&p.s!==s)||p.x===2||INN[p.g]||!MC.some(c=>c[1].test(p.g)))continue;const g=p.m.geometry,b=g.boundingSphere;if(b.center.distanceTo(mid)>b.radius+mx/2+R)continue;
   const a=g.attributes.position.array,ix=g.index.array;let q=9,dq=0;const t=(x,y,z)=>{x-=P.x;y-=P.y;z-=P.z;const k=x*d.x+y*d.y+z*d.z;if(k<-.006||k>mx)return;const e=Math.sqrt(Math.max(0,x*x+y*y+z*z-k*k));if(e<R&&e+k*.35<q){q=e+k*.35;dq=k}};
   for(let i=0;i<ix.length;i+=3){const A=ix[i]*3,B=ix[i+1]*3,C=ix[i+2]*3;t(a[A],a[A+1],a[A+2]);t((a[A]+a[B]+a[C])/3,(a[A+1]+a[B+1]+a[C+1])/3,(a[A+2]+a[B+2]+a[C+2])/3)}if(q<9)f.push({p,q,dq})}
@@ -370,6 +381,7 @@ let lw=innerWidth;addEventListener('resize',()=>{size();if(innerWidth!==lw){lw=i
 function frame(now){if(anim){const a=anim,t=Math.min(1,(now-a.t0)/800),e=t<0?0:1-Math.pow(1-t,3),L=(x,y)=>x+(y-x)*e;ctl.target.lerpVectors(a.a,a.b,e);
   cam.position.setFromSphericalCoords(Math.exp(L(Math.log(a.s0.radius),Math.log(a.s1.radius))),L(a.s0.phi,a.s1.phi),a.s0.theta+a.dt*e).add(ctl.target);cam.lookAt(ctl.target);dirty=true;if(t>=1)anim=null}
  else ctl.update();
+ if(mv&&mal&&!mal.p&&!anim&&!dn){const[x,y]=mv;mv=null;malHover(x,y)}
  if(mv&&!anim&&!dn&&parts.length&&!(body()&&depth<.5&&!sel&&!inn)&&now-last>50){const[x,y]=mv;mv=null;last=now;hover(hit(x,y),x,y)}
  if(dirty){dirty=false;r.render(sc,cam);place()}if(!self.STOP)requestAnimationFrame(frame)}
 requestAnimationFrame(frame);
