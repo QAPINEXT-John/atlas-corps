@@ -6,7 +6,7 @@ const on={},M=/^m\d/,gone=new Set();for(const k in G)on[k]=false;let half=false,
 const store=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}};
 // n'afficher qu'un système
 const NV=['cra','bra','tho','lum','aut'],SOLO={'Corps':null,'Génital':['o5','o3','skin'],'Nerfs':[...NV,'cns','skin'],'Muscles':['m1','m2','m3'],'Organes':['o1','o2','o3','o4','o5','o6','ly3','hrt','skin'],'Artères':['art','hrt','skin'],'Veines':['vei','hrt','skin'],'Lymphe':['ly1','ly2','ly3','skin'],'Squelette':['s1','s2','s3','s4'],'Articulations':['s1','s2','s3','s4','j'],'Cerveau':['b1','b2','b3','cns'],'Peau':['p1','p2','p3','p4','p5']};
-// « Corps » : du dehors vers le dedans ; le curseur enlève les couches dans cet ordre
+// « Couches » : du dehors vers le dedans ; le curseur enlève les couches dans cet ordre
 const LV=[['Peau'],['Muscles de surface','m1','o6'],['Muscles du milieu','m2'],['Muscles profonds','m3'],['Vaisseaux et nerfs',...NV,'art','vei'],['Organes','o1','o2','o3','o4','o5','ly3','hrt','b1','b2','b3','cns'],['Os','s1','s2','s3','s4']],LAY={};LV.forEach((l,i)=>l.slice(1).forEach(g=>LAY[g]=i));
 let depth=0,slid=0;const body=()=>mode==='Corps',fade=p=>body()&&LAY[p.g]===(depth|0)?depth%1:0;
 // os : pleins sous les muscles, voilés pour laisser voir les organes, pleins à la fin
@@ -21,9 +21,10 @@ function skinA(){const o=ctx['sk'+sex];if(!o)return;const v=body()&&depth<1&&!se
 const SUB={'Génital':[['Reproduction','o5'],['Vessie et reins','o3']],'Nerfs':[['Tête','cra'],['Cou et bras','bra'],['Thorax','tho'],['Bassin et jambes','lum'],['Autonome','aut'],['Moelle','cns']],'Lymphe':[['Vaisseaux','ly1'],['Ganglions','ly2'],['Organes','ly3']],'Peau':[['Épiderme','p1'],['Derme','p2'],['Graisse','p3'],['Poils et glandes','p4'],['Vaisseaux et nerfs','p5']],'Squelette':[['Tête','s1'],['Tronc','s2'],['Bras','s3'],['Jambes','s4'],['Articulations','j']],'Muscles':[['Surface','m1'],['Milieu','m2'],['Profonds','m3']],'Cerveau':[['Surface','b1'],['Profond','b2'],['Ventricules','b3']],'Organes':[['Respiration','o1'],['Digestion','o2'],['Reins','o3'],['Glandes','o4'],['Défense','ly3'],['Reproduction','o5'],['Seins','o6'],['Cœur','hrt']]};
 // panneau « Couches » : systèmes que l'on peut ajouter à celui affiché
 const FAM=[['Nerfs','#ffd23f',...NV],['Moelle épinière','#ffb27a','cns'],['Muscles','#b0504a','m1','m2','m3'],['Os','#cdbb98','s1','s2','s3','s4'],['Articulations','#5fb3c0','j'],['Organes','#e08c6c','o1','o2','o3','o4','ly3'],['Reproduction','#e0708a','o5','o6'],['Cœur','#e0503f','hrt'],['Artères','#ff4a3a','art'],['Veines','#4f7fe0','vei'],['Lymphe','#8fdc9c','ly1','ly2'],['Cerveau','#e9b496','b1','b2','b3'],['Silhouette','#b88fa8','skin']].map(a=>({t:a[0],c:a[1],k:a.slice(2)}));
-const ORDER=['Corps','Génital','Nerfs','Muscles','Squelette','Organes','Cerveau','Artères','Veines','Articulations','Lymphe','Peau'],NAME={Squelette:'Os'},SHORT={Articulations:'Articul.'};
+const ORDER=['Corps','Génital','Nerfs','Muscles','Squelette','Organes','Cerveau','Artères','Veines','Articulations','Lymphe','Peau'],NAME={Squelette:'Os',Corps:'Couches'};
 const GEN='Appareil génital';let sex='h',before='Corps entier';
-const solo=k=>{closeIn();if(sel)pick(null);$('toast').hidden=true;mode=k;const l=SOLO[k];if(l)for(const g in G)on[g]=l.includes(g)&&(g!=='o6'||sex==='f');else layers();subm=k==='Articulations'?'Squelette':SUB[k]?k:null;half=!/Muscles|Corps/.test(k);cutB=false;look();$('zone').hidden=k==='Peau';$('hint').textContent='';hint();{const b=$('solo').querySelector('[data-k='+k+']');b&&b.scrollIntoView({block:'nearest',inline:'center',behavior:ctl.enableDamping?'smooth':'auto'})} // la vue ne bouge pas, sauf si le système n'a rien à montrer à cet endroit
+const icon=k=>k==='Corps'?'lay':k;
+const solo=k=>{closeIn(true);if(sel)pick(null);$('toast').hidden=true;mode=k;$('sn').textContent=NAME[k]||k;$('si').setAttribute('href','#i-'+icon(k));const l=SOLO[k];if(l)for(const g in G)on[g]=l.includes(g)&&(g!=='o6'||sex==='f');else layers();subm=k==='Articulations'?'Squelette':SUB[k]?k:null;half=!/Muscles|Corps/.test(k);cutB=false;look();$('zone').hidden=k==='Peau';$('hint').textContent='';hint();{const b=$('solo').querySelector('[data-k='+k+']');b&&b.scrollIntoView({block:'nearest',inline:'center',behavior:ctl.enableDamping?'smooth':'auto'})} // la vue ne bouge pas, sauf si le système n'a rien à montrer à cet endroit
  const apart=/Cerveau|Peau|génital/;if(/Cerveau|Peau|Génital/.test(k)){if(!apart.test(view))before=view;setView(k==='Génital'?GEN:k)}
  else{const v=apart.test(view)?before:view;const vide=k==='Organes'&&/Main|Pied|Jambe|Genou|Bras|Épaule/.test(v);if(vide)setView('Corps entier');else if(v!==view)setView(v)}
  {const b=$('solo').querySelector('[data-k='+k+']');b&&b.scrollIntoView({block:'nearest',inline:'center',behavior:ctl.enableDamping?'smooth':'auto'})}};
@@ -118,7 +119,7 @@ async function add(D,pr,s,w){for(const d of D)if(d.n==='Cœur'||d.n==='Valves du
   if(bone(P)){P.z=new T.Mesh(m.geometry,pre);P.z.renderOrder=1;P.z.visible=false;m.renderOrder=2;sc.add(P.z)}if(i%12===11){pr&&pr(i/D.length);await tick()}}}
 const HINT='Touche un élément pour lire son rôle.',FILE={nerfs:/^(cra|bra|tho|lum|aut|cns)$/,corps:/^skin$/,muscles:/^m/,coeur:/^hrt$/,'coeur-ouvert':/^cq$/,'oeil-ouvert':/^ce$/,'rein-ouvert':/^cr$/,'oreille-ouverte':/^co$/,'dent-ouverte':/^cd$/,'genou-ouvert':/^cg$/,'poumon-ouvert':/^cp$/,'cerveau-ouvert':/^cb$/,'estomac-ouvert':/^cs$/,organes:/^(o\d|ly3)$/,lymphe:/^ly[12]$/,peau:/^p\d$/,os:/^s\d$/,arteres:/^art$/,veines:/^vei$/,cerveau:/^b\d$/,articulations:/^j$/},SAY={lymphe:'lymphe',arteres:'artères',coeur:'cœur','coeur-ouvert':'intérieur du cœur','oeil-ouvert':'intérieur de l’œil','rein-ouvert':'intérieur du rein','oreille-ouverte':'intérieur de l’oreille','dent-ouverte':'intérieur d’une dent','genou-ouvert':'intérieur du genou','poumon-ouvert':'intérieur des poumons','cerveau-ouvert':'intérieur du cerveau','estomac-ouvert':'intérieur de l’estomac',corps:'silhouette',humain:'corps'};
 let IDX=[],queue=Promise.resolve(),want=null;const ld={},wait=[];
-let used=store('atlas-touche');const hint=t=>{const x=t||(inn&&!wait.length?'Touche une partie, ou avance le curseur.':body()&&!slid?'Fais glisser le curseur pour enlever les couches.':wait.length?'Chargement : '+wait.map(f=>SAY[f]||f).join(', ')+'…':used?'':HINT);$('hint').textContent=x;$('hint').hidden=!x;dirty=true};
+let used=store('atlas-touche');const hint=t=>{const x=t||(inn&&!wait.length?'Touche une partie, ou avance le curseur.':wait.length?'Chargement : '+wait.map(f=>SAY[f]||f).join(', ')+'…':used?'':HINT);$('hint').textContent=x;$('hint').hidden=!x;dirty=true};
 // fichiers propres a la femme ; ceux marques 1 partent du modele masculin et passent par la grille
 const PLUS={organes:[['femme-organes',0]],os:[['femme-os',0]],arteres:[['femme-arteres',1]],veines:[['femme-veines',1]]};
 const shapeUp=async()=>{if(form)return;const r=(await get('forme.json',1))[0],u=b64(r.d,Int16Array),d=new Float32Array(u.length),ny=r.n[1];for(let i=0,a=0;i<u.length;i++){if(i%ny===0)a=0;d[i]=a+=u[i]}form={o:r.o,h:r.h,n:r.n,d}};
@@ -180,29 +181,29 @@ q:{t:'De face',n:[-.126,.596,.793],a:.762,b:.672,k:.7178,c:[.004,1.2,0],h:.14,w:
 f:{t:'De côté',n:[1,0,0],a:.064,b:-.03,k:.018,c:[0,1.2,0],h:.14,w:.11,d:[1.2,.15],L:['Muscle de l’estomac','Muqueuse de l’estomac','Suc gastrique','Bas de l’œsophage']}}}},IP=new T.Plane();
 let inn=null;const ent=n=>[INN[inn.g].w,cur().e].some(x=>x&&x.test(n)),cur=()=>INN[inn.g].v[inn.m],ouv=n=>Object.keys(INN).find(g=>INN[g].re.test(n))||(IDX.some(q=>q.n===n&&/^b[123]$/.test(q.g))?'cb':undefined);
 function plane(k){const c=cur(),v=(c.a-k)/(c.a-c.b);IP.normal.set(...c.n).normalize().negate();IP.constant=k;$('cr').value=v;$('cr').style.setProperty('--p',v*100+'%');dirty=true}
-function face(m){inn.m=m;const c=cur(),n=c.n;plane(c.k);for(const b of $('cm').children)b.setAttribute('aria-pressed',b.dataset.m===m);look();const asp=(innerWidth-(wideW()?188:0))/innerHeight,use=(innerHeight-free()-(wideW()?56:106))/innerHeight;const az=c.d?c.d[0]:Math.atan2(n[0],n[2]),dx=wideW()?c.w*(c.s||.25):0;fly([c.c[0]-Math.cos(az)*dx,c.c[1],c.c[2]+Math.sin(az)*dx],Math.max(c.h,c.w/asp*use),az,c.d?c.d[1]:Math.asin(n[1]))}
+function face(m){inn.m=m;const c=cur(),n=c.n;plane(c.k);for(const b of $('cm').children)b.setAttribute('aria-pressed',b.dataset.m===m);look();const asp=(innerWidth-(wideW()?188:0))/innerHeight,use=(innerHeight-free()-(wideW()?56:TOP))/innerHeight;const az=c.d?c.d[0]:Math.atan2(n[0],n[2]),dx=wideW()?c.w*(c.s||.25):0;fly([c.c[0]-Math.cos(az)*dx,c.c[1],c.c[2]+Math.sin(az)*dx],Math.max(c.h,c.w/asp*use),az,c.d?c.d[1]:Math.asin(n[1]))}
 function openIn(g,n){sheet();if(sel)pick(null);const o=INN[g];inn=inn?{...inn,g}:{g,t:ctl.target.clone(),p:cam.position.clone()};$('ct').textContent=o.t;$('cm').textContent='';for(const m in o.v){const b=el('button','',o.v[m].t);b.dataset.m=m;b.onclick=()=>face(m);$('cm').append(b)}
- $('cut').hidden=false;document.body.classList.add('inn');hint();face(n&&o.z&&o.z.test(n)?'z':n&&(o.x?o.x.test(n):!o.v.q.L.includes(n)&&o.v.f.L.includes(n))?'f':'q');need(o.f).then(()=>{if(!inn||inn.g!==g)return;look();const p=n&&find(n);if(p)pick(p)})}
-function closeIn(back){if(!inn)return;const o=inn;inn=null;$('cut').hidden=true;document.body.classList.remove('inn');hint();if(sel&&INN[sel.g])pick(null);else look();if(back)move(o.t,o.p)}
+ $('cut').hidden=false;document.body.classList.add('inn');tabs();hint();face(n&&o.z&&o.z.test(n)?'z':n&&(o.x?o.x.test(n):!o.v.q.L.includes(n)&&o.v.f.L.includes(n))?'f':'q');need(o.f).then(()=>{if(!inn||inn.g!==g)return;look();const p=n&&find(n);if(p)pick(p)})}
+function closeIn(back){if(!inn)return;const o=inn;inn=null;$('cut').hidden=true;document.body.classList.remove('inn');tabs();hint();if(sel&&INN[sel.g])pick(null);else look();if(back)move(o.t,o.p)}
 // vue isolée : l'élément seul, un seul côté quand il est pair
 let iso=null;const HALF=new T.Plane(new T.Vector3(1,0,0),0);
 function alone(){if(!sel)return;const p=sel,a=p.m.geometry.attributes.position,b=new T.Box3(),q=new T.Vector3(),mx=sex==='f'?-.007:0;let gap=1,R=0,Lf=0;for(let i=0;i<a.count;i++){const x=a.getX(i)-mx;gap=Math.min(gap,Math.abs(x));x>0?R++:Lf++}
  const pair=gap>.006&&R>a.count*.2&&Lf>a.count*.2;for(let i=0;i<a.count;i++){q.fromBufferAttribute(a,i);if(!pair||q.x>mx)b.expandByPoint(q)}HALF.constant=-mx;
  iso={pair,t:ctl.target.clone(),p:cam.position.clone()};look();$('card').classList.add('iso');$('one').lastChild.textContent='Revenir au corps';
- const c=b.getCenter(new T.Vector3()),z=b.getSize(new T.Vector3()),w=Math.hypot(z.x,z.z),asp=(innerWidth-(wideW()?188:0))/innerHeight,use=(innerHeight-free()-(wideW()?56:106))/innerHeight;
+ const c=b.getCenter(new T.Vector3()),z=b.getSize(new T.Vector3()),w=Math.hypot(z.x,z.z),asp=(innerWidth-(wideW()?188:0))/innerHeight,use=(innerHeight-free()-(wideW()?56:TOP))/innerHeight;
  fly(c.toArray(),Math.max(.03,z.y*1.12,w/asp*use*1.12),Math.atan2(cam.position.x-ctl.target.x,cam.position.z-ctl.target.z),.08)}
 function unalone(back){if(!iso)return;const o=iso;iso=null;$('card').classList.remove('iso');$('one').lastChild.textContent='Voir seul';if(back){look();move(o.t,o.p)}}
 function look(){LK=new Set(iso?[]:rel.flatMap(x=>x[1]).map(find).filter(Boolean));for(const p of parts){const s=sel===p||LK.has(p),dim=sel&&!s;p.m.visible=inn?p.g===inn.g:(!p.s||p.s===sex)&&(s||on[p.g]&&!(body()&&!depth&&!sel)&&!gone.has(p)&&!(dim&&p.mu))&&(!iso||sel===p);p.mat.clippingPlanes=p.pk.clippingPlanes=inn?ent(p.n)?null:[IP]:iso?iso.pair&&s?[HALF]:null:!s&&(p.mu?half:p.g==='b1'&&cutB)?CUT[sex]:null;p.mat.needsUpdate=true;glow(p)}
  const amb=sel&&!iso&&!inn&&(sel.mu||LK.size||body());if(amb)need('corps');if(body()&&!sel&&!inn&&depth<1)need('humain');for(const k in ctx)ctx[k].forEach(o=>o.visible=k==='skin'+sex&&(on.skin&&!iso&&!inn||!!amb));skinA();$('depth').hidden=!body()||!!inn;
  if($('mus').dataset.m!==String(subm))sub();
  for(const b of $('mus').querySelectorAll('[data-l]'))b.setAttribute('aria-pressed',on[b.dataset.l]);if($('half'))$('half').setAttribute('aria-pressed',subm==='Cerveau'?cutB:half);
- $('back').hidden=!gone.size;$('back').textContent='Remettre '+gone.size;for(const b of $('solo').children)b.dataset.k&&b.setAttribute('aria-pressed',b.dataset.k===mode);$('mus').hidden=!subm||!!inn;ensure();
+ $('back').hidden=!gone.size;$('back').textContent=gone.size>1?'Remettre les '+gone.size+' éléments cachés':'Remettre l’élément caché';for(const b of $('solo').children)b.dataset.k&&b.setAttribute('aria-pressed',b.dataset.k===mode);$('mus').hidden=!subm||!!inn;ensure();
  labels();dirty=true}
-function pick(p,go){if(inn&&p&&!INN[p.g])closeIn();if(iso)unalone(!p);sel=p;$('ins').hidden=!p||!!INN[p.g]||!ouv(p.n);$('more').hidden=!p||!FI[p.n];hover(null);relate(p);if(p){chips();$('toast').hidden=true;gone.delete(p);$('cn').textContent=p.n;$('cd').textContent=p.d;$('cs').textContent=G[p.g][0]+(p.x===2?' · schéma agrandi, pas à l’échelle':p.x?' · tracé approximatif, ajouté au modèle':'')+(p.s!=='f'||p.x?'':p.own?' · modèle d’une vraie femme':' · adapté au corps de la femme');if(!used){used=1;store('atlas-touche','1');hint()}}
+function pick(p,go){if(inn&&p&&!INN[p.g])closeIn();if(iso)unalone(!p);sel=p;$('ins').hidden=!p||!!INN[p.g]||!ouv(p.n);if(!$('ins').hidden)$('ins').lastChild.textContent='Ouvrir '+INN[ouv(p.n)].o;$('more').hidden=!p||!FI[p.n];hover(null);relate(p);if(p){chips();$('toast').hidden=true;gone.delete(p);$('cn').textContent=p.n;$('cd').textContent=p.d;$('cs').textContent=G[p.g][0]+(p.x===2?' · schéma agrandi, pas à l’échelle':p.x?' · tracé approximatif, ajouté au modèle':'')+(p.s!=='f'||p.x?'':p.own?' · modèle d’une vraie femme':' · adapté au corps de la femme');if(!used){used=1;store('atlas-touche','1');hint()}}
  $('card').hidden=!p;document.querySelector('footer').classList.toggle('has',!!p);look();if(p&&go)zoomTo(p)}
 function chips(){const o=$('cl');o.textContent='';o.hidden=!rel.length;for(const[t,a]of rel){const w=el('div'),l=el('div','ch');w.append(el('b','',t),l);for(const n of a){const b=el('button','',n);b.style.setProperty('--c',G[IDX.find(q=>q.n===n&&(!q.z||q.z===sex)).g][1]);b.onclick=()=>{const q=find(n);if(q)pick(q)};l.append(b)}o.append(w)}}
-const wideW=()=>innerWidth>=900,free=()=>wideW()?56:shown==='mal'?$('sheet').offsetHeight:document.querySelector('footer').offsetHeight;
-function fly(t,h,az,el=.06){const H=innerHeight,f=free(),top=wideW()?56:106,use=Math.max(.35,(H-f-top)/H);
+const TOP=66,wideW=()=>innerWidth>=900,free=()=>wideW()?56:shown==='mal'?$('sheet').offsetHeight+$('tabs').offsetHeight:document.querySelector('footer').offsetHeight;
+function fly(t,h,az,el=.06){const H=innerHeight,f=free(),top=wideW()?56:TOP,use=Math.max(.35,(H-f-top)/H);
  const asp=innerWidth/innerHeight,need=Math.max(h/use,h*.42/asp),d=need/2/Math.tan(cam.fov*Math.PI/360);
  // décale la cible pour centrer dans la zone libre
  const tg=new T.Vector3(...t);tg.y-=(f-top)/H/2*need;if(innerWidth>=900){const x=(shown==='mal'?-106:94)/H*need;tg.x-=Math.cos(az)*x;tg.z+=Math.sin(az)*x}
@@ -226,14 +227,14 @@ function labels(){$('lab').textContent='';L=[];const v=V[view];if(!parts.length)
   const a=p.m.geometry.attributes.position,c=[];for(let i=0;i<a.count;i++)if((a.getX(i)>-.002||md==='Organes')&&(mode!=='Peau'||a.getZ(i)>-.003)&&(!tg||Math.abs(a.getX(i)-vt[0])<v[1]*.3)&&Math.abs(a.getY(i)-vt[1])<v[1]*.42)c.push(i);if(!c.length)continue;
   c.sort((i,j)=>a.getY(i)-a.getY(j));const q=new T.Vector3().fromBufferAttribute(a,c[c.length>>1]);
   tag(p,q,(p.g==='b1'?n.replace(/.*\((.)(.*)\)/,(_,a,z)=>a.toUpperCase()+z):n).replace('digitaux palmaires propres','digitaux').replace(', partie thoraco-abdominale',''))}}
-function place(){const W=innerWidth,H=innerHeight,wide=W>=900,x0=wide?188:0,Y0=wide?74:112,B=H-document.querySelector('footer').offsetHeight-4,q=new T.Vector3();
+function place(){const W=innerWidth,H=innerHeight,wide=W>=900,x0=wide?188:0,Y0=wide?74:72,FB=H-document.querySelector('footer').offsetHeight-4,B=wide?H-30:FB,q=new T.Vector3();
  let P=L.map(l=>{q.copy(l.q).project(cam);return{l,x:(q.x+1)/2*W,y:(1-q.y)/2*H,z:q.z}});
  const ok=P.filter(p=>p.z<1&&p.x>x0+4&&p.x<W-4&&p.y>Y0-10&&p.y<B);for(const{l}of P)l.b.style.visibility=l.d.style.visibility=l.u.style.visibility=ok.some(p=>p.l===l)?'':'hidden';
  ok.sort((a,b)=>a.x-b.x);const m=ok.length>>1,pad=wide?inn?20:Math.max(10,(W-x0)/2-330):8;
  if(inn&&!wide){const N=ok.length,sl=ok.map((_,i)=>{const R=i>=m,n=R?N-m:m,j=R?i-m:i,t=n+1>>1;return{x:R?W-70:70,y:j<t?Y0+14+j*29:B-48-(n-1-j)*29}}),D=(p,i)=>Math.hypot(p.x-sl[i].x,p.y-sl[i].y);for(let g=1,z=0;g&&z<20;z++){g=0;for(let i=0;i<N;i++)for(let j=i+1;j<N;j++)if(D(ok[i],j)+D(ok[j],i)<D(ok[i],i)+D(ok[j],j)-.5){[ok[i],ok[j]]=[ok[j],ok[i]];g=1}}}
  [ok.slice(0,m),ok.slice(m)].forEach((c,right)=>{if(!inn||wide)c.sort((a,b)=>a.y-b.y);let y=Y0;for(const p of c){p.Y=Math.max(y,p.y-p.l.h/2);y=p.Y+p.l.h+6}
   if(inn&&!wide){const t=c.length+1>>1;let a=Y0,b=B-34;c.forEach((p,i)=>{if(i<t){p.Y=a;a+=p.l.h+4}});for(let i=c.length;i-->t;){b-=c[i].l.h;c[i].Y=b;b-=4}}
-  let e=B;for(let i=c.length;i--;){const p=c[i];p.Y=Math.min(p.Y,e-p.l.h);e=p.Y-6;const l=p.l,X=right?W-pad-l.w:x0+pad,ax=right?X:X+l.w,ay=p.Y+l.h/2,dx=ax-p.x,dy=ay-p.y;
+  let e=right?B:FB;for(let i=c.length;i--;){const p=c[i];p.Y=Math.min(p.Y,e-p.l.h);e=p.Y-6;const l=p.l,X=right?W-pad-l.w:x0+pad,ax=right?X:X+l.w,ay=p.Y+l.h/2,dx=ax-p.x,dy=ay-p.y;
    l.b.style.transform=`translate(${X}px,${p.Y}px)`;l.d.style.transform=`translate(${p.x}px,${p.y}px)`;l.u.style.width=Math.hypot(dx,dy)+'px';l.u.style.transform=`translate(${p.x}px,${p.y}px) rotate(${Math.atan2(dy,dx)}rad)`}})}
 // sélection : petite image d'identifiants autour du doigt
 const S=31,rt=new T.WebGLRenderTarget(S,S);
@@ -272,9 +273,9 @@ genou:['Genou','Genou bloqué, très gonflé, ou impossible d’appuyer après u
 jambe:['Jambe','Mollet gonflé, chaud ou douloureux d’un seul côté : vois un médecin le jour même. Avec un essoufflement : appelle le 15 ou le 112.','Une douleur dans la jambe peut venir du bas du dos, comme dans la sciatique.'],
 pied:['Cheville et pied','Impossible de faire quatre pas après un choc, pied froid ou très pâle : va aux urgences. Plaie au pied avec un diabète : vois un médecin le jour même.','Des fourmis ou une douleur dans le pied peuvent venir du bas du dos ou de la cheville.']};
 function malZone(P,n){const x=Math.abs(P.x),y=P.y,bk=n.z<-.35;if(y>1.47)return'tete';if(y>1.4&&x<.085)return'cou';if(x>.165&&y>.6)return y<.895?'main':'bras';if(y>1.33&&x>.145)return'bras';if(y>1.14)return bk?'dos':'thorax';if(y>.99)return bk?'dos':'ventre';if(y>.84&&x<.1&&!bk)return'bassin';if(y>.55)return'hanche';if(y>.40)return'genou';return y>.12?'jambe':'pied'}
-function malOff(){if(!mal)return;mal=null;spot(null);$('tip').hidden=true;pin.visible=false;document.body.classList.remove('mal');$('mb').hidden=true;$('ml').hidden=true;look()}
+function malOff(){if(!mal)return;mal=null;tabs();spot(null);$('tip').hidden=true;pin.visible=false;document.body.classList.remove('mal');$('mb').hidden=true;$('ml').hidden=true;look()}
 function malSay(z){$('mt').textContent=z?'Touche maintenant le point exact':'Touche l’endroit où tu as mal';$('mp').textContent=z?MZ[z][0]+' : tourne et rapproche-toi si besoin.':'D’abord la zone, on se rapproche ensuite. Tourne le corps pour voir le dos.'}
-function malOn(){sheet();malOff();solo('Corps');$('dr').value=0;$('dr').dispatchEvent(new Event('input'));setView('Corps entier');mal={};if(!CA.length)get('causes.json',1).then(d=>{CA=d;if(shown==='mal')sheet('mal')}).catch(()=>{});malSay();document.body.classList.add('mal');$('mb').hidden=false;$('hint').hidden=true;look();for(const f of MF)need(f)}
+function malOn(){sheet();malOff();solo('Corps');$('dr').value=0;$('dr').dispatchEvent(new Event('input'));setView('Corps entier');mal={};tabs();if(!CA.length)get('causes.json',1).then(d=>{CA=d;if(shown==='mal')sheet('mal')}).catch(()=>{});malSay();document.body.classList.add('mal');$('mb').hidden=false;$('hint').hidden=true;look();for(const f of MF)need(f)}
 // peau découpée en tranches de hauteur : le rayon ne teste que les triangles proches, le survol reste fluide
 const BD={};function bands(g){const a=g.attributes.position.array,ix=g.index.array,N=72,L=Array.from({length:N},()=>[]);for(let i=0;i<ix.length;i+=3){const y=[a[ix[i]*3+1],a[ix[i+1]*3+1],a[ix[i+2]*3+1]],l=Math.max(0,Math.min(...y)*40|0),h=Math.min(N-1,Math.max(...y)*40|0);for(let k=l;k<=h;k++)L[k].push(i)}return L}
 function skinRay(ray){const o=ctx['sk'+sex];if(!o)return null;const g=o[0].geometry,a=g.attributes.position.array,ix=g.index.array,L=BD[sex]=BD[sex]||bands(g),d=ray.direction,p=ray.origin;let t0=0,t1=99;
@@ -320,21 +321,22 @@ function malList(o){const m=mal;if(!m||!m.p)return;const z=[...MZ[m.z]];if(m.z==
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x)e.textContent=x;return e};
 let shown='';
 // un seul panneau : recherche, zones, couches, aide
-function sheet(k){const o=$('sb');shown=k||'';$('sheet').hidden=!k;$('f').hidden=k!=='find';$('sheet').className=k==='find'||k==='help'||k==='fiche'||k==='ouvrir'?'full':k==='mal'?'half':'';if(!k)return;hover(null);o.textContent='';o.scrollTop=0;
- $('sh').textContent={find:'Chercher',zone:'Quelle zone ?',lays:'Couches',ouvrir:'Voir l’intérieur',mal:mal&&mal.z?MZ[mal.z][0]:'Sous ce point',help:'Aide et sources',fiche:sel&&sel.n}[k];
+function sheet(k){const o=$('sb');shown=k||'';$('sheet').hidden=!k;$('f').hidden=k!=='find';$('sheet').className=k==='find'||k==='help'||k==='fiche'||k==='ouvrir'?'full':k==='mal'?'half':'';tabs();if(!k)return;hover(null);o.textContent='';o.scrollTop=0;
+ $('sh').textContent={find:'Chercher',zone:'Quelle zone ?',lays:'Combiner les systèmes',sys:'Que veux-tu voir ?',ouvrir:'Voir l’intérieur',mal:mal&&mal.z?MZ[mal.z][0]:'Sous ce point',help:'Aide et sources',fiche:sel&&sel.n}[k];
  if(k==='fiche')fiche(o);
  if(k==='mal')malList(o);
+ if(k==='sys'){const g=el('div');g.id='sg';systems(g);o.append(g)}
  if(k==='ouvrir'){o.append(el('p','','Touche une partie du corps pour la couper et regarder dedans.'));const g=el('div');g.id='og';ORG.forEach((x,i)=>{const b=el('button'),v=el('i');v.style.backgroundPosition=i%3*50+'% '+(i/3|0)*50+'%';b.append(v,el('span','',x[1]));if(inn&&inn.g===x[0])b.setAttribute('aria-current','true');b.onclick=()=>openIn(x[0]);g.append(b)});o.append(g)}
  if(k==='find'){$('q').value='';list();$('q').focus()}
  if(k==='zone'){const Z=[['Tête',50,16],['Cou',50,33],['Épaule',70,43],['Thorax',50,55],['Bras',78,72],['Tronc',50,78],['Bassin',50,100],['Main',84,113],['Genou',60,157],['Jambe',60,132],['Pied',61,204]];
   o.innerHTML='<div id="zg"><svg viewBox="0 0 100 215" aria-hidden="true"><g fill="none" stroke="#6b5173" stroke-linecap="round" stroke-linejoin="round"><circle cx="50" cy="16" r="12" fill="#6b5173"/><path stroke-width="9" d="M50 26v10"/><path stroke-width="11" d="M32 45 22 78 17 110M68 45l10 33 5 32"/><path stroke-width="15" d="M42 104 40 155 39 198M58 104l2 51 1 43"/><path stroke-width="8" d="M39 202l-5 3M61 202l5 3"/></g><path fill="#6b5173" d="M32 40q18-7 36 0 3 25-3 38l3 28q-18 9-36 0l3-28q-6-13-3-38z"/>'+Z.map(z=>`<circle data-z="${z[0]}" cx="${z[1]}" cy="${z[2]}" r="4.5"${z[0]===view?' class="on"':''}/>`).join('')+'</svg><div></div></div>';
-  const go=z=>{sheet();if(z===GEN)return solo('Génital');if(mode==='Génital')solo('Organes');setView(z)};for(const c of o.querySelectorAll('[data-z]'))c.onclick=()=>go(c.dataset.z);
+  const go=z=>{sheet();if(z===GEN)return solo('Génital');if(mode==='Génital')solo('Organes');const v=mode==='Organes'&&/Main|Pied|Jambe|Genou|Bras|Épaule/.test(z);if(v)solo('Muscles');setView(z);if(v)toast('Il n’y a pas d’organe ici. Voici les muscles.','OK',null,5000)};for(const c of o.querySelectorAll('[data-z]'))c.onclick=()=>go(c.dataset.z);
   for(const z of ['Corps entier','Dos','Tête','Cou','Épaule','Bras','Main','Thorax','Tronc','Bassin',GEN,'Jambe','Genou','Pied']){const b=el('button','',z==='Dos'?'De dos':z);b.setAttribute('aria-pressed',z===view);b.onclick=()=>go(z);o.querySelector('#zg div').append(b)}}
  if(k==='lays'){const sw=(t,c,v,f)=>{const b=el('button','sw');b.setAttribute('role','switch');b.append(el('span','',t));b.style.setProperty('--c',c);b.setAttribute('aria-checked',v());b.onclick=()=>{f();b.setAttribute('aria-checked',v())};o.append(b)};
-  sw('Noms sur le dessin','#fbeee6',()=>names,()=>{names=!names;look()});
-  if(mode==='Peau')o.append(el('p','','La coupe de peau est un modèle à part. Retire ses couches avec les boutons au-dessus de la barre du bas.'));
-  else if(body())o.append(el('p','','Ici, c’est le curseur du bas qui enlève les couches. Choisis un autre système dans la barre du bas pour en combiner plusieurs.'));
-  else{o.append(el('h3','','Ajouter ou retirer un système'));for(const f of FAM)sw(f.t,f.c,()=>f.k.some(k=>on[k]),()=>{const v=!f.k.some(k=>on[k]);for(const k of f.k)on[k]=v;look()})}}
+  if(mode==='Peau')o.append(el('p','','La coupe de peau est un modèle à part. Retire ses couches avec les boutons du bas.'));
+  else if(body())o.append(el('p','','Dans « Couches », c’est le curseur qui enlève les couches. Choisis d’abord un système, par exemple Os, puis reviens ici pour en ajouter d’autres.'));
+  else{o.append(el('p','','Affiche plusieurs systèmes en même temps.'));for(const f of FAM)sw(f.t,f.c,()=>f.k.some(k=>on[k]),()=>{const v=!f.k.some(k=>on[k]);for(const k of f.k)on[k]=v;look()})}
+  sw('Noms sur le dessin','#fbeee6',()=>names,()=>{names=!names;look()})}
  if(k==='help'){o.append($('about').content.cloneNode(true));
   if(self.AndroidUpdate){const i=JSON.parse(AndroidUpdate.info()||'{}');o.append(el('h3','','Application'),el('p','','Version '+(i.version||'?')+'. Les mises à jour s’installent toutes seules, sans rien toucher.'));const b=el('button','','Chercher une mise à jour');b.style.background='var(--pan2)';b.onclick=()=>{asked=1;b.textContent='Recherche…';AndroidUpdate.check();upBtn=b};o.append(b)}}}
 // fiche complète
@@ -357,10 +359,10 @@ function list(){const w=norm($('q').value).split(/\s+/).filter(Boolean),o=$('sb'
  if(!n)o.append(el('p','',IDX.length?'Rien trouvé. Essaie une partie du corps, comme « pied » ou « joue ».':'Chargement de la liste…'))}
 let tm=0;function toast(t,b,f,ms){$('tt').textContent=t;$('tb').textContent=b||'OK';$('toast').hidden=false;$('tb').onclick=()=>{$('toast').hidden=true;dirty=true;f&&f()};clearTimeout(tm);if(ms)tm=setTimeout(()=>{$('toast').hidden=true;dirty=true},ms);dirty=true}
 $('q').oninput=list;$('f').onsubmit=e=>{e.preventDefault();const b=$('sb').querySelector('.it');b&&b.click()};
-$('open').onclick=()=>sheet('find');$('zone').onclick=()=>sheet(shown==='zone'?'':'zone');$('lays').onclick=()=>sheet(shown==='lays'?'':'lays');$('help').onclick=()=>sheet('help');$('close').onclick=()=>shown==='mal'&&!sel?(sheet(),malOff()):sheet();
+$('sys').onclick=()=>sheet(shown==='sys'?'':'sys');$('zone').onclick=()=>sheet(shown==='zone'?'':'zone');$('help').onclick=()=>sheet('help');$('close').onclick=()=>shown==='mal'&&!sel?(sheet(),malOff()):sheet();
 $('home').onclick=()=>inn?face(inn.m):setView(view);cv.addEventListener('pointerdown',()=>shown&&sheet());
 const backKey=()=>{if(shown){sheet();return true}if(iso){unalone(true);return true}if(mal&&sel){sheet('mal');return true}if(mal){malOff();return true}if(sel){pick(null);return true}if(inn){closeIn(true);return true}return false};addEventListener('keydown',e=>{if(e.key==='Escape')backKey()});
-$('ins').onclick=()=>openIn(ouv(sel.n));$('cx').onclick=()=>closeIn(true);$('mx').onclick=malOff;$('ml').onclick=()=>{sheet('mal');malView()};$('ca').onclick=()=>sheet('ouvrir');$('cr').oninput=()=>{const c=cur();plane(c.a-(c.a-c.b)*$('cr').value);labels()};
+$('ins').onclick=()=>openIn(ouv(sel.n));$('cx').onclick=()=>closeIn(true);$('mx').onclick=malOff;$('ml').onclick=()=>{sheet('mal');malView()};$('cr').oninput=()=>{const c=cur();plane(c.a-(c.a-c.b)*$('cr').value);labels()};
 $('zoom').onclick=()=>zoomTo(sel);$('more').onclick=()=>sheet('fiche');$('one').onclick=()=>iso?unalone(true):alone();$('clr').onclick=()=>{pick(null);malOff()};
 $('off').onclick=()=>{const p=sel;pick(null);gone.add(p);look();toast('Caché : '+p.n,'Annuler',()=>{gone.delete(p);look()},5000)};
 $('back').onclick=()=>{gone.clear();look()};
@@ -368,7 +370,14 @@ function sub(){const m=$('mus');m.dataset.m=subm;if(!subm)return;m.setAttribute(
  m.innerHTML=(/Muscles|Cerveau/.test(subm)?'<button id="half">Une moitié</button>':'')+SUB[subm].filter(x=>x[1]!=='o6'||sex==='f').map(([t,l])=>`<button data-l="${l}" style="--c:${G[l][1]}">${t}</button>`).join('');
  for(const b of m.querySelectorAll('[data-l]'))b.onclick=()=>{on[b.dataset.l]=!on[b.dataset.l];look()};
  if($('half'))$('half').onclick=()=>{if(subm==='Cerveau')cutB=!cutB;else half=!half;look()}}
-for(const k of ORDER){const b=el('button');b.dataset.k=k;b.innerHTML='<svg><use href="#i-'+k+'"/></svg><span></span>';b.lastChild.textContent=(!wideW()&&SHORT[k])||NAME[k]||k;b.onclick=()=>{sheet();malOff();solo(k)};$('solo').append(b);if(k==='Corps'){const y=el('button','ouv');y.innerHTML='<svg><use href="#i-mal"/></svg><span>J’ai mal</span>';y.onclick=malOn;$('solo').append(y);const u=el('button','ouv');u.innerHTML='<svg><use href="#i-ins"/></svg><span>Ouvrir</span>';u.setAttribute('aria-haspopup','dialog');u.onclick=()=>{malOff();sheet('ouvrir')};$('solo').append(u)}}
+// ordre d'affichage : de la peau vers l'intérieur (ORDER sert à retrouver le système d'un élément)
+const SHOW=['Corps','Peau','Muscles','Squelette','Articulations','Nerfs','Cerveau','Organes','Artères','Veines','Lymphe','Génital'];
+function systems(o){for(const k of SHOW){const b=el('button');b.dataset.k=k;b.innerHTML='<svg><use href="#i-'+icon(k)+'"/></svg><span></span>';b.lastChild.textContent=NAME[k]||k;b.setAttribute('aria-pressed',k===mode);b.onclick=()=>{sheet();malOff();solo(k)};o.append(b)}const b=el('button','mix');b.innerHTML='<svg><use href="#i-plus"/></svg><span>Combiner</span>';b.onclick=()=>{malOff();closeIn(true);sheet('lays')};o.append(b)}
+systems($('solo'));
+const TAB={voir:()=>{sheet();malOff();closeIn(true)},ouvrir:()=>{malOff();sheet('ouvrir')},mal:malOn,find:()=>{malOff();sheet('find')}};
+for(const b of $('tabs').children)b.onclick=()=>TAB[b.dataset.t]();
+function tabs(){const t=mal?'mal':shown==='find'?'find':inn||shown==='ouvrir'?'ouvrir':'voir';document.body.dataset.tab=t;for(const b of $('tabs').children)b.dataset.t===t?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current')}
+tabs();
 // homme / femme : meme systeme, meme zone, memes couches ; seul le corps change
 function gender(s){if(s===sex)return;const mo=mal&&!mal.p;malOff();if(mo)setTimeout(malOn);closeIn();if(sel)pick(null);gone.clear();sex=s;$('man').setAttribute('aria-pressed',s==='h');$('woman').setAttribute('aria-pressed',s==='f');if(body())layers();else on.o6=s==='f'&&SOLO[mode].includes('o6')&&on.o5;$('mus').dataset.m='';
  const go=()=>{if(sex!==s)return;look();const v=V[view];vt=view==='Peau'?v[0]:shape(v[0]);labels();fly(vt,v[1],v[2],v[5])};if(s==='f'&&!form)shapeUp().then(go,e=>{console.error(e);hint('Impossible de charger le corps de la femme. Vérifie ta connexion.')});go()}
