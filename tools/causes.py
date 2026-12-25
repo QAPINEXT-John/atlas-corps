@@ -1,26 +1,51 @@
 #!/usr/bin/env python3
 """Causes fréquentes par zone -> www/causes.json.
 zone | nom | ressentis (f fourmis, b en bougeant, a en appuyant, r au repos) | où | ce qui la distingue | que faire
-où : av avant, ar arrière, ex côté extérieur, in côté intérieur, ta talon, dr droite, ga gauche, so dessous, h homme, f femme, y>1.2, y<1.2, ~mot (présent sous le point)"""
+où : av avant, ar arrière, ex côté extérieur, in côté intérieur, dr droite, ga gauche, h homme, f femme, y>1.2, y<1.2, @repère,repère (voir malFine dans app.js)"""
 import json, os
 T = '''
-main|Canal carpien|fr|av|Fourmis dans le pouce, l’index et le majeur, souvent la nuit. Secouer la main soulage un peu.|Vois un médecin si ça revient, et vite si tu lâches les objets.
-main|Nerf ulnaire pincé|f||Fourmis dans le petit doigt et la moitié de l’annulaire. Il est souvent pincé plus haut, au coude.|Évite de t’appuyer longtemps sur le coude. Vois un médecin si ça dure ou si la main faiblit.
-main|Tendinite du pouce|ba|~pouce|Mal au poignet du côté du pouce, surtout en attrapant ou en tordant quelque chose.|Repose le pouce. Vois un médecin si ça dure plus de deux semaines.
-main|Entorse ou fracture|ba||Après une chute sur la main. Un petit os du poignet, le scaphoïde, peut être cassé même si tu bouges encore.|Fais une radio rapidement si tu as mal à la base du pouce ou si ça gonfle. Elle peut sembler normale au début : retournes-y si la douleur reste.
-main|Arthrose|b||Douleur et raideur qui reviennent, surtout à la base du pouce ou au bout des doigts, plutôt après 50 ans.|À voir avec ton médecin, sans urgence.
+main|Panaris|ra|@bout|Tour de l’ongle ou bout du doigt rouge, gonflé et chaud. Ça bat, souvent après une petite plaie.|Désinfecte et surveille. Vois un médecin si ça ne passe pas en 48 heures, et le jour même s’il y a du pus, de la fièvre ou si ça t’empêche de dormir. Ne perce pas.
+main|Entorse ou fracture du doigt|ba|@doigt|Après un choc ou un ballon. Le doigt gonfle et se plie mal.|Fais une radio s’il est tordu ou très gonflé. Si le bout ne se redresse plus tout seul, vois un médecin vite.
+main|Tendinite du pouce|ba|@cotepouce,basepouce|Mal au poignet du côté du pouce, surtout en attrapant ou en tordant quelque chose.|Repose le pouce. Vois un médecin si ça dure plus de deux semaines.
+main|Arthrose de la base du pouce|ba|@basepouce|Mal en ouvrant un bocal ou en tournant une clé, plutôt après 50 ans.|À voir avec ton médecin, sans urgence.
+main|Entorse ou fracture du poignet|ba|@poignet,basepouce|Après une chute sur la main. Un petit os du poignet, le scaphoïde, peut être cassé même si tu bouges encore.|Fais une radio rapidement si tu as mal à la base du pouce ou si ça gonfle. Elle peut sembler normale au début : retournes-y si la douleur reste.
+main|Canal carpien|fr|@pouce,index,majeur,annulaire,poignet,paume|Fourmis dans le pouce, l’index et le majeur, souvent la nuit. Secouer la main soulage un peu.|Vois un médecin si ça revient, et vite si tu lâches les objets.
+main|Nerf ulnaire pincé|f|@annulaire,petit,poignet,paume|Fourmis dans le petit doigt et la moitié de l’annulaire. Il est souvent pincé plus haut, au coude.|Évite de t’appuyer longtemps sur le coude. Vois un médecin si ça dure ou si la main faiblit.
+main|Doigt à ressaut|ba|@doigt,paume|Le doigt accroche ou reste bloqué plié, puis se débloque d’un coup.|Repose la main. Vois un médecin si ça dure ou si le doigt reste bloqué.
+main|Arthrose des doigts|b|@doigt|Doigts raides et petites bosses dures sur les articulations, plutôt après 50 ans.|À voir avec ton médecin, sans urgence.
+main|Doigts blancs au froid (Raynaud)|fr|@doigt|Les doigts deviennent blancs, puis bleus ou rouges, avec des fourmis. Ça passe en les réchauffant.|Protège tes mains du froid. Parles-en à un médecin, surtout si ça commence tard ou si une plaie apparaît.
+main|Tendon trop sollicité|ba|@paume,poignet|Après un geste répété, comme la souris, le téléphone ou le bricolage.|Fais des pauses et repose la main. Vois un médecin si ça dure.
+tete|Poussière ou œil griffé|ra|@oeil|Sensation de sable, œil qui pleure et supporte mal la lumière.|Rince à l’eau sans frotter. Si ça reste ou si ça fait mal, vois un ophtalmo dans la journée.
+tete|Orgelet|a|@oeil|Petite boule rouge et sensible au bord de la paupière.|Compresses tièdes. Vois un médecin si ça grossit ou si toute la paupière gonfle.
+tete|Conjonctivite|r|@oeil|Œil rouge qui colle ou qui gratte, avec peu de douleur et une vue normale.|Lave-toi les mains souvent. Vois un médecin si ça dure, et vite si l’œil fait vraiment mal.
+tete|Crise de glaucome|r|@oeil|Rare. Œil rouge, très douloureux et dur, vue floue, souvent des nausées.|Va aux urgences ophtalmologiques tout de suite.
+tete|Otite du conduit|ab|@oreille|Mal quand tu tires sur l’oreille ou quand tu appuies devant, souvent après une baignade.|Garde l’oreille au sec, n’y mets rien. Vois un médecin.
+tete|Otite derrière le tympan|r|@oreille|Douleur vive dans l’oreille, souvent pendant un rhume, avec parfois de la fièvre.|Vois un médecin. Le jour même si ça coule, ou si ça gonfle derrière l’oreille.
+tete|Bouchon de cire|r|@oreille|Oreille bouchée, tu entends moins bien, sans fièvre.|Pas de coton-tige. Un pharmacien ou un médecin peut t’aider.
+tete|Articulation de la mâchoire|ba|@machoire,oreille,joue|Mal devant l’oreille en mâchant ou en bâillant, avec parfois un claquement.|Mange mou quelques jours. Parles-en à un dentiste.
+tete|Dent|ra|@machoire,joue|Douleur qui bat, au chaud, au froid ou en croquant.|Vois un dentiste vite. Joue gonflée avec de la fièvre : le jour même.
+tete|Sinusite|ar|@front,joue,nez|Pression sur le front ou les joues avec le nez bouché, souvent après un rhume.|Vois un médecin si tu as de la fièvre ou si ça dure plus de 10 jours.
+tete|Choc sur le nez|ab|@nez|Après un coup. Le nez gonfle, saigne ou change de forme.|Vois un médecin s’il est tordu ou bouché. S’il saigne plus de 20 minutes : va aux urgences.
+tete|Mal de tête de tension|ra|@front,crane|Comme un bandeau qui serre des deux côtés, sans nausées. Bouger ne l’aggrave pas.|Repos, eau, sommeil. Vois un médecin si ça revient souvent.
+tete|Migraine|r|@front,crane,oeil|Crise qui bat, souvent d’un seul côté, avec des nausées ou une gêne à la lumière. Bouger l’aggrave.|Repos dans le noir. Vois un médecin pour un traitement adapté.
+tete|Muscles du cou tendus|ba|@crane|Mal à l’arrière du crâne qui part de la nuque, surtout après des heures devant un écran.|Bouge et change de position. Vois un médecin si ça dure.
+tete|Nerf du visage|f|@joue,machoire,front,nez,oeil|Décharges électriques très courtes sur la joue ou la mâchoire, parfois juste en te brossant les dents.|Vois un médecin.
+pied|Ongle incarné|ar|@bout|Bord de l’ongle rouge, gonflé, qui fait mal quand la chaussure appuie.|Mets des chaussures larges et coupe l’ongle droit. Vois un médecin s’il y a du pus, ou dès le début si tu as du diabète.
+pied|Goutte|ra|@grosorteil|Gros orteil rouge, chaud et très douloureux d’un coup, souvent la nuit.|Vois un médecin dans la journée, surtout avec de la fièvre.
+pied|Oignon (hallux valgus)|ab|@base|Bosse à la base du gros orteil, qui part vers les autres et frotte dans la chaussure.|Mets des chaussures larges. À voir avec un médecin ou un podologue.
+pied|Orteil cogné ou cassé|ba|@orteil,grosorteil|Après un choc. L’orteil gonfle et devient bleu.|Vois un médecin s’il est tordu, si c’est le gros orteil ou si tu marches mal.
+pied|Entorse de la cheville|ba|@cheville,dessus|Après t’être tordu le pied. Ça gonfle, souvent sur le côté extérieur.|Glace, repos, pied surélevé. Radio si tu ne peux pas faire quatre pas.
+pied|Talon : aponévrose plantaire|ba|@talon,plante|Mal sous le talon aux premiers pas du matin, puis ça se calme en marchant.|Étire le mollet et la plante. Ça met souvent des mois à passer.
+pied|Tendon d’Achille|ba|@achille,talon|Mal et raideur derrière la cheville, surtout au début de l’effort.|Réduis la course. Un claquement avec impossibilité de pousser : va aux urgences.
+pied|Fracture de fatigue|ba|@avant,dessus,talon|Point précis qui fait mal en appui, après avoir marché ou couru plus que d’habitude.|Arrête le sport et vois un médecin.
+pied|Névrome de Morton|fa|@avant,orteil|Fourmis ou impression d’un caillou sous l’avant du pied, surtout en chaussures serrées.|Mets des chaussures larges. Vois un médecin si ça dure.
+pied|Nerf pincé|f||Fourmis sous le pied ou sur le dessus. Le nerf peut être pincé à la cheville ou dans le dos.|Vois un médecin si ça dure ou si le pied traîne.
 bras|Tendons de l’épaule|bar|y>1.25|Mal en levant le bras sur le côté, parfois la nuit quand tu dors dessus. C’est la cause la plus fréquente.|Évite les gestes au-dessus de la tête. Vois un médecin ou un kiné si ça dure.
 bras|Épaule gelée|br|y>1.25|L’épaule devient raide dans tous les sens, petit à petit, même quand quelqu’un d’autre bouge ton bras.|Vois un médecin : la rééducation aide.
 bras|Nerf pincé dans le cou|fr||Décharge ou fourmis qui descendent du cou vers le bras, plus fortes en tournant la tête.|Vois un médecin, et vite si le bras perd de la force.
-bras|Coude du tennisman|ba|y<1.22;y>.98;ex|Mal sur le côté extérieur du coude en serrant la main ou en soulevant une bouteille.|Réduis le geste qui fait mal. Vois un médecin si ça dure.
-bras|Nerf ulnaire pincé au coude|f|y<1.22;y>.98|Fourmis dans le petit doigt et l’annulaire, surtout coude plié longtemps ou posé sur une table.|Garde le coude tendu la nuit. Vois un médecin si ça dure.
+bras|Coude du tennisman|ba|@coude;ex|Mal sur le côté extérieur du coude en serrant la main ou en soulevant une bouteille.|Réduis le geste qui fait mal. Vois un médecin si ça dure.
+bras|Nerf ulnaire pincé au coude|f|@coude,avantbras|Fourmis dans le petit doigt et l’annulaire, surtout coude plié longtemps ou posé sur une table.|Garde le coude tendu la nuit. Vois un médecin si ça dure.
 bras|Muscle trop sollicité|ba||Après un effort inhabituel. Le muscle est sensible quand tu appuies et quand tu le contractes.|Ça passe en quelques jours. Un craquement suivi d’un bleu se montre à un médecin.
-tete|Mal de tête de tension|ra||Comme un bandeau qui serre des deux côtés, sans nausées. Bouger ne l’aggrave pas.|Repos, eau, sommeil. Vois un médecin si ça revient souvent.
-tete|Migraine|r||Crise qui bat, souvent d’un seul côté, avec des nausées ou une gêne à la lumière. Bouger l’aggrave.|Repos dans le noir. Vois un médecin pour un traitement adapté.
-tete|Sinusite|ar|av;y>1.53|Pression sur le front ou les joues avec le nez bouché, souvent après un rhume.|Vois un médecin si tu as de la fièvre ou si ça dure plus de 10 jours.
-tete|Articulation de la mâchoire|ba|y<1.6|Mal devant l’oreille en mâchant ou en bâillant, avec parfois un claquement.|Mange mou quelques jours. Parles-en à un dentiste.
-tete|Dent|ra|y<1.57|Douleur qui bat, au chaud, au froid ou en croquant.|Vois un dentiste vite. Joue gonflée avec de la fièvre : le jour même.
-tete|Nerf du visage|f|y<1.62|Décharges électriques très courtes sur la joue ou la mâchoire, parfois juste en te brossant les dents.|Vois un médecin.
 cou|Torticolis ou muscle contracté|ba||Tête difficile à tourner, souvent au réveil ou après une mauvaise position.|Chaleur et mouvements doux. Ça passe en quelques jours.
 cou|Nerf pincé dans le cou|fr||La douleur ou les fourmis descendent dans l’épaule, le bras ou la main.|Vois un médecin, et vite si le bras perd de la force.
 cou|Ganglion ou gorge infectée|a|av|Petite boule sensible sous la mâchoire, avec mal à la gorge.|Vois un médecin si elle dure plus de deux semaines, grossit ou reste dure.
@@ -62,12 +87,6 @@ jambe|Crampe ou claquage du mollet|ba|ar|Douleur soudaine pendant un effort, com
 jambe|Périostite|ba|av|Mal le long du tibia en courant ou en marchant beaucoup, qui se calme au repos.|Fais une pause. Si un point précis fait mal même au repos, vois un médecin.
 jambe|Sciatique|fr||Fourmis ou douleur qui viennent du dos ou de la fesse et descendent dans la jambe.|Vois un médecin, et vite si le pied traîne.
 jambe|Muscle fatigué|ba||Courbature après un effort, des deux côtés le plus souvent.|Ça passe en quelques jours.
-pied|Entorse de la cheville|ba||Après t’être tordu le pied. Ça gonfle, souvent sur le côté extérieur.|Glace, repos, pied surélevé. Radio si tu ne peux pas faire quatre pas.
-pied|Talon : aponévrose plantaire|ba|ta|Mal sous le talon aux premiers pas du matin, puis ça se calme en marchant.|Étire le mollet et la plante. Ça met souvent des mois à passer.
-pied|Tendon d’Achille|ba|ar|Mal et raideur derrière la cheville, surtout au début de l’effort.|Réduis la course. Un claquement avec impossibilité de pousser : va aux urgences.
-pied|Goutte|ra|av;y<.07|Gros orteil rouge, chaud et très douloureux d’un coup, souvent la nuit.|Vois un médecin dans la journée, surtout avec de la fièvre.
-pied|Névrome de Morton|fa|y<.06|Fourmis ou impression d’un caillou sous l’avant du pied, surtout en chaussures serrées.|Mets des chaussures larges. Vois un médecin si ça dure.
-pied|Nerf pincé|f||Fourmis sous le pied ou sur le dessus. Le nerf peut être pincé à la cheville ou dans le dos.|Vois un médecin si ça dure ou si le pied traîne.
 '''
 Z = 'tete cou thorax dos ventre bassin bras main hanche genou jambe pied'.split(); O = []; vu = set()
 for l in T.strip().split('\n'):
