@@ -1,15 +1,15 @@
 {
- "version": "1.12.0",
+ "version": "1.12.1",
  "base": "https://qapinext-john.github.io/atlas-corps/",
  "apkMin": 1,
  "files": {
   "app.css": {
-   "h": "39028d9efe8cbad08c5d5ce2090a74e0aa1546964114c1ac7f42b8aaa8c9011b",
-   "s": 12788
+   "h": "4667e72cdd37245b080085b6c5291c19004cb90240e916b755deac9312c2c66c",
+   "s": 12814
   },
   "app.js": {
-   "h": "55690a79ccd80780889e47a355ae4d567a36772271ca69924d76e3a549eb4ac7",
-   "s": 62073
+   "h": "2eecae159c9c555fc67bf23ad00c1dcf814220ebe1f97266a2421618df072996",
+   "s": 62784
   },
   "arteres.json": {
    "h": "bf743723c1d6d2823ee8a663d855c4f1cc02f6b36b452e7c0f9816664846754e",

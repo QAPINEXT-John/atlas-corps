@@ -92,3 +92,4 @@ nav button{width:100%;height:auto;min-height:46px;flex-direction:row;justify-con
 #sb .big.alt{background:var(--pan2);color:var(--ink)}
 @media(min-width:900px){#cut{margin:0;width:min(420px,100%)}}
 @media(max-width:899px){footer.has .ct,footer.has .ct2,footer.has #cm{display:none}footer.has #cut{padding:4px 16px}}
+#sb .org{font-weight:700}
