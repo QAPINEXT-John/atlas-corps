@@ -1,15 +1,15 @@
 {
- "version": "1.11.1",
+ "version": "1.12.0",
  "base": "https://qapinext-john.github.io/atlas-corps/",
  "apkMin": 1,
  "files": {
   "app.css": {
-   "h": "b46dbc13e51d619f0c4f4d4d630ac925f9521c9b12d5a909186d5cd9ee994e40",
-   "s": 12774
+   "h": "39028d9efe8cbad08c5d5ce2090a74e0aa1546964114c1ac7f42b8aaa8c9011b",
+   "s": 12788
   },
   "app.js": {
-   "h": "b250a67cfa30e646ff6fa0a2fb93e44b89f020cf7d63ec8ffc44c03c024b0f93",
-   "s": 61440
+   "h": "55690a79ccd80780889e47a355ae4d567a36772271ca69924d76e3a549eb4ac7",
+   "s": 62073
   },
   "arteres.json": {
    "h": "bf743723c1d6d2823ee8a663d855c4f1cc02f6b36b452e7c0f9816664846754e",
@@ -36,8 +36,8 @@
    "s": 768106
   },
   "dent-ouverte.json": {
-   "h": "ba46ee4c6065e7c2ff1a6f8bc44b99e0895b14103f8c0511166bd122250e77ca",
-   "s": 1213085
+   "h": "dc6744febd8f49d37a7478f6cc7390f116c9e391ed381bbf148e3963180b6b12",
+   "s": 1232352
   },
   "femme-arteres.json": {
    "h": "ddc223c2dedfae995fd503a54ffebef60c9093ee2b2555e764a726d8ff15a3c3",
@@ -64,8 +64,8 @@
    "s": 62470
   },
   "fiches.json": {
-   "h": "d7fde1779dd19aa69595f72eb9731ddc80d2d191376ebc940bf2daa99b5b02c3",
-   "s": 213181
+   "h": "074ce93e578e83ca76c47c0e2d2d53d029a8c26d93680cf06c8cba92e151d77d",
+   "s": 213304
   },
   "fonts/alegreya-latin-600-normal.woff2": {
    "h": "613096d65a0b482ba1576510fcbed26db985c67aaa76d76b233321e75d1ff1ba",
@@ -96,7 +96,7 @@
    "s": 12138
   },
   "index.json": {
-   "h": "2a3fe9be5429f75063794a4d2ef6083d1d85a48bbae72de777531dad05d9ab27",
+   "h": "132ae17df1e4db2a58599c34ca9147b462d243a5bc555be7a7ba1f83984221d1",
    "s": 76751
   },
   "liens.json": {
@@ -120,8 +120,8 @@
    "s": 911768
   },
   "oreille-ouverte.json": {
-   "h": "8820d9a89a8f8b2f22b54da11229018919bfc4e80216aa2895e904e5b3145c5f",
-   "s": 966005
+   "h": "408027d931152a83c8f6a159cbf03fabc650849ecd5af3834d9f59d01d7a2f9a",
+   "s": 1074017
   },
   "organes.json": {
    "h": "3ac4b38ae62789f6c9ace8efae230d794ad8221726a0289c2fd02b3b41c0d06f",

@@ -157,17 +157,18 @@ f:{t:'De côté',n:[1,0,0],a:.053,b:-.03,k:.002,c:[0,1.205,-.02],h:.125,w:.185,d
 cr:{f:'rein-ouvert',t:'Rein ouvert',o:'le rein',re:/^Reins$/,w:/^(Arrivée|Départ)/,m:.2,v:{
 q:{t:'De face',n:[.717,.405,.568],a:.526,b:.455,k:.489,c:[-.016,1.197,.010],h:.145,w:.138,d:[.75,.3],L:['Cortex du rein','Pyramides du rein','Colonnes du rein','Calices du rein','Bassinet','Sinus du rein','Départ de l’uretère','Arrivée de l’artère rénale','Capsule du rein']},
 f:{t:'En travers',n:[-.231,.906,-.354],a:1.157,b:1.03,k:1.09,c:[-.018,1.19,.010],h:.12,w:.13,d:[.2,.95],L:['Cortex du rein','Pyramides du rein','Colonnes du rein','Calices du rein','Bassinet','Sinus du rein','Capsule du rein']}}},
-co:{f:'oreille-ouverte',t:'Oreille ouverte',o:'l’oreille',re:/^(Osselets de l’oreille|Nerf cochléaire|Nerf vestibulaire|Nerf vestibulocochléaire \(VIII\))$/,w:/^(Marteau|Enclume|Étrier|Trompe|Canaux|Cochlée|Nerf)/,m:.3,v:{
-q:{t:'De face',n:[0,0,1],a:.04,b:-.045,k:-.0045,c:[.006,1.2,0],h:.13,w:.17,s:.02,d:[.12,.12],L:['Pavillon de l’oreille','Conduit auditif','Tympan','Cochlée','Canaux de l’équilibre','Trompe d’Eustache','Enclume','Étrier','Marteau','Nerf de l’oreille interne','Os du rocher']},
+co:{f:'oreille-ouverte',t:'Oreille ouverte',o:'l’oreille',re:/^(Osselets de l’oreille|Nerf cochléaire|Nerf vestibulaire|Nerf vestibulocochléaire \(VIII\))$/,z:/^(Marteau|Enclume|Étrier|Canaux|Cochlée|Nerf)/,w:/^(Marteau|Enclume|Étrier|Tympan|Trompe|Canaux|Cochlée|Nerf)/,m:.3,v:{
+q:{t:'Entière',n:[.222,0,.975],a:.05,b:-.055,k:-.0037,c:[.014,1.2,0],h:.13,w:.165,s:.02,d:[.3,.12],L:['Pavillon de l’oreille','Conduit auditif','Tympan','Marteau','Cochlée','Canaux de l’équilibre','Trompe d’Eustache','Os du rocher']},
+z:{t:'De près',n:[.222,0,.975],a:.05,b:-.055,k:-.0037,c:[-.026,1.208,0],h:.062,w:.078,s:.12,d:[.3,.12],L:['Tympan','Marteau','Enclume','Étrier','Cochlée','Canaux de l’équilibre','Trompe d’Eustache','Nerf de l’oreille interne']},
 f:{t:'De côté',n:[1,0,0],a:.092,b:-.05,k:-.0215,c:[-.01,1.2,-.012],h:.135,w:.125,d:[1.25,.12],L:['Tympan','Marteau','Enclume','Étrier','Cochlée','Canaux de l’équilibre','Trompe d’Eustache','Os du rocher']}}},
-cd:{f:'dent-ouverte',t:'Dent ouverte',o:'une dent',re:/^(Dents|Gencives)$/,w:/^(Nerf|Vaisseaux)/,m:.25,v:{
-q:{t:'De côté',n:[0,0,1],a:.045,b:-.04,k:.0006,c:[0,1.2,0],h:.13,w:.1,d:[.22,.12],L:['Émail','Dentine','Pulpe','Gencive','Os de la mâchoire','Ligament de la dent','Nerf de la dent','Vaisseaux de la dent','Cément']},
+cd:{f:'dent-ouverte',t:'Dent ouverte',o:'une dent',re:/^(Dents|Gencives)$/,m:.25,v:{
+q:{t:'De côté',n:[0,0,1],a:.045,b:-.04,k:.0021,c:[0,1.2,0],h:.13,w:.1,d:[.22,.12],L:['Émail','Dentine','Pulpe','Gencive','Os de la mâchoire','Ligament de la dent','Nerf de la dent','Vaisseaux de la dent','Cément']},
 f:{t:'De profil',n:[1,0,0],a:.05,b:-.05,k:.0075,c:[0,1.2,0],h:.13,w:.085,d:[1.25,.12],L:['Émail','Dentine','Pulpe','Gencive','Os de la mâchoire','Ligament de la dent','Nerf de la dent','Cément']}}}},IP=new T.Plane();
 let inn=null;const ent=n=>[INN[inn.g].w,cur().e].some(x=>x&&x.test(n)),cur=()=>INN[inn.g].v[inn.m],ouv=n=>Object.keys(INN).find(g=>INN[g].re.test(n));
 function plane(k){const c=cur(),v=(c.a-k)/(c.a-c.b);IP.normal.set(...c.n).normalize().negate();IP.constant=k;$('cr').value=v;$('cr').style.setProperty('--p',v*100+'%');dirty=true}
 function face(m){inn.m=m;const c=cur(),n=c.n;plane(c.k);for(const b of $('cm').children)b.setAttribute('aria-pressed',b.dataset.m===m);look();const asp=(innerWidth-(wideW()?188:0))/innerHeight,use=(innerHeight-free()-(wideW()?56:106))/innerHeight;const az=c.d?c.d[0]:Math.atan2(n[0],n[2]),dx=wideW()?c.w*(c.s||.25):0;fly([c.c[0]-Math.cos(az)*dx,c.c[1],c.c[2]+Math.sin(az)*dx],Math.max(c.h,c.w/asp*use),az,c.d?c.d[1]:Math.asin(n[1]))}
 function openIn(g,n){sheet();if(sel)pick(null);const o=INN[g];inn=inn?{...inn,g}:{g,t:ctl.target.clone(),p:cam.position.clone()};$('ct').textContent=o.t;$('cm').textContent='';for(const m in o.v){const b=el('button','',o.v[m].t);b.dataset.m=m;b.onclick=()=>face(m);$('cm').append(b)}
- $('cut').hidden=false;document.body.classList.add('inn');hint();face(n&&(o.x?o.x.test(n):!o.v.q.L.includes(n)&&o.v.f.L.includes(n))?'f':'q');need(o.f).then(()=>{if(!inn||inn.g!==g)return;look();const p=n&&find(n);if(p)pick(p)})}
+ $('cut').hidden=false;document.body.classList.add('inn');hint();face(n&&o.z&&o.z.test(n)?'z':n&&(o.x?o.x.test(n):!o.v.q.L.includes(n)&&o.v.f.L.includes(n))?'f':'q');need(o.f).then(()=>{if(!inn||inn.g!==g)return;look();const p=n&&find(n);if(p)pick(p)})}
 function closeIn(back){if(!inn)return;const o=inn;inn=null;$('cut').hidden=true;document.body.classList.remove('inn');hint();if(sel&&INN[sel.g])pick(null);else look();if(back)move(o.t,o.p)}
 // vue isolée : l'élément seul, un seul côté quand il est pair
 let iso=null;const HALF=new T.Plane(new T.Vector3(1,0,0),0);
@@ -214,8 +215,9 @@ function labels(){$('lab').textContent='';L=[];const v=V[view];if(!parts.length)
 function place(){const W=innerWidth,H=innerHeight,wide=W>=900,x0=wide?188:0,Y0=wide?74:112,B=H-document.querySelector('footer').offsetHeight-4,q=new T.Vector3();
  let P=L.map(l=>{q.copy(l.q).project(cam);return{l,x:(q.x+1)/2*W,y:(1-q.y)/2*H,z:q.z}});
  const ok=P.filter(p=>p.z<1&&p.x>x0+4&&p.x<W-4&&p.y>Y0-10&&p.y<B);for(const{l}of P)l.b.style.visibility=l.d.style.visibility=l.u.style.visibility=ok.some(p=>p.l===l)?'':'hidden';
- ok.sort((a,b)=>a.x-b.x);const m=ok.length>>1,pad=wide?Math.max(10,(W-x0)/2-330):8;
- [ok.slice(0,m),ok.slice(m)].forEach((c,right)=>{c.sort((a,b)=>a.y-b.y);let y=Y0;for(const p of c){p.Y=Math.max(y,p.y-p.l.h/2);y=p.Y+p.l.h+6}
+ ok.sort((a,b)=>a.x-b.x);const m=ok.length>>1,pad=wide?inn?20:Math.max(10,(W-x0)/2-330):8;
+ if(inn&&!wide){const N=ok.length,sl=ok.map((_,i)=>{const R=i>=m,n=R?N-m:m,j=R?i-m:i,t=n+1>>1;return{x:R?W-70:70,y:j<t?Y0+14+j*29:B-48-(n-1-j)*29}}),D=(p,i)=>Math.hypot(p.x-sl[i].x,p.y-sl[i].y);for(let g=1,z=0;g&&z<20;z++){g=0;for(let i=0;i<N;i++)for(let j=i+1;j<N;j++)if(D(ok[i],j)+D(ok[j],i)<D(ok[i],i)+D(ok[j],j)-.5){[ok[i],ok[j]]=[ok[j],ok[i]];g=1}}}
+ [ok.slice(0,m),ok.slice(m)].forEach((c,right)=>{if(!inn||wide)c.sort((a,b)=>a.y-b.y);let y=Y0;for(const p of c){p.Y=Math.max(y,p.y-p.l.h/2);y=p.Y+p.l.h+6}
   if(inn&&!wide){const t=c.length+1>>1;let a=Y0,b=B-34;c.forEach((p,i)=>{if(i<t){p.Y=a;a+=p.l.h+4}});for(let i=c.length;i-->t;){b-=c[i].l.h;c[i].Y=b;b-=4}}
   let e=B;for(let i=c.length;i--;){const p=c[i];p.Y=Math.min(p.Y,e-p.l.h);e=p.Y-6;const l=p.l,X=right?W-pad-l.w:x0+pad,ax=right?X:X+l.w,ay=p.Y+l.h/2,dx=ax-p.x,dy=ay-p.y;
    l.b.style.transform=`translate(${X}px,${p.Y}px)`;l.d.style.transform=`translate(${p.x}px,${p.y}px)`;l.u.style.width=Math.hypot(dx,dy)+'px';l.u.style.transform=`translate(${p.x}px,${p.y}px) rotate(${Math.atan2(dy,dx)}rad)`}})}
