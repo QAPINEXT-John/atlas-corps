@@ -21,6 +21,7 @@ La clé de signature (`android/signature/`) n'est pas dans le dépôt. Sans elle
 - Corps principal : [Z-Anatomy](https://github.com/LluisV/Z-Anatomy) (Gauthier Kervyn, Lluís Vinent), dérivé de BodyParts3D (DBCLS), CC BY-SA 4.0.
 - Femme, nerfs, muscles, os (sauf le bassin) et vaisseaux : modèle d'homme adapté par calcul (`www/forme.json`, grille de déplacements ajustée sur la peau, le bassin, la colonne et les organes du corps féminin).
 - Femme, silhouette, bassin, seins, reproduction et grands organes : [bibliothèque 3D HuBMAP](https://hubmapconsortium.github.io/ccf/pages/ccf-3d-reference-library.html) (Browne et al.), CC BY 4.0.
+- Personnes de l'accueil : visages d'après [ICT FaceKit](https://github.com/ICT-VGL/ICT-FaceKit) (MIT, © 2020 USC Institute for Creative Technologies), corps et teintes de peau MakeHuman (CC0), grain de peau (`www/grain.json`) d'après « Infinite, 3D Head Scan » de Lee Perry-Smith (CC BY 3.0, modifié).
 - Modèles adaptés (fichiers `www/*.json`) : CC BY-SA 4.0. three.js : MIT. Polices Alegreya et Alegreya Sans : OFL.
 
 Outil pour apprendre, pas un document médical.

@@ -1,0 +1,4 @@
+#include <math.h>
+void rast(int N,int nt,const int*t,const float*uv,int*id,float*bc){for(int i=0;i<nt;i++){float x[3],y[3];for(int k=0;k<3;k++){x[k]=uv[t[i*3+k]*2]*N-.5f;y[k]=(1-uv[t[i*3+k]*2+1])*N-.5f;}
+ float d=(x[1]-x[0])*(y[2]-y[0])-(x[2]-x[0])*(y[1]-y[0]);if(fabsf(d)<1e-9)continue;int a=floorf(fminf(x[0],fminf(x[1],x[2]))-1),b=ceilf(fmaxf(x[0],fmaxf(x[1],x[2]))+1),c=floorf(fminf(y[0],fminf(y[1],y[2]))-1),e=ceilf(fmaxf(y[0],fmaxf(y[1],y[2]))+1);if(a<0)a=0;if(c<0)c=0;if(b>N-1)b=N-1;if(e>N-1)e=N-1;
+ for(int j=c;j<=e;j++)for(int q=a;q<=b;q++){float u=((q-x[0])*(y[2]-y[0])-(x[2]-x[0])*(j-y[0]))/d,v=((x[1]-x[0])*(j-y[0])-(q-x[0])*(y[1]-y[0]))/d,w=1-u-v;float m=fminf(w,fminf(u,v)),tol=-.6f/sqrtf(fabsf(d)+1);if(m<tol)continue;int o=j*N+q;if(id[o]>=0&&bc[o*4+3]>=m)continue;id[o]=i;bc[o*4]=w;bc[o*4+1]=u;bc[o*4+2]=v;bc[o*4+3]=m;}}}
