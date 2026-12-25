@@ -3,6 +3,7 @@
 import hashlib, json, os, re
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); W = os.path.join(R, 'www')
 rel = json.load(open(os.path.join(R, 'release.json'), encoding='utf-8'))
+a = os.path.join(W, 'app.js'); s = open(a, encoding='utf-8').read(); s2 = re.sub(r"const VER='[^']*'", "const VER='%s'" % rel['version'], s); assert "const VER='" in s; open(a, 'w', encoding='utf-8').write(s2)
 files = {}
 for d, _, fs in os.walk(W):
     for f in fs:

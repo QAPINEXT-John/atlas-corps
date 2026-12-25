@@ -1,15 +1,15 @@
 {
- "version": "1.22.0",
+ "version": "1.23.0",
  "base": "https://qapinext-john.github.io/atlas-corps/",
  "apkMin": 1,
  "files": {
   "app.css": {
-   "h": "27ba7d350f634b823a569484d3b0583e20f3988a4544218d4993dd74bd6dd7f4",
-   "s": 73451
+   "h": "fe5ba997af520a3efc29dc0030fd31d307456e521e60d9b82acf1bcae4b58c93",
+   "s": 73926
   },
   "app.js": {
-   "h": "be68933536601cbebb0a8f67c8ec564b41d3ec0bde0d444fc80ff90b4d4dd41c",
-   "s": 112636
+   "h": "97f1e3c1cdb15f4f3ca87b1e4ac2e5834dbd1208206855ab481a359e6799e660",
+   "s": 113833
   },
   "arteres.json": {
    "h": "bf743723c1d6d2823ee8a663d855c4f1cc02f6b36b452e7c0f9816664846754e",
@@ -76,8 +76,8 @@
    "s": 62470
   },
   "fiches.json": {
-   "h": "965c4319e5841a15c9a99a7cd9578174dcd56bde4f19bbc7dbcc0c998c7541d3",
-   "s": 227373
+   "h": "9f6efda3edd028ef6b333ee2eb05e836db5612e3454561cb8920364082cd8d03",
+   "s": 219164
   },
   "fonts/alegreya-latin-600-normal.woff2": {
    "h": "613096d65a0b482ba1576510fcbed26db985c67aaa76d76b233321e75d1ff1ba",
@@ -112,8 +112,8 @@
    "s": 4239283
   },
   "index.html": {
-   "h": "8215b95362b7b813a2c5169c5478f010e4249f74358e8c8ce2343edcd7e83fa6",
-   "s": 20638
+   "h": "2442cc09408f8553dd98879809e5acea6b0ccf92303724e7c8d9eeeb24c674fe",
+   "s": 20574
   },
   "index.json": {
    "h": "687c9bd97d38fdda0f9e13fb24afd05bebc49a356ea08af46e864d1474add371",
@@ -160,16 +160,20 @@
    "s": 2502746
   },
   "quand.json": {
-   "h": "608b55edb528ddda3fed08c61e90a3277ed7224f0e8561719026a999202506c0",
-   "s": 13979
+   "h": "1443eaa0095c8b0fa9f1d1c626642991ef785edbeb93d762f2686627d7c77588",
+   "s": 17289
   },
   "rein-ouvert.json": {
    "h": "85093c2b08b0a4e32c3e7a835c4216d08cf3e05e4fcb44ba4ae5a250d1a15d60",
    "s": 1278025
   },
+  "relecture.html": {
+   "h": "ae1d74e0090e92401b4c838954e0afa6f0df6a81e1daefed1b51effedeefd8d5",
+   "s": 6092
+  },
   "trajets.json": {
-   "h": "de444515b928526d5ef9007bdd4d0e1a475d9c3e0689810caec6aadccefdce06",
-   "s": 220477
+   "h": "33b85dc46a3c6e5389cfeb6dc6839f95365d3391d91de08f8869c66f9a3d614b",
+   "s": 220400
   },
   "veines.json": {
    "h": "bc3ce2eb3e1ed6d27f426d82a9095131935e7511582504f5432dff40db2fd91e",
