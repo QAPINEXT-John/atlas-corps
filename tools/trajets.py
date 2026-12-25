@@ -44,6 +44,62 @@ E('La moelle épinière','Moins d’un centième de seconde','Le signal descend 
 E('La sortie du cou','','Le nerf sort entre deux vertèbres, passe sous la clavicule et rejoint les autres nerfs du bras.','Racines antérieures des nerfs spinaux|Racines du plexus brachial|Tronc inférieur du plexus brachial|Division antérieure du tronc inférieur',.26,.35,7,'#ffe45c'),
 E('Le nerf médian','50 à 70 mètres par seconde','Il descend le long du bras, passe au pli du coude, puis dans le canal carpien, au poignet.','Nerf médian',.55,.3,9,'#ffe45c'),
 E('La main','Arrivée','Le nerf touche un petit muscle de la paume. Le muscle se serre et plie la base du doigt. Le nerf qui va jusqu’au bout, lui, remonte le toucher.','Nerfs digitaux palmaires communs (médian)|Muscles lombricaux de la main|Phalanges de la main',.2,.15,9,'#ffe45c')])]
+DIG='Dents|Langue|Pharynx|Œsophage';INT='Estomac|Duodénum|Intestin grêle';FOI='Foie|Veine porte et veines digestives|Veines du foie';COP='Cœur|Artères pulmonaires|Veines pulmonaires';REI='Reins|Artères rénales|Uretères et bassinets|Uretères';VES='Vessie|Uretères et bassinets|Uretères'
+U_='#ffd45c';S_='#8ef0c0';N_='#ffe45c';P1='#7fe3d0';P2='#ff9ecb';P3='#a8d8ff';P4='#ffc27a';P5='#c9b0ff'
+TX+=[dict(k='urine',n='L’urine',s='Du rein à la sortie',r='Environ 1,7 litre par jour',i='Veines',e=[
+E('L’arrivée au rein','','Le sang quitte l’aorte et entre dans les reins. Tout ton sang y passe environ 300 fois par jour.','Aorte abdominale|Artères rénales|Reins',.3,.3,7,B_),
+E('Le filtre','','Le rein laisse passer l’eau et les petits déchets, puis reprend presque tout ce qui est utile. Ce qui reste, c’est l’urine.','Reins|Uretères et bassinets|Uretères',.17,.5,8,U_),
+E('L’uretère','','Un tuyau fin comme une paille. Ses muscles poussent l’urine par petites vagues, même quand tu es allongé.','Uretères et bassinets|Uretères',.34,.35,8,U_),
+E('La vessie','Envie dès 150 à 250 ml','Elle se gonfle comme un ballon. Des nerfs dans sa paroi préviennent le cerveau quand elle se remplit.','Vessie',.18,.5,8,U_),
+E('La sortie','Quand tu y vas','La vessie se serre et les anneaux de muscle s’ouvrent. L’urètre est beaucoup plus court chez la femme.','Vessie|Urètre',.2,1.15,7,U_)]),
+dict(k='son',n='Un son',s='De l’oreille au cerveau',r='1 à 2 centièmes de seconde',i='son',e=[
+E('Le conduit de l’oreille','','Le son est une vibration de l’air. Il entre par l’oreille gauche et arrive sur le tympan, une peau fine et tendue.','Os temporaux',.2,.95,7,S_),
+E('Les trois osselets','','Marteau, enclume, étrier : les plus petits os du corps. Ils transmettent la vibration et la renforcent.','Osselets de l’oreille',.05,.95,7,S_),
+E('La cochlée','','Un petit escargot rempli de liquide, dans l’os. Des cellules à cils y changent la vibration en signal nerveux. Pour la voir, ouvre l’oreille dans « Ouvrir ».','Osselets de l’oreille|Nerf cochléaire',.06,.8,8,S_),
+E('Le nerf de l’audition','','Il rejoint le tronc cérébral, qui compare les deux oreilles. C’est comme ça que tu sais d’où vient un bruit.','Nerf cochléaire|Nerf vestibulocochléaire (VIII)|Pont|Bulbe rachidien',.12,.5,8,N_),
+E('Le relais','','Une grande partie du signal change de côté et monte vers le thalamus, qui trie ce qui arrive au cortex.','Colliculus|Mésencéphale|Thalamus',.16,.3,7,N_),
+E('Le cortex auditif','Arrivée','Le cerveau reconnaît une voix, une musique, un klaxon. Chaque oreille prévient les deux côtés, mais surtout le côté opposé.','Gyrus temporaux transverses (cortex auditif)',.22,-.6,8,N_)]),
+dict(k='brulure',n='Une brûlure',s='Du doigt au bras qui se retire',r='Environ 8 centièmes de seconde',i='feu',e=[
+E('Le doigt touche','Départ','Des terminaisons nerveuses dans la peau sentent la chaleur dangereuse.','Nerfs digitaux palmaires propres (médian)|Phalanges de la main',.17,.2,6,'#ff7a45'),
+E('L’alerte remonte','','Le signal file dans la main, puis dans le nerf médian, tout le long du bras.','Nerfs digitaux palmaires communs (médian)|Nerf médian',.55,.3,8,'#ff7a45'),
+E('L’entrée dans la moelle','','Il entre par l’arrière de la moelle, au niveau du cou. Et là, pas besoin d’attendre le cerveau.','Division antérieure du tronc moyen|Tronc moyen du plexus brachial|Racines du plexus brachial|Racines postérieures des nerfs spinaux|Moelle épinière',.24,.45,8,'#ff7a45'),
+E('L’ordre repart','','La moelle décide toute seule. L’ordre sort par l’avant et part vers le muscle qui plie le coude.','Moelle épinière|Racines antérieures des nerfs spinaux|Racines du plexus brachial|Tronc supérieur du plexus brachial|Division antérieure du tronc supérieur|Nerf musculocutané',.3,.4,8,N_),
+E('Le bras se retire','7 à 9 centièmes de seconde','Le biceps se serre, le coude se plie, la main s’éloigne. C’est un réflexe.','Nerf musculocutané|Muscle biceps brachial|Muscle brachial',.38,.35,7,N_),
+E('Et la douleur ?','Un peu après','Pendant ce temps, une copie du signal change de côté et monte au cerveau. Tu as mal alors que ta main a souvent déjà bougé.','Moelle épinière|Bulbe rachidien|Pont|Mésencéphale|Thalamus|Gyrus postcentral (cortex du toucher)',.32,-.35,9,'#ff7a45',j=1)]),
+dict(k='para',g=1,n='Paracétamol',s='Pour la douleur et la fièvre',r='Pic dans le sang : 30 à 60 minutes',i='pil',e=[
+E('Avaler','Quelques secondes','Le comprimé descend avec l’eau. Il ne fait encore rien.',DIG,.42,.75,7,P1),
+E('L’estomac et l’intestin','','Il se dissout, puis traverse la paroi du début de l’intestin pour entrer dans le sang.',INT,.34,.25,8,P1),
+E('Le foie','','Tout ce qui vient de l’intestin passe d’abord ici. Le foie en transforme déjà une partie. À dose trop forte, c’est lui que le paracétamol abîme.',FOI,.32,.1,8,P1),
+E('Le cœur et les poumons','','Le sang fait un tour par les poumons, puis le cœur l’envoie partout.',COP,.3,0,8,P1),
+E('Vers la tête','','Une partie monte par la carotide, dans le cou. Le reste va dans tout le corps.','Crosse de l’aorte|Artère carotide commune|Artère carotide interne|Artère cérébrale moyenne',.42,.45,7,P1),
+E('Le cerveau','','C’est surtout ici qu’il agit : la douleur est moins ressentie et la fièvre baisse. Son action exacte n’est pas encore totalement comprise.','Thalamus|Hypothalamus|Insula|Gyrus cingulaire|Artère cérébrale moyenne',.2,.6,9,P1),
+E('Le départ','','Le foie finit de le transformer et les reins le jettent dans l’urine. Attention : beaucoup de médicaments en contiennent, les doses s’additionnent vite.',REI+'|Vessie',.36,.3,8,P1,j=1)]),
+dict(k='ibu',g=1,n='Ibuprofène',s='Anti-inflammatoire, exemple d’un genou gonflé',r='Pic dans le sang : 1 à 2 heures',i='pil',e=[
+E('Avaler','Quelques secondes','Même départ que tous les comprimés : la bouche, puis l’œsophage.',DIG,.42,.75,6,P2),
+E('L’estomac et l’intestin','','Il passe dans le sang ici. Il peut aussi irriter l’estomac, car il bloque une substance qui le protège.',INT,.34,.25,8,P2),
+E('Le foie','','Premier passage obligé. C’est aussi le foie qui le détruira petit à petit.',FOI,.32,.1,7,P2),
+E('Le cœur et les poumons','','Le sang repasse par les poumons avant de partir dans tout le corps.',COP,.3,0,8,P2),
+E('Vers la jambe','','Le médicament ne sait pas où tu as mal. Il va partout, et une partie arrive au genou.','Aorte thoracique|Aorte abdominale|Artère iliaque commune|Artère iliaque externe|Artère fémorale',.6,.35,9,P2),
+E('Le genou gonflé','','Il bloque la fabrication des prostaglandines, les substances qui font gonfler, chauffer et faire mal.','Artère poplitée|Capsule du genou|Ménisque médial|Ménisque latéral',.24,.7,9,P2)]),
+dict(k='spray',g=1,n='Spray pour l’asthme',s='Il va droit dans les bronches',r='Quelques minutes',i='air',e=[
+E('Une bouffée','','Le produit est inspiré par la bouche en même temps que l’air. Une partie se dépose sur la langue et la gorge.','Langue|Voile du palais et luette|Pharynx',.24,1,7,P3),
+E('La trachée','','Pas de foie, pas de grand détour : il suit simplement l’air.','Pharynx|Cartilages du larynx|Trachée|Trachée et bronches principales',.32,-.4,7,P3),
+E('Les bronches','','Pendant une crise, les muscles autour des bronches se serrent et l’air passe mal.','Bronches|Poumon droit|Poumons',.34,-.25,8,P3),
+E('Le passage s’ouvre','Quelques minutes','Le salbutamol fait lâcher ces petits muscles, les bronches s’élargissent. Si la gêne ne passe pas, appelle le 15 ou le 112.','Bronches',.14,-.3,9,P3)]),
+dict(k='langue',g=1,n='Sous la langue',s='La trinitrine, pour le cœur',r='1 à 3 minutes',i='pil',e=[
+E('Sous la langue','','Ici la paroi est très fine et pleine de vaisseaux. Le produit passe dans le sang sans être avalé.','Langue|Glandes salivaires',.2,1.05,8,P4),
+E('Le raccourci','','Il descend directement vers le cœur par les veines du cou. Avalé, il serait en grande partie détruit par le foie.','Veine jugulaire interne|Veines brachiocéphaliques|Veine cave supérieure',.3,.3,8,P4),
+E('Le cœur et les poumons','','Un seul tour par les poumons, et il est prêt à agir.',COP,.3,0,8,P4),
+E('Les artères du cœur','','Il détend les artères qui nourrissent le cœur : plus de sang arrive au muscle.','Cœur|Artère coronaire gauche|Artère coronaire droite',.2,.35,8,P4),
+E('Les veines du corps','','Surtout, il élargit les veines. Moins de sang revient d’un coup, et le cœur force moins. Douleur dans la poitrine qui dure : appelle le 15 ou le 112.','Veine cave inférieure|Veine iliaque externe|Veine fémorale|Aorte abdominale',.6,.3,9,P4,j=1)]),
+dict(k='antibio',g=1,n='Antibiotique',s='Exemple d’une infection urinaire',r='Agit dans la vessie environ 2 jours',i='pil',e=[
+E('Avaler','Quelques secondes','L’exemple ici est la fosfomycine, une poudre à boire donnée pour certaines cystites.',DIG,.42,.75,7,P5),
+E('L’estomac et l’intestin','','Une partie seulement passe dans le sang. Le reste continue dans l’intestin et sort avec les selles.',INT,.34,.25,8,P5),
+E('Le foie','','Elle le traverse sans être transformée. D’autres antibiotiques, eux, y sont en partie détruits.',FOI,.32,.1,7,P5),
+E('Le cœur et les poumons','','Comme tout ce qui entre dans le sang, elle fait le tour complet.',COP,.3,0,7,P5),
+E('Le rein','','Le rein la sort du sang et la concentre dans l’urine. Exactement là où sont les bactéries.','Aorte thoracique|Aorte abdominale|'+REI,.36,.35,9,P5),
+E('La vessie','','Elle empêche les bactéries de fabriquer leur paroi, et elles meurent. Un antibiotique ne fait rien contre un virus, comme le rhume.',VES,.24,.45,9,P5)])]
+
 def get(name,f,z=None):
     k=(f,z)
     if f not in DB: DB[f]=load(f)
@@ -149,14 +205,56 @@ def signal(s):
     f=F(s); c=soft([[-.040,1.686,-.012],[-.037,1.676,-.012],[-.033,1.662,-.011]]); d=soft([[-.030,1.650,-.010],[-.024,1.632,-.008],[-.017,1.617,-.003],[-.012,1.607,.0],[-.008,1.590,-.002],[-.005,1.572,-.008],[-.004,1.560,-.014]]); x=soft([[-.003,1.554,-.016],[.000,1.547,-.019],[.003,1.538,-.023]],1,.002)
     P,o=tube(NE('Moelle épinière','Racines antérieures des nerfs spinaux','Racines du plexus brachial','Tronc inférieur du plexus brachial','Division antérieure du tronc inférieur','Nerf médian','Nerfs digitaux palmaires communs (médian)'),[0,1.535,-.02],[.288,.790,.04],side=1,rad=.012,gap=.02,sm=2,own=True)
     r=int(np.where((o==1)&(P[:,1]<1.47))[0][0]); m=int(np.where(o==5)[0][0]); h=int(np.where(o==6)[0][0]); q=get('Muscles lombricaux de la main','muscles')[0]; q=q[q[:,0]>0]; w=q[np.linalg.norm(q-P[-1],axis=1)<.016]; return [f(y) for y in(c,d,x,P[2:r],P[r:m],P[m:h],np.r_[P[h:],soft(cat(P[-1],w.mean(0) if len(w) else P[-1]+[.003,-.004,0]),1,.002)])]
+def lisse(S,step=.003,ray=.022):
+    """un seul fil regulier, adouci seulement autour des raccords ; rend les points et le debut de chaque morceau"""
+    c=np.cumsum([0]+[len(x) for x in S]); A=np.concatenate(S); L=np.r_[0,np.cumsum(np.linalg.norm(np.diff(A,axis=0),axis=1))]; m=max(4,int(L[-1]/step)+1); u=np.linspace(0,L[-1],m); P=np.stack([np.interp(u,L,A[:,j]) for j in range(3)],1); w=np.zeros(m)
+    for q in c[1:-1]: w=np.maximum(w,np.exp(-((u-(L[q-1]+L[q])/2)/ray)**2))
+    for _ in range(3): P=P+(smooth(P,2.6)-P)*w[:,None]
+    return P,[int(np.searchsorted(u,L[q])) for q in c[:-1]]
+fil=lambda *S:lisse([np.atleast_2d(x) if len(np.atleast_2d(x))>1 else np.repeat(np.atleast_2d(x),2,0) for x in S])[0]
+MEMO={}
+def memo(k,f): 
+    if k not in MEMO: MEMO[k]=f()
+    return MEMO[k]
+def brut(): return memo('sang',lambda:sang('h'))
+def poumons(): lv,a,c1,c2,cap,v1,v2,rh,p,k,v=brut(); return fil(rh,p,k,v)
+def avaler(s):
+    """bouche, estomac et debut de l'intestin, veine porte et foie, coeur et poumons"""
+    f=F(s); b=memo('b'+s,lambda:bouchee(s)); po=tube(VE('Veine porte et veines digestives'),[.03,1.09,.04],[-.02,1.198,.03],rad=.014,gap=.012); foie=soft([[-.022,1.192,.028],[-.045,1.204,.022],[-.052,1.216,.016],[-.030,1.230,.018],[-.010,1.243,.020]])
+    return [fil(b[0],b[1]),fil(b[2],b[3][:max(8,int(len(b[3])*.8))],f(po[:3])),f(fil(po[2:],foie)),f(poumons())]
+def rein(s):
+    f=F(s); R=f(tube(AR('Aorte abdominale','Artères rénales'),[.008,1.205,-.01],[.055,1.115,-.02],side=1,rad=.012,gap=.012))
+    if s=='h': m=[[.058,1.122,-.022],[.070,1.116,-.022],[.064,1.106,-.019]]; U=tube([O('Uretères et bassinets')],[.062,1.110,-.018],[.02,.873,-.03],side=1,rad=.012); V=[[.022,.872,-.024],[.008,.860,-.006],[0,.850,.004],[0,.838,-.006]]; X=np.r_[tube([O('Urètre')],[0,.831,-.012],[0,.755,.088],rad=.008,sm=2),[[0,.758,.0865],[0,.745,.0885],[0,.733,.089]]]
+    else: m=[[.075,1.050,-.055],[.084,1.040,-.054],[.074,1.032,-.048]]; U=tube([get('Uretères','femme-organes','f')],[.075,1.045,-.05],[.01,.812,-.02],side=1,rad=.012,gap=.012); V=[[.014,.814,-.006],[.0,.810,.012],[-.012,.804,.022],[-.012,.793,.0]]; X=soft([[-.012,.784,-.003],[-.012,.766,.004],[-.012,.748,.012],[-.012,.736,.015]])
+    return [R,soft(m),U,soft(V),X]
+def urine(s): return rein(s)
+def son(s):
+    f=F(s); N=tube(NE('Nerf cochléaire','Nerf vestibulocochléaire (VIII)'),[.038,1.581,.001],[.007,1.58,-.015],side=1,rad=.006,gap=.008,step=.002,sm=2)
+    return [f(soft(x,1.2,.002)) for x in([[.100,1.588,-.004],[.085,1.584,-.008],[.068,1.583,-.007],[.053,1.582,-.006]],[[.050,1.582,-.006],[.047,1.583,-.006],[.044,1.582,-.006],[.041,1.581,-.004]],[[.040,1.580,-.002],[.038,1.5825,.001],[.036,1.581,.003],[.0355,1.579,.001],[.037,1.580,-.001]])]+[f(np.r_[N,[[.008,1.580,-.017]]]),f(soft([[.005,1.583,-.018],[-.002,1.590,-.018],[-.008,1.602,-.017],[-.012,1.612,-.018],[-.017,1.617,-.018]],1.2,.002)),f(soft([[-.022,1.620,-.016],[-.032,1.627,-.012],[-.040,1.632,-.010],[-.047,1.634,-.009]],1.2,.002))]
+def brulure(s):
+    f=F(s); P,o=tube(NE('Nerfs digitaux palmaires propres (médian)','Nerfs digitaux palmaires communs (médian)','Nerf médian','Division antérieure du tronc moyen','Tronc moyen du plexus brachial','Racines du plexus brachial','Racines postérieures des nerfs spinaux','Moelle épinière'),[.31,.71,.08],[.001,1.48,-.03],side=1,rad=.01,gap=.02,sm=2,own=True); a,b,c=cut(P,o,[1,3])
+    M=tube(NE('Moelle épinière','Racines antérieures des nerfs spinaux','Racines du plexus brachial','Tronc supérieur du plexus brachial','Division antérieure du tronc supérieur'),[.001,1.49,-.025],[.11,1.4,-.02],side=1,rad=.01,gap=.02,sm=2); Q=tube(NE('Nerf musculocutané'),[.176,1.311,-.01],[.21,1.2,-.02],rad=.008); br=soft([M[-1],[.125,1.385,-.020],[.150,1.350,-.014],[.172,1.318,-.011],Q[0]]); bi=soft([Q[-1],[.207,1.205,-.016],[.204,1.190,-.010]],1,.002)
+    up=np.r_[soft([[.001,1.478,-.024],[-.003,1.488,-.024],[-.004,1.505,-.024],[-.004,1.530,-.022],[-.006,1.558,-.018],[-.008,1.585,-.014],[-.011,1.605,-.012],[-.016,1.620,-.012]]),soft([[-.022,1.635,-.014],[-.032,1.660,-.020],[-.040,1.680,-.026]])]
+    return [f(a),f(b),f(c),f(fil(M,br,Q[:5])),f(fil(Q[4:],bi)),f(up)]
+def tete(): return tube(AR('Crosse de l’aorte','Artère carotide commune','Artère carotide interne','Artère cérébrale moyenne'),[-.010,1.335,.028],[.055,1.65,.0],rad=.014,gap=.012)
+def para(s): f=F(s); r=rein(s); return avaler(s)+[f(fil(brut()[0],tete())),f(soft([[.058,1.636,.003],[.046,1.644,.002],[.032,1.640,-.002],[.018,1.626,-.006],[.012,1.618,-.006]])),fil(*r[:4])]
+def ibu(s): f=F(s); lv,a,c1,c2=brut()[:4]; k=c2[c2[:,1]>.485]; return avaler(s)+[f(fil(lv,a,c1)),f(fil(k,soft([k[-1],[.078,.478,-.018],[.074,.474,.0],[.070,.474,.012]])))]
+def spray(s):
+    f=F(s); r=memo('air'+s,lambda:air(s)); m=f(soft([[0,1.532,.128],[0,1.534,.100],[0,1.540,.070],[0,1.542,.040],[0,1.532,.016]])); b=r[3]; k=int(len(b)*.72); return [m,fil(r[1][len(r[1])//3:],r[2]),b[:k],b[k:]]
+def langue(s):
+    f=F(s); lv,a,c1,c2,cap,v1,v2,rh,p,k,v=brut(); j=tube(VE('Veine jugulaire interne','Veines brachiocéphaliques','Veine cave supérieure'),[.034,1.50,.01],[-.016,1.342,.02],rad=.012,gap=.015,sm=2); q=int(np.linalg.norm(rh-[-.022,1.286,.030],axis=1).argmin()); co=tube(AR('Artère coronaire gauche'),[.022,1.318,.03],[.070,1.25,.05],rad=.008,gap=.01)
+    return [f(soft([[0,1.531,.126],[0,1.530,.100],[0,1.522,.076],[0,1.511,.062]])),f(fil(soft([[.006,1.508,.052],[.018,1.503,.034],[.028,1.494,.018]]),j,soft([[-.016,1.335,.022],[-.022,1.310,.026],[-.023,1.294,.029]]))),f(fil(rh[q:],p,k,v)),f(fil(lv,co)),f(fil(v1[len(v1)//2:],v2))]
+def antibio(s): f=F(s); r=rein(s); lv,a=brut()[:2]; a=a[:int(np.argmax((a[:,1]<1.19)&(a[:,2]<0.02)&(np.arange(len(a))>30)))]; return avaler(s)+[fil(f(fil(lv,a)),r[0][3:],r[1],r[2][:len(r[2])//2]),fil(r[2][len(r[2])//2:],r[3])]
 if __name__=='__main__':
-    ALL=dict(bouchee=cotes,air=air,sang=sang,signal=signal); D={}
+    ALL=dict(bouchee=cotes,air=air,sang=sang,signal=signal,urine=urine,son=son,brulure=brulure,para=para,ibu=ibu,spray=spray,langue=langue,antibio=antibio); D={}
     for s in 'hf':
-        for k,fn in ALL.items():
-            S=fn(s); print(s,k,[round(float(np.linalg.norm(np.diff(x,axis=0),axis=1).sum()),3) for x in S],'raccords',[round(float(np.linalg.norm(b[0]-a[-1])),3) for a,b in zip(S,S[1:])])
-            # un seul fil regulier, adouci seulement autour des raccords
-            c=np.cumsum([0]+[len(x) for x in S]); A=np.concatenate(S); L=np.r_[0,np.cumsum(np.linalg.norm(np.diff(A,axis=0),axis=1))]; m=int(L[-1]/.003)+1; u=np.linspace(0,L[-1],m); P=np.stack([np.interp(u,L,A[:,j]) for j in range(3)],1); w=np.zeros(m)
-            for q in c[1:-1]: w=np.maximum(w,np.exp(-((u-(L[q-1]+L[q])/2)/.022)**2))
-            for _ in range(3): P=P+(smooth(P,2.6)-P)*w[:,None]
-            I=[int(np.searchsorted(u,L[q])) for q in c[:-1]]; D.setdefault(k,{})[s]=dict(i=I,p=np.round(P*1e4).astype(int).ravel().tolist())
+        for t in TX:
+            k=t['k']; S=ALL[k](s); assert len(S)==len(t['e']),(k,len(S)); print(s,k,[round(float(np.linalg.norm(np.diff(x,axis=0),axis=1).sum()),3) for x in S],'raccords',[round(float(np.linalg.norm(b[0]-a[-1])),3) for a,b in zip(S,S[1:])])
+            G=[[]]
+            for x,e in zip(S,t['e']):
+                if e.get('j'): G.append([])
+                G[-1].append(x)
+            P=[];I=[]
+            for g in G: p,i=lisse(g,.0008,.003) if k=='son' else lisse(g); I+=[sum(map(len,P))+j for j in i]; P.append(p)
+            D.setdefault(k,{})[s]=dict(i=I,p=np.round(np.concatenate(P)*1e4).astype(int).ravel().tolist())
     json.dump(dict(t=TX,p=D),open(W+'trajets.json','w',encoding='utf-8'),separators=(',',':'),ensure_ascii=False); import os; print(os.path.getsize(W+'trajets.json')//1024,'Ko')
