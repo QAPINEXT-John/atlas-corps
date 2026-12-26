@@ -509,7 +509,7 @@ vec3 bump(vec3 n,float h){vec3 a=dFdx(vp),b=dFdy(vp),u=cross(b,n),v=cross(n,a);f
 vec3 lit(vec3 c,vec3 n,float s){vec3 v=normalize(-vp),l=normalize(vec3(-.55,.75,.7)),h=normalize(l+v);float d=max(0.,dot(n,l)*.75+.25),r=pow(1.-max(0.,dot(n,v)),3.);return c*(.30+.85*d+.16*max(0.,dot(n,normalize(vec3(.8,-.1,.5)))))+s*pow(max(0.,dot(n,h)),42.)+c*r*.35;}
 `;
 const CV='varying vec3 p,vn,vp;uniform float D,t;\n',CE='vec4 mvp=modelViewMatrix*vec4(P,1.);vp=mvp.xyz;vn=normalMatrix*N;gl_Position=projectionMatrix*mvp;}';
-const cmMat=(vs,fs,o)=>new T.ShaderMaterial({uniforms:CM,extensions:{derivatives:true},side:T.DoubleSide,vertexShader:CV+vs,fragmentShader:CGL+fs,...o});
+const cmMat=(vs,fs,o)=>new T.ShaderMaterial({uniforms:CM,extensions:{derivatives:true},vertexShader:CV+vs,fragmentShader:CGL+fs,...o});
 const cmParts=async(f,re)=>(await get(f+'.json',1)).filter(d=>re.test(d.n));
 const CB={
 // poumon : lobes du modèle ouvert ; goudron en taches et en filet, bulles d'emphysème
@@ -522,7 +522,7 @@ async poumon(G){const D=await cmParts('poumon-ouvert',/^(Lobe|Arbre|Bas de la)/)
  float ta=smoothstep(.80-.33*D,.94-.27*D,ns(p*62.+2.)*.62+ns(p*130.)*.38);ko=mix(ko,vec3(.055,.045,.05),max(ta*.92,net*smoothstep(.15,.8,D)*.85));
  vec3 c0=mix(ok,ko,smoothstep(0.,.75,D));c0=mix(c0,vec3(.50,.43,.40)*(.75+.5*dome),bl*.75);
  n=bump(n,(-net*.00010+m*.0004+ns(p*230.)*.00007)*(1.+D)+bl*dome*.0045+D*ta*.0003);gl_FragColor=vec4(lit(c0,n,.30-.20*D),1.);}`),
- br=cmMat('void main(){p=position;vec3 P=p,N=normal;'+CE,'void main(){vec3 n=normalize(vn);float a=.5+.5*sin(p.y*900.);gl_FragColor=vec4(lit(mix(vec3(.90,.84,.78),mix(vec3(.80,.66,.62),vec3(.42,.35,.31),D),.35+.45*a),n,.2),1.);}');
+ br=cmMat('void main(){p=position;vec3 P=p,N=normal;'+CE,'void main(){vec3 n=normalize(vn);float a=.5+.5*sin(p.y*900.);gl_FragColor=vec4(lit(mix(vec3(.90,.84,.78),mix(vec3(.80,.66,.62),vec3(.42,.35,.31),D),.35+.45*a),n,.2),1.);}',{side:T.DoubleSide});
  for(const d of D)G.add(new T.Mesh(geo(d),/^Lobe/.test(d.n)?lo:br))},
 // alvéoles : chaque petit sac glisse vers la grande poche qui l'avale
 async alveole(G){const g0=new T.IcosahedronGeometry(1,4),n0=g0.attributes.position,V=n0.count,A=[],big=[[-.034,.03,.02,.036],[.03,.044,-.004,.034],[.04,-.012,.018,.036],[-.004,-.012,.034,.033],[-.04,-.024,-.012,.034],[.004,.008,-.036,.036],[.008,-.05,0,.03]];
@@ -548,7 +548,7 @@ async artere(G){const NX=150,NT=40,P=[],I=[];const put=(nu,nv,f)=>{const o=P.len
  else if(kd<1.5){float h=smoothstep(.001,.006,RI-rr);c=mix(vec3(.93,.52,.48),mix(vec3(.90,.72,.42),vec3(.95,.84,.58),m),h);n=bump(n,m*.0006*D);}
  else{float w=smoothstep(RI-.0006,RI+.0006,rr);vec3 wa=mix(vec3(.72,.20,.22),vec3(.86,.38,.36),f);wa=mix(wa,vec3(.95,.76,.68),smoothstep(ro(xx)-.004,ro(xx)-.002,rr));
   float cap=1.-smoothstep(.0012,.0032,rr-ri);vec3 pl=mix(vec3(.96,.80,.36),vec3(.99,.90,.58),ns(p*420.));pl=mix(pl,vec3(.93,.70,.28),smoothstep(.55,.75,ns(p*190.+7.)));pl=mix(pl,vec3(.92,.68,.60),cap);c=mix(pl,wa,w);n=bump(n,(w<.5?ns(p*300.)*.0005:f*.0002));}
- gl_FragColor=vec4(lit(c,n,.22),1.);}`));m.frustumCulled=false;G.add(m);
+ gl_FragColor=vec4(lit(c,n,.22),1.);}`,{side:T.DoubleSide}));m.frustumCulled=false;G.add(m);
  const cg=new T.IcosahedronGeometry(1,5),cl=new T.Mesh(cg,cmMat(F+NOISE+`uniform float f;void main(){vec3 s=position;float w=1.+.30*(ns(s*3.)-.5);p=s;vec3 P=vec3(.043,1.2-.0102,-.004)+s*w*vec3(.027,.0205,.0195)*f,N=s;`+CE,
  'uniform float f;void main(){if(f<.02||D<.86)discard;vec3 n=normalize(vn);float m=ns(p*7.)*.6+ns(p*19.)*.4;n=bump(n,m*.0016);gl_FragColor=vec4(lit(mix(vec3(.30,.03,.05),vec3(.55,.08,.09),m),n,.35),1.);}'));cl.frustumCulled=false;G.add(cl);
  const nb=230,sg=new T.SphereGeometry(1,14,10),ig=new T.InstancedBufferGeometry();ig.index=sg.index;ig.attributes.position=sg.attributes.position;ig.instanceCount=nb;const sd=new Float32Array(nb*4);let s=11;const R=()=>(s=(s*16807)%2147483647)/2147483647;for(let i=0;i<nb;i++)sd.set([R(),pi*.86+pi*1.28*R(),Math.sqrt(R())*.82,R()],i*4);ig.setAttribute('sd',new T.InstancedBufferAttribute(sd,4));
@@ -569,7 +569,7 @@ const cmFree=G=>G.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material)
 function cmOff(){if(tr.pr>1.5){r.setPixelRatio(tr.pr);size()}if(tr.G){CS.remove(tr.G);cmFree(tr.G)}$('sp').hidden=true;document.body.classList.remove('cm')}
 function cmVue(){const d=tr.d,z=sex;sex='h';fly([0,1.2,0],d.h*(wideW()&&d.k==='artere'?1.35:1),d.az,d.el);sex=z}
 function cmFrame(now,fl){const q=tr,dt=Math.min(.1,(now-(q.t||now))/1e3);q.t=now;const e=q.d.e[q.i],mv=q.play&&!q.wait&&!document.hidden;if(mv){q.u+=dt/e.e;if(q.u>=1){if(q.i<q.d.e.length-1)return trSet(q.i+1);q.u=1;q.play=false;q.end=1;trSay()}$('ts').children[q.i].firstChild.style.transform='scaleX('+q.u+')'}
- if(!fl)ctl.update();if(q.wait)return;const a=ctl.enableDamping?1-Math.exp(-dt*2.2):1;if(Math.abs(e.s-q.s)>.002)q.s+=(e.s-q.s)*a;else q.s=e.s;const c=q.d.k==='artere'&&e.s===1&&q.s>.9?1:0;q.fc+=(c-q.fc)*(ctl.enableDamping?1-Math.exp(-dt*2.6):1);if(ctl.enableDamping&&!document.hidden)CM.t.value+=dt;dirty=true}
+ if(!fl)ctl.update();if(q.wait)return;const s0=q.s,f0=q.fc,a=ctl.enableDamping?1-Math.exp(-dt*2.2):1;if(Math.abs(e.s-q.s)>.002)q.s+=(e.s-q.s)*a;else q.s=e.s;const c=q.d.k==='artere'&&e.s===1&&q.s>.9?1:0;q.fc+=(c-q.fc)*(ctl.enableDamping?1-Math.exp(-dt*2.6):1);if(mv||q.end&&ctl.enableDamping&&!document.hidden){CM.t.value+=dt;dirty=true}if(q.s!==s0||Math.abs(q.fc-f0)>1e-4||q.fst!==1){q.fst=1;dirty=true}}
 function cmDraw(){const W=innerWidth,H=innerHeight;CK.set(0,1.2,0).project(cam);const c=(CK.x+1)/2*W,l=wideW()?200:26;tr.cx=c;$('sp').style.setProperty('--sph',Math.max(60,H-free()-TOP-70)+'px');const x=Math.max(l,Math.min(W-26,c+tr.x));$('sp').style.transform='translateX('+x+'px)';$('sr').textContent=tr.d.e[tr.i].l;
  r.setScissorTest(true);CM.f.value=0;CM.D.value=0;r.setScissor(0,0,x,H);r.render(CS,cam);CM.f.value=tr.fc;CM.D.value=tr.s;r.setScissor(x,0,W-x,H);r.render(CS,cam);r.setScissorTest(false)}
 {const s=$('sh2');let on=0;s.addEventListener('pointerdown',e=>{on=e.clientX-tr.cx-tr.x;s.setPointerCapture(e.pointerId);s.dataset.on=1;e.preventDefault()});s.addEventListener('pointermove',e=>{if(!s.dataset.on)return;tr.x=e.clientX-tr.cx-on;dirty=true});for(const k of['pointerup','pointercancel'])s.addEventListener(k,()=>delete s.dataset.on);s.addEventListener('keydown',e=>{const d={ArrowLeft:-24,ArrowRight:24}[e.key];if(d&&tr){tr.x+=d;dirty=true;e.preventDefault()}})}
@@ -619,4 +619,4 @@ function frame(now){if(anim){const a=anim,t=Math.min(1,(now-a.t0)/800),e=t<0?0:1
  if(dirty){dirty=false;tr&&tr.cm&&!tr.wait?cmDraw():r.render(sc,cam);place();pace(now)}else pt=0;if(!self.STOP)requestAnimationFrame(frame)}
 requestAnimationFrame(frame);
 }
-const VER='1.25.0';if(!self.AndroidUpdate&&!self.STOPVER)setTimeout(async()=>{try{const v=await(await fetch('version.json',{cache:'no-store'})).json();if(!v.version||v.version===VER||sessionStorage.getItem('atlas-maj')===v.version)return;sessionStorage.setItem('atlas-maj',v.version);for(const f in v.files)if(/^(index\.html|app\.|index\.json|fiches|liens|causes|trajets|quand|sain)/.test(f))await(await fetch(f,{cache:'reload'})).arrayBuffer();location.reload()}catch(e){}},1500);
+const VER='1.25.1';if(!self.AndroidUpdate&&!self.STOPVER)setTimeout(async()=>{try{const v=await(await fetch('version.json',{cache:'no-store'})).json();if(!v.version||v.version===VER||sessionStorage.getItem('atlas-maj')===v.version)return;sessionStorage.setItem('atlas-maj',v.version);for(const f in v.files)if(/^(index\.html|app\.|index\.json|fiches|liens|causes|trajets|quand|sain)/.test(f))await(await fetch(f,{cache:'reload'})).arrayBuffer();location.reload()}catch(e){}},1500);
