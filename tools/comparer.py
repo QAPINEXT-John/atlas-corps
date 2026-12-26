@@ -48,3 +48,21 @@ for D, th in ((0, .58), (.5, .42), (1, .31)):
     p = a[tt]; vol = np.einsum('ij,ij->', p[:, 0], np.cross(p[:, 1], p[:, 2]))/6; tt = tt if vol > 0 else tt[:, ::-1]; print(D, 'volume', round(abs(vol)/(np.pi*.64*1.96), 2))
     O.append(dict(n='os', D=D, **enc(a*.1, tt)))
 save('sain-os.json', O)
+# dos : 5e vertèbre lombaire et contour du disque du dessus, mis à plat et agrandis 2 fois. Le disque et la hernie sont dessinés dans app.js.
+def morceau(r, c):
+    v, t = dec(r); q, inv = np.unique(np.round(v, 5), axis=0, return_inverse=True); t = inv.ravel()[t]; t = t[(t[:, 0] != t[:, 1]) & (t[:, 1] != t[:, 2]) & (t[:, 0] != t[:, 2])]
+    l = connected_components(coo_matrix((np.ones(len(t)*2), (np.r_[t[:, 0], t[:, 1]], np.r_[t[:, 1], t[:, 2]])), shape=(len(q),)*2), directed=False)[1]
+    k = min((k for k in np.unique(l[t[:, 0]]) if (l == k).sum() > 50), key=lambda k: abs(q[l == k][:, 1].mean() - c)); t = t[l[t[:, 0]] == k]; u, i = np.unique(t, return_inverse=True); return q[u], i.reshape(-1, 3)
+def fin(v, t):
+    """Coupe chaque triangle en 4, puis arrondit."""
+    e = np.sort(np.r_[t[:, [0, 1]], t[:, [1, 2]], t[:, [2, 0]]], 1); u, i = np.unique(e, axis=0, return_inverse=True); m = i.ravel().reshape(3, -1).T + len(v); w = np.r_[v, v[u].mean(1)]
+    return lisse(w, np.r_[np.c_[t[:, 0], m[:, 0], m[:, 2]], np.c_[t[:, 1], m[:, 1], m[:, 0]], np.c_[t[:, 2], m[:, 2], m[:, 1]], m], 4)
+osL = {r['n']: r for r in load('os')}; arL = {r['n']: r for r in load('articulations')}
+dv, dt = morceau(arL['Disques intervertébraux'], .998); vv, vt = morceau(osL['Vertèbres lombaires (L1 à L5)'], .985); c0 = dv.mean(0); ax_ = np.linalg.svd(dv - c0)[2][2]; ax_ *= np.sign(ax_[1]); print('axe du disque', ax_.round(3))
+a = -np.arctan2(ax_[2], ax_[1]); Rx = np.array([[1, 0, 0], [0, np.cos(a), -np.sin(a)], [0, np.sin(a), np.cos(a)]]); put = lambda v: ((v - c0) @ Rx.T)*2 + [0, 1.2, .022]
+for _ in range(2): vv, vt = fin(vv, vt)
+vv = put(vv); d = put(dv); th = np.arctan2(d[:, 2] - .022, d[:, 0]); rr = np.hypot(d[:, 0], d[:, 2] - .022); T0 = np.linspace(0, 2*np.pi, 72, endpoint=False); O = []
+for s in T0: w = np.abs(np.angle(np.exp(1j*(th - s)))) < .14; O.append(rr[w].max() if w.any() else np.nan)
+O = np.array(O); O = (O + O[(-np.arange(72) + 36) % 72])/2; O = (np.roll(O, 1) + 2*O + np.roll(O, -1))/4   # symétrique et lissé
+print('disque : épaisseur', np.ptp(d[:, 1]).round(4), 'rayons', O.min().round(4), O.max().round(4), 'vertèbre', vv.min(0).round(3), vv.max(0).round(3), len(vv))
+r0 = dict(n='vertebre', **enc(vv, vt)); r0['c'] = [round(float(x), 5) for x in O]; save('sain-dos.json', [r0])
