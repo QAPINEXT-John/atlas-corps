@@ -85,12 +85,34 @@ genou|Nerf irrité|f||Fourmis autour du genou, parfois à cause du dos ou de jam
 jambe|Phlébite|ra|ar|Mollet gonflé, chaud ou tendu d’un seul côté, souvent après un voyage, un plâtre ou une opération.|Vois un médecin le jour même. Essoufflé : appelle le 15.
 jambe|Crampe ou claquage du mollet|ba|ar|Douleur soudaine pendant un effort, comme un coup de pied derrière la jambe.|Glace et repos. Vois un médecin si tu ne peux plus te mettre sur la pointe.
 jambe|Périostite|ba|av|Mal le long du tibia en courant ou en marchant beaucoup, qui se calme au repos.|Fais une pause. Si un point précis fait mal même au repos, vois un médecin.
+jambe|Fracture de fatigue du tibia|bar|av|Un point précis de l’os fait mal, après avoir couru ou marché plus que d’habitude. Ça peut durer même au repos.|Arrête l’effort et vois un médecin.
 jambe|Sciatique|fr||Fourmis ou douleur qui viennent du dos ou de la fesse et descendent dans la jambe.|Vois un médecin, et vite si le pied traîne.
 jambe|Muscle fatigué|ba||Courbature après un effort, des deux côtés le plus souvent.|Ça passe en quelques jours.
 '''
+# Étendue de la douleur : P plutôt un point précis, D plutôt étalée. Absent = les deux, ou pas de source assez claire.
+# Organes = étalé, mal situé (NBK412, AAPM&R) sauf vésicule, rein, appendice ; paroi du ventre = quelques cm (AAFP 2001 p431) ;
+# paroi des côtes = localisé (AAFP 2013 p177) ; tendons = très localisé (PubMed 26390269) ; tibia : plus de 5 cm = périostite, un point = fracture (NHS GGC) ;
+# épaule gelée = diffus (AAFP 2008 p453) ; arthrose du genou = diffus, ménisque = interligne (AAFP 2018 p576) ; tête : bandeau, muscles mal situés (AAFP 2002 p797).
+P = '''main:Tendinite du pouce,Doigt à ressaut,Panaris|tete:Orgelet|pied:Ongle incarné,Oignon (hallux valgus),Talon : aponévrose plantaire,Tendon d’Achille,Fracture de fatigue|bras:Coude du tennisman|cou:Ganglion ou gorge infectée
+thorax:Paroi des côtes|ventre:Muscle du ventre|bassin:Hernie,Tendon de l’aine|hanche:Tendons du fessier|genou:Tendon de la rotule,Ménisque|jambe:Fracture de fatigue du tibia'''
+D = '''main:Canal carpien,Nerf ulnaire pincé,Arthrose des doigts,Doigts blancs au froid (Raynaud)|tete:Mal de tête de tension,Muscles du cou tendus|pied:Nerf pincé|bras:Épaule gelée,Nerf pincé dans le cou|cou:Nerf pincé dans le cou
+thorax:Le cœur,Reflux,Zona|dos:Sciatique,Zona|ventre:Estomac ou reflux,Intestin irrité, gaz ou constipation,Zona|bassin:Infection urinaire,Règles ou ovaires,Nerf de l’aine|hanche:Sciatique,Nerf de la cuisse comprimé
+genou:Arthrose,Rotule irritée|jambe:Périostite,Sciatique,Muscle fatigué'''
+# Graves : la taille de la zone ne les fait jamais sortir de la liste.
+GR = 'thorax:Le cœur|tete:Crise de glaucome|jambe:Phlébite|ventre:Appendicite,Diverticulite,Vésicule biliaire|dos:Infection du rein,Calcul dans le rein'
+def lis(t):
+    r = set()
+    for b in t.replace('\n', '|').split('|'):
+        z, l = b.split(':', 1); r |= {(z, x) for x in l.replace('irrité, gaz', 'irrité; gaz').split(',')}
+    return {(z, x.replace(';', ',')) for z, x in r}
+P, D, GR = map(lis, (P, D, GR))
 Z = 'tete cou thorax dos ventre bassin bras main hanche genou jambe pied'.split(); O = []; vu = set()
 for l in T.strip().split('\n'):
     z, n, s, w, t, a = l.split('|'); assert z in Z and set(s) <= set('fbar') and (z, n) not in vu, l; vu.add((z, n))
     O.append(dict(z=z, n=n, s=s, w=[x for x in w.split(';') if x], t=t, a=a))
+    if (z, n) in P: O[-1]['e'] = 'p'
+    if (z, n) in D: O[-1]['e'] = 'd'
+    if (z, n) in GR: O[-1]['g'] = 1
+assert not (P & D) and (P | D | GR) <= vu, (P | D | GR) - vu
 json.dump(O, open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'www/causes.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
 print(len(O), 'causes', {z: sum(o['z'] == z for o in O) for z in Z})
