@@ -93,10 +93,13 @@ jambe|Muscle fatigué|ba||Courbature après un effort, des deux côtés le plus 
 # Organes = étalé, mal situé (NBK412, AAPM&R) sauf vésicule, rein, appendice ; paroi du ventre = quelques cm (AAFP 2001 p431) ;
 # paroi des côtes = localisé (AAFP 2013 p177) ; tendons = très localisé (PubMed 26390269) ; tibia : plus de 5 cm = périostite, un point = fracture (NHS GGC) ;
 # épaule gelée = diffus (AAFP 2008 p453) ; arthrose du genou = diffus, ménisque = interligne (AAFP 2018 p576) ; tête : bandeau, muscles mal situés (AAFP 2002 p797).
-P = '''main:Tendinite du pouce,Doigt à ressaut,Panaris|tete:Orgelet|pied:Ongle incarné,Oignon (hallux valgus),Talon : aponévrose plantaire,Tendon d’Achille,Fracture de fatigue|bras:Coude du tennisman|cou:Ganglion ou gorge infectée
-thorax:Paroi des côtes|ventre:Muscle du ventre|bassin:Hernie,Tendon de l’aine|hanche:Tendons du fessier|genou:Tendon de la rotule,Ménisque|jambe:Fracture de fatigue du tibia'''
-D = '''main:Canal carpien,Nerf ulnaire pincé,Arthrose des doigts,Doigts blancs au froid (Raynaud)|tete:Mal de tête de tension,Muscles du cou tendus|pied:Nerf pincé|bras:Épaule gelée,Nerf pincé dans le cou|cou:Nerf pincé dans le cou
-thorax:Le cœur,Reflux,Zona|dos:Sciatique,Zona|ventre:Estomac ou reflux,Intestin irrité, gaz ou constipation,Zona|bassin:Infection urinaire,Règles ou ovaires,Nerf de l’aine|hanche:Sciatique,Nerf de la cuisse comprimé
+# poignet et pouce = point osseux (AAFP 2004 p879) ; claquage = localisé (AAFP 1999 p1687) ; dent = autour de la dent, mâchoire et nerf du visage = rayonnent (PMC11228405) ;
+# tendons de l'épaule = mal situé (MSD) ; calcul = du flanc à l'aine (NBK292) ; hanche = montrée à pleine main (AAFP 2014 p27) ; pied : HSS, Stanford Medicine 25.
+# Restent « les deux » exprès : appendicite (étalée puis localisée), lumbago (une région, pas un point), vésicule, sinusite, muscles trop sollicités…
+P = '''main:Tendinite du pouce,Doigt à ressaut,Panaris,Entorse ou fracture du doigt,Entorse ou fracture du poignet,Arthrose de la base du pouce|tete:Orgelet,Dent|pied:Goutte,Orteil cogné ou cassé,Entorse de la cheville,Névrome de Morton,Ongle incarné,Oignon (hallux valgus),Talon : aponévrose plantaire,Tendon d’Achille,Fracture de fatigue|bras:Coude du tennisman|cou:Ganglion ou gorge infectée
+thorax:Paroi des côtes|ventre:Muscle du ventre|bassin:Hernie,Tendon de l’aine|hanche:Tendons du fessier,Claquage|genou:Tendon de la rotule,Ménisque|jambe:Fracture de fatigue du tibia,Crampe ou claquage du mollet'''
+D = '''main:Canal carpien,Nerf ulnaire pincé,Arthrose des doigts,Doigts blancs au froid (Raynaud)|tete:Mal de tête de tension,Migraine,Nerf du visage,Articulation de la mâchoire,Muscles du cou tendus|pied:Nerf pincé|bras:Tendons de l’épaule,Épaule gelée,Nerf pincé dans le cou|cou:Nerf pincé dans le cou
+thorax:Le cœur,Reflux,Zona|dos:Sciatique,Calcul dans le rein,Zona|ventre:Estomac ou reflux,Intestin irrité, gaz ou constipation,Zona|bassin:Infection urinaire,Règles ou ovaires,Nerf de l’aine|hanche:Arthrose de la hanche,Sciatique,Nerf de la cuisse comprimé
 genou:Arthrose,Rotule irritée|jambe:Périostite,Sciatique,Muscle fatigué'''
 # Graves : la taille de la zone ne les fait jamais sortir de la liste.
 GR = 'thorax:Le cœur|tete:Crise de glaucome|jambe:Phlébite|ventre:Appendicite,Diverticulite,Vésicule biliaire|dos:Infection du rein,Calcul dans le rein'
