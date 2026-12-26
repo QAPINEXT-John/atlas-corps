@@ -136,3 +136,5 @@ footer{left:188px;right:auto;width:456px;padding:0 18px 18px;background:none}#to
 #sb .top1{display:block;width:100%;min-height:48px;padding:10px 14px;margin:0 0 12px;border-radius:12px;background:var(--pan2);text-align:left;white-space:normal;line-height:1.3;color:var(--soft)}#sb .top1 b{color:var(--ink)}
 .tz{position:absolute;visibility:hidden;font-size:100px;line-height:1}
 .big #tabs button{font-size:calc(15px / var(--tz)*1.05)}.big #sex button{font-size:calc(17px / var(--tz)*1.05)}.big #sb .feel.n3{grid-template-columns:1fr}.big #sb .feel.n4{grid-template-columns:1fr 1fr}.big #sb .mv{flex-wrap:wrap}.big #sb .mv p{flex:1 1 100%}
+#sb .ca .v3{min-height:44px;padding:0 16px;border-radius:12px;background:var(--hi);color:#1d1220;font-weight:700;margin:0 0 14px}
+.cz .tb,.cz #ts{display:none}.cz #tl{display:flex;align-items:center;flex-wrap:wrap}.cz #tw{height:auto;max-height:34vh;overflow-y:auto}.cz #tl button{min-height:44px;padding:0 14px;border-radius:12px;background:var(--pan2)}
