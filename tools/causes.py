@@ -125,5 +125,102 @@ for l in T.strip().split('\n'):
     O[-1]['q'] = 1 if (z, n) in F1 else 3 if (z, n) in F3 else 2
     if (z, n) in GR: O[-1]['g'] = 1
 assert not (P & D) and not (F1 & F3) and (P | D | GR | F1 | F3) <= vu, (P | D | GR | F1 | F3) - vu
+# Âge (moins de 30, 30 à 49, 50 à 64, 65 et plus), durée (aujourd'hui, quelques jours, des semaines ou plus), sexe plus touché.
+# + plus courant, - moins, x très rare à cet âge ou avec cette durée, 0 sans effet connu. « / » : homme / femme.
+# Cœur : 55 ans homme, 65 ans femme (score de Marburg, PMC4617269) ; genou (AAFP 2026) ; épaule (AAFP 2008 p453, 5-Minute Clinical Consult) ; dos (NBK538173) ;
+# appendicite 10 à 30 ans (GPnotebook) ; diverticules (GPnotebook) ; migraine (Cephalalgia 2010) ; zona (PMC1490195) ; phlébite (Naess 2007) ; main (JAMA 2022, PMC6344158) ;
+# goutte (PMC8675498, ar1907) ; calculs (PMC5577325, UK Biobank). Les autres lignes viennent de connaissances générales, sans source propre.
+AG = '''main:Panaris|0000|0+x|
+main:Entorse ou fracture du doigt|0000|++-|
+main:Tendinite du pouce|0+00|-00|f
+main:Arthrose de la base du pouce|x-++|-0+|f
+main:Entorse ou fracture du poignet|0000|++-|
+main:Canal carpien|-++0|-0+|f
+main:Nerf ulnaire pincé|0000|-0+|
+main:Doigt à ressaut|-0++|-0+|f
+main:Arthrose des doigts|x-++|--+|f
+main:Doigts blancs au froid (Raynaud)|+000|00+|f
+main:Tendon trop sollicité|0000|0+0|
+tete:Poussière ou œil griffé|0000|++x|
+tete:Orgelet|0000|0+-|
+tete:Conjonctivite|0000|0+-|
+tete:Crise de glaucome|x-0+|+-x|f
+tete:Otite du conduit|0000|0+-|
+tete:Otite derrière le tympan|0000|++-|
+tete:Bouchon de cire|000+|00+|
+tete:Articulation de la mâchoire|0+0-|-0+|f
+tete:Dent|0000|0+0|
+tete:Sinusite|0000|0+-|
+tete:Choc sur le nez|0000|++-|
+tete:Mal de tête de tension|0000|+00|
+tete:Migraine|++0-|++0|f
+tete:Muscles du cou tendus|0000|0+0|
+tete:Nerf du visage|x-++|00+|f
+pied:Ongle incarné|+000|0+0|
+pied:Goutte|x0++/xx-+|++x|
+pied:Oignon (hallux valgus)|-0++|--+|f
+pied:Orteil cogné ou cassé|0000|++-|
+pied:Entorse de la cheville|+000|++-|
+pied:Talon : aponévrose plantaire|-++0|-0+|
+pied:Tendon d’Achille|0000|-0+|
+pied:Fracture de fatigue|0000|-+0|
+pied:Névrome de Morton|-++0|-0+|f
+pied:Nerf pincé|0000|00+|
+bras:Tendons de l’épaule|-+++|-0+|
+bras:Épaule gelée|x0+0|x-+|f
+bras:Nerf pincé dans le cou|-0++|000|
+bras:Coude du tennisman|-++-|-0+|
+bras:Nerf ulnaire pincé au coude|0000|-0+|
+bras:Muscle trop sollicité|+000|++-|
+cou:Torticolis ou muscle contracté|+000|++0|
+cou:Nerf pincé dans le cou|-0++|00+|
+cou:Ganglion ou gorge infectée|+000|0+-|
+thorax:Le cœur|x-++/x--+|000|
+thorax:Paroi des côtes|0000|000|
+thorax:Reflux|0000|00+|
+thorax:Zona|--++|-+-|f
+dos:Lumbago|0000|++0|
+dos:Sciatique|-++0|0+0|
+dos:Calcul dans le rein|-+++|+0x|h
+dos:Infection du rein|0000|0+x|f
+dos:Muscle contracté|+000|++0|
+dos:Zona|--++|-+-|f
+ventre:Estomac ou reflux|0000|000|
+ventre:Vésicule biliaire|-0++|+00|f
+ventre:Appendicite|+0--|++x|
+ventre:Diverticulite|x-++|0+x|
+ventre:Intestin irrité, gaz ou constipation|++00|00+|f
+ventre:Muscle du ventre|0000|++-|
+ventre:Zona|--++|-+-|f
+bassin:Infection urinaire|0000|0+-|
+bassin:Hernie|--0+|-0+|h
+bassin:Règles ou ovaires|++-x|+00|
+bassin:Tendon de l’aine|++0-|0+0|
+bassin:Nerf de l’aine|0000|00+|
+hanche:Arthrose de la hanche|x-++|x-+|
+hanche:Tendons du fessier|-0++|-0+|f
+hanche:Sciatique|-++0|0+0|
+hanche:Nerf de la cuisse comprimé|0000|-0+|
+hanche:Claquage|++0-|++-|
+genou:Rotule irritée|++--|-0+|f
+genou:Tendon de la rotule|++--|-0+|
+genou:Ménisque|00+0|++0|
+genou:Arthrose|x-++|--+|
+genou:Kyste derrière le genou|--0+|-0+|
+genou:Nerf irrité|0000|000|
+jambe:Phlébite|x-0+|0+x|
+jambe:Crampe ou claquage du mollet|0000|++-|
+jambe:Périostite|++--|-0+|
+jambe:Fracture de fatigue du tibia|+000|-0+|
+jambe:Sciatique|-++0|0+0|
+jambe:Muscle fatigué|0000|++-|'''
+_a = {}
+for l in AG.split('\n'): z, r = l.split(':', 1); n, g, d, s = r.rsplit('|', 3); _a[z, n] = (g, d, s); assert all(len(x) == 4 and not set(x) - set('+-0x') for x in g.split('/')) and len(d) == 3 and not set(d) - set('+-0x') and s in ('', 'h', 'f'), l
+assert set(_a) == vu, set(_a) ^ vu
+for o in O:
+    g, d, s = _a[o['z'], o['n']]
+    if set(g) != {'0'}: o['ag'] = g
+    if set(d) != {'0'}: o['du'] = d
+    if s: o['sx'] = s
 json.dump(O, open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'www/causes.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
 print(len(O), 'causes', {z: sum(o['z'] == z for o in O) for z in Z})
