@@ -103,19 +103,27 @@ thorax:Le cœur,Reflux,Zona|dos:Sciatique,Calcul dans le rein,Zona|ventre:Estoma
 genou:Arthrose,Rotule irritée|jambe:Périostite,Sciatique,Muscle fatigué'''
 # Graves : la taille de la zone ne les fait jamais sortir de la liste.
 GR = 'thorax:Le cœur|tete:Crise de glaucome|jambe:Phlébite|ventre:Appendicite,Diverticulite,Vésicule biliaire|dos:Infection du rein,Calcul dans le rein'
+# Fréquence chez l'adulte en général, pour classer du plus probable au moins probable. F1 fréquent, F3 plus rare, le reste entre les deux.
+# Poitrine : paroi 20 %, reflux 13 %, côtes 13 % en médecine de ville (AAFP 2013 p177) ; dos : muscles et ligaments 70 % ; ventre : appendicite 2 %, diverticulite 3 %.
+F1 = '''main:Entorse ou fracture du doigt,Canal carpien,Tendon trop sollicité,Arthrose des doigts|tete:Mal de tête de tension,Migraine,Muscles du cou tendus,Dent,Poussière ou œil griffé,Conjonctivite,Bouchon de cire
+pied:Ongle incarné,Oignon (hallux valgus),Orteil cogné ou cassé,Entorse de la cheville,Talon : aponévrose plantaire|bras:Tendons de l’épaule,Muscle trop sollicité,Coude du tennisman|cou:Torticolis ou muscle contracté,Ganglion ou gorge infectée
+thorax:Paroi des côtes,Reflux|dos:Lumbago,Muscle contracté|ventre:Estomac ou reflux,Intestin irrité, gaz ou constipation|bassin:Infection urinaire,Règles ou ovaires,Tendon de l’aine|hanche:Arthrose de la hanche,Tendons du fessier,Sciatique,Claquage
+genou:Rotule irritée,Ménisque,Arthrose|jambe:Crampe ou claquage du mollet,Muscle fatigué,Périostite'''
+F3 = 'tete:Crise de glaucome,Nerf du visage|thorax:Zona|dos:Calcul dans le rein,Infection du rein,Zona|ventre:Zona|bassin:Nerf de l’aine|genou:Nerf irrité|jambe:Phlébite,Fracture de fatigue du tibia'
 def lis(t):
     r = set()
     for b in t.replace('\n', '|').split('|'):
         z, l = b.split(':', 1); r |= {(z, x) for x in l.replace('irrité, gaz', 'irrité; gaz').split(',')}
     return {(z, x.replace(';', ',')) for z, x in r}
-P, D, GR = map(lis, (P, D, GR))
+P, D, GR, F1, F3 = map(lis, (P, D, GR, F1, F3))
 Z = 'tete cou thorax dos ventre bassin bras main hanche genou jambe pied'.split(); O = []; vu = set()
 for l in T.strip().split('\n'):
     z, n, s, w, t, a = l.split('|'); assert z in Z and set(s) <= set('fbar') and (z, n) not in vu, l; vu.add((z, n))
     O.append(dict(z=z, n=n, s=s, w=[x for x in w.split(';') if x], t=t, a=a))
     if (z, n) in P: O[-1]['e'] = 'p'
     if (z, n) in D: O[-1]['e'] = 'd'
+    O[-1]['q'] = 1 if (z, n) in F1 else 3 if (z, n) in F3 else 2
     if (z, n) in GR: O[-1]['g'] = 1
-assert not (P & D) and (P | D | GR) <= vu, (P | D | GR) - vu
+assert not (P & D) and not (F1 & F3) and (P | D | GR | F1 | F3) <= vu, (P | D | GR | F1 | F3) - vu
 json.dump(O, open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'www/causes.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
 print(len(O), 'causes', {z: sum(o['z'] == z for o in O) for z in Z})
