@@ -2,3 +2,4 @@
 android/signature/
 android/build/
 *.idsig
+__pycache__/

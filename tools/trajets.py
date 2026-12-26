@@ -245,6 +245,20 @@ def langue(s):
     f=F(s); lv,a,c1,c2,cap,v1,v2,rh,p,k,v=brut(); j=tube(VE('Veine jugulaire interne','Veines brachiocéphaliques','Veine cave supérieure'),[.034,1.50,.01],[-.016,1.342,.02],rad=.012,gap=.015,sm=2); q=int(np.linalg.norm(rh-[-.022,1.286,.030],axis=1).argmin()); co=tube(AR('Artère coronaire gauche'),[.022,1.318,.03],[.070,1.25,.05],rad=.008,gap=.01)
     return [f(soft([[0,1.531,.126],[0,1.530,.100],[0,1.522,.076],[0,1.511,.062]])),f(fil(soft([[.006,1.508,.052],[.018,1.503,.034],[.028,1.494,.018]]),j,soft([[-.016,1.335,.022],[-.022,1.310,.026],[-.023,1.294,.029]]))),f(fil(rh[q:],p,k,v)),f(fil(lv,co)),f(fil(v1[len(v1)//2:],v2))]
 def antibio(s): f=F(s); r=rein(s); lv,a=brut()[:2]; a=a[:int(np.argmax((a[:,1]<1.19)&(a[:,2]<0.02)&(np.arange(len(a))>30)))]; return avaler(s)+[fil(f(fil(lv,a)),r[0][3:],r[1],r[2][:len(r[2])//2]),fil(r[2][len(r[2])//2:],r[3])]
+SRC = {  # sources affichées par le bouton « Sources » : (sujet, éditeur, lien)
+'bouchee': [('La digestion, étape par étape', 'NIDDK', 'https://www.niddk.nih.gov/health-information/digestive-diseases/digestive-system-how-it-works'), ('Durées de l’estomac et de l’intestin', 'Lee et al., 2014', 'https://pubmed.ncbi.nlm.nih.gov/24840380/'), ('Durée de l’œsophage', 'Helsana', 'https://www.helsana.ch/fr/blog/corps/connaissance-du-corps/digestion.html')],
+'air': [('Alvéoles, oxygène et gaz carbonique', 'Manuel MSD', 'https://www.msdmanuals.com/home/lung-and-airway-disorders/biology-of-the-lungs-and-airways/exchanging-oxygen-and-carbon-dioxide')],
+'sang': [('Le tour du sang et sa durée', 'Oxford Companion to the Body', 'https://www.encyclopedia.com/medicine/encyclopedias-almanacs-transcripts-and-maps/blood-circulation-0'), ('Passage dans les alvéoles', 'Manuel MSD', 'https://www.msdmanuals.com/home/lung-and-airway-disorders/biology-of-the-lungs-and-airways/exchanging-oxygen-and-carbon-dioxide')],
+'signal': [('Du cerveau au muscle, et le croisement', 'StatPearls', 'https://www.pubmed.gov/30571044/'), ('Vitesse du nerf', 'PMC8015621', 'https://pmc.ncbi.nlm.nih.gov/articles/PMC8015621/table/T2'), ('Délai jusqu’à la main', 'PMC4858813', 'https://pmc.ncbi.nlm.nih.gov/articles/PMC4858813')],
+'urine': [('Reins et vessie', 'InformedHealth', 'https://www.ncbi.nlm.nih.gov/books/NBK279384/')],
+'son': [('Comment on entend', 'NIDCD', 'https://www.nidcd.nih.gov/health/how-do-we-hear'), ('Durées jusqu’au cerveau', 'Étude de 2022', 'https://pmc.ncbi.nlm.nih.gov/articles/PMC8776799/')],
+'brulure': [('Le réflexe de retrait', 'NCBI Bookshelf, Neuroscience', 'https://ncbi.nlm.nih.gov/books/NBK11091'), ('Durée du réflexe du biceps', 'PubMed 18063387', 'https://pubmed.ncbi.nlm.nih.gov/18063387/')],
+'para': [('Paracétamol', 'GPnotebook', 'https://gpnotebook.com/fr/pages/chirurgie/paracetamol')],
+'ibu': [('Ibuprofène', 'StatPearls', 'https://www.ncbi.nlm.nih.gov/books/NBK547742/'), ('Délai d’action', 'GoodRx', 'https://goodrx.com/ibuprofen/how-long-does-ibuprofen-take-to-work')],
+'spray': [('Délai du salbutamol', 'GoodRx', 'https://www.goodrx.com/albuterol/how-fast-albuterol-works')],
+'langue': [('Trinitrine et vaisseaux du cœur', 'Pharmacology2000', 'https://pharmacology2000.com/Pharmacology2000_Content_File/ANG-02-content.html')],
+'antibio': [('Fosfomycine, notice officielle', 'ANSM', 'https://agence-prd.ansm.sante.fr/php/ecodex/rcp/R0229814.htm'), ('Fosfomycine', 'Manuel MSD', 'https://www.msdmanuals.com/fr/professional/maladies-infectieuses/bactéries-et-médicaments-antibactériens/fosfomycine')]}
+for t in TX: t['src'] = SRC[t['k']]
 if __name__=='__main__':
     ALL=dict(bouchee=cotes,air=air,sang=sang,signal=signal,urine=urine,son=son,brulure=brulure,para=para,ibu=ibu,spray=spray,langue=langue,antibio=antibio); D={}
     for s in 'hf':

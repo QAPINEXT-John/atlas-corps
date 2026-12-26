@@ -12,7 +12,7 @@ L = {'Cerveau': [p['n'] for p in IX if p['g'] == 'b1'] + ['Thalamus'], 'Avant du
 'Reins': ['Reins'], 'Vessie': ['Vessie'], 'Muscles des jambes': JA, 'Muscles': JA + ['Muscle biceps brachial','Muscle triceps brachial','Muscle deltoïde','Muscle grand pectoral','Muscle droit de l’abdomen','Muscle trapèze'], 'Glandes surrénales': ['Glandes surrénales'],
 'Nerfs de l’alerte': ['Nerfs sympathiques','Tronc sympathique','Moelle épinière'], 'Nerf vague': ['Nerf vague (X)','Nerf vague, partie thoraco-abdominale'], 'Artères': ['Crosse de l’aorte','Aorte thoracique','Aorte abdominale','Artère carotide commune','Artère iliaque commune','Artère iliaque externe','Artère fémorale','Artère coronaire gauche','Artère coronaire droite'],
 'Ganglions': ['Ganglions lymphatiques'], 'Rate': ['Rate'], 'Œsophage': ['Œsophage'], 'Pancréas': ['Pancréas'], 'Noyau caudé': ['Noyau caudé'], 'Zone de la récompense': ['Mésencéphale'], 'Seins': ['Lobes de la glande mammaire'], 'Ovaires': ['Ovaires'], 'Peau': [], 'Utérus': []}
-C = [1.0, 1.72, .2]; T = [1.27, 1.02, .25]; H = [1.61, .33, .75]; HT = [1.38, .8, .5]; M = [1.14, 1.2, .2]
+C = [.94, 1.9, .2]; T = [1.27, 1.02, .25]; H = [1.61, .33, .75]; HT = [1.38, .8, .5]; M = [1.14, 1.2, .2]
 B = [1.02, .95, 1.0]
 def E(n, d, t, o, v, e=8, b=65, g=None):
     r = dict(n=n, d=d, t=t, x=[x.split('|') for x in o], v=v, e=e, b=b)

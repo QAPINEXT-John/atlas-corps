@@ -94,7 +94,7 @@ bassin:Infection urinaire|Vessie,Urètre|Os coxaux (bassin),Sacrum,Uretères et 
 bassin:Hernie|Muscle oblique interne,Muscle transverse de l’abdomen|Os coxaux (bassin),Intestin grêle,Fémurs|*|p|13|28|0|La paroi du ventre a un point faible à l’aine. Un bout d’intestin pousse dedans et fait une boule.|
 bassin:Règles ou ovaires|Utérus,Ovaires,Trompes utérines|Os coxaux (bassin),Sacrum,Vessie|Utérus|t|32|22|0|L’utérus est un muscle. Pendant les règles, il se serre fort pour évacuer sa muqueuse.|
 bassin:Tendon de l’aine|Muscle long adducteur,Muscle court adducteur|Os coxaux (bassin),Fémurs|Muscle long adducteur&Os coxaux (bassin)|f|13|30|0|Les muscles qui serrent les cuisses s’attachent au pubis. Leur tendon tire trop fort sur l’os.|tendon
-bassin:Nerf de l’aine|Nerf ilio-inguinal,Nerf génitofémoral,Rameau génital du nerf génitofémoral|Os coxaux (bassin),Vertèbres lombaires (L1 à L5),Sacrum|*|p|11|30|0|Un nerf fin traverse les muscles du bas du ventre. Une cicatrice ou un vêtement serré peut le coincer.|
+bassin:Nerf de l’aine|Nerf ilio-inguinal,Nerf génitofémoral,Rameau génital du nerf génitofémoral|Os coxaux (bassin),Vertèbres lombaires (L1 à L5),Sacrum|*|p|11|30|0|Un nerf fin traverse les muscles du bas du ventre. Une cicatrice peut le coincer.|
 bassin:Bleu ou muscle froissé|?m/Muscle droit de l’abdomen|Os coxaux (bassin),Fémurs,Sacrum|*|b|22|30|0|Le choc écrase le muscle contre l’os du bassin. De petits vaisseaux cassent.|
 bassin:Bassin cassé|Os coxaux (bassin),Sacrum|Fémurs,Vertèbres lombaires (L1 à L5)|*|c|18|34|0|Le bassin est un anneau. Quand il casse à un endroit, il cède souvent aussi à un autre.|os
 hanche:Arthrose de la hanche|Fémurs,Bourrelet et ligament rond de la hanche|Os coxaux (bassin),Sacrum|Fémurs&Os coxaux (bassin)|u|17|30|15|La boule du fémur roule dans le bassin sur un cartilage lisse. Usé, il laisse les os frotter à chaque pas.|genou
@@ -184,6 +184,24 @@ geno|Rotule irritée|https://www.aafp.org/afp/2026/0700/knee-pain-adults-adolesc
 peri|Périostite|https://statpearls.com/point-of-care/42693
 regl|Règles douloureuses|https://pmc.ncbi.nlm.nih.gov/articles/PMC3312222
 intr|Intestin irrité|https://pmc.ncbi.nlm.nih.gov/articles/3921083/
+orge|Orgelet|https://www.ncbi.nlm.nih.gov/books/NBK459349/
+conj|Conjonctivite|https://www.ncbi.nlm.nih.gov/books/NBK470271/
+cire|Bouchon de cire|https://www.aafp.org/pubs/afp/issues/2017/0815/p263.html
+sinu|Sinusite|https://www.ncbi.nlm.nih.gov/books/NBK470383/
+nezc|Nez cassé|https://www.ncbi.nlm.nih.gov/books/NBK538299/
+mach|Mâchoire cassée|https://ncbi.nlm.nih.gov/books/NBK507705
+mac2|Mâchoire : une ou deux cassures|https://pmc.ncbi.nlm.nih.gov/articles/PMC8128603
+pine|Nerfs pincés du pied et de la cheville|https://pubmed.ncbi.nlm.nih.gov/26409596/
+pin2|Pied et nerf du bas du dos|https://www.ncbi.nlm.nih.gov/books/NBK554393/
+gele|Épaule gelée|https://ncbi.nlm.nih.gov/books/NBK532955
+gang|Ganglions du cou|https://my.clevelandclinic.org/health/symptoms/25248-cervical-lymphadenopathy
+vcou|Vertèbres du cou cassées|https://ncbi.nlm.nih.gov/books/NBK448129
+refl|Reflux|https://www.msdmanuals.com/en-gb/home/digestive-disorders/esophageal-and-swallowing-disorders/gastroesophageal-reflux-disease-gerd
+aine|Nerf de l’aine|https://statpearls.com/sp/al/13/23366/
+bass|Bassin cassé|https://orthoinfo.aaos.org/en/diseases--conditions/pelvic-fractures
+ngen|Nerfs autour du genou|https://now.aapmr.org/knee-neuropathies/
+rotc|Rotule cassée|https://orthoinfo.aaos.org/en/diseases--conditions/patellar-kneecap-fractures
+tibc|Tibia et fibula cassés|https://patient.info/doctor/orthopaedics/tibial-and-fibular-fractures-including-horse-riders-knee
 lomb|Mal de dos simple|https://www.ncbi.nlm.nih.gov/books/NBK538173/
 spas|Entorses, crampes et muscles serrés|https://www.ebsco.com/research-starters/consumer-health/muscle-sprains-spasms-and-disorders
 nuqu|Nuque et mal de tête|https://pmc.ncbi.nlm.nih.gov/articles/PMC6443880
@@ -193,17 +211,17 @@ def GU(k, t):
     if 'Entorse de la' in k or 'fracture du doigt' in k or 'Ligament étiré' in k: return 'g-entorse'
     if t == 'c' and not any(x in k for x in ('nez', 'Mâchoire', 'Vertèbre', 'Col du', 'Bassin', 'Achille', 'Rotule')): return 'g-os'
 SV = '''main:Entorse ou fracture du doigt=spas;Panaris=paro;Entorse ou fracture du poignet=scaph,chute;Canal carpien=carp;Nerf ulnaire pincé=cubi;Doigt à ressaut=main2;Arthrose de la base du pouce=arth,main2;Arthrose des doigts=arth;Doigts blancs au froid (Raynaud)=rayn;Tendinite du pouce=main2;Tendon trop sollicité=tend
-tete:Muscles du cou tendus=nuqu;Poussière ou œil griffé=corn;Crise de glaucome=glau;Otite du conduit=otex;Otite derrière le tympan=otmo;Articulation de la mâchoire=atm;Dent=cari;Mal de tête de tension=tens;Migraine=migr;Nerf du visage=trij;Commotion ou saignement dans le crâne=hema;Coup sur l’œil=oeil;Bosse ou bleu=cram
-pied:Ongle incarné=inca;Goutte=gout;Oignon (hallux valgus)=hall;Orteil cogné ou cassé=ortl;Entorse de la cheville=chev;Talon : aponévrose plantaire=hall,pied;Tendon d’Achille=tend;Fracture de fatigue=fati;Névrome de Morton=hall;Os du pied ou de la cheville cassé=pied,ortl
-bras:Tendons de l’épaule=tend;Nerf pincé dans le cou=cerv;Coude du tennisman=tenn;Nerf ulnaire pincé au coude=cubi;Muscle trop sollicité=musc;Bleu ou muscle froissé=bleu,musc;Épaule déboîtée=luxa;Clavicule ou haut du bras cassé=epau;Coude ou avant-bras cassé=chute
-cou:Torticolis ou muscle contracté=spas;Nerf pincé dans le cou=cerv;Coup du lapin=lapi
-thorax:Paroi des côtes=cote;Le cœur=coro;Zona=zona;Côte fêlée ou cassée=cote;Poumon touché=poum
+tete:Orgelet=orge;Conjonctivite=conj;Bouchon de cire=cire;Sinusite=sinu;Choc sur le nez=nezc;Mâchoire déboîtée ou cassée=mach,mac2;Muscles du cou tendus=nuqu;Poussière ou œil griffé=corn;Crise de glaucome=glau;Otite du conduit=otex;Otite derrière le tympan=otmo;Articulation de la mâchoire=atm;Dent=cari;Mal de tête de tension=tens;Migraine=migr;Nerf du visage=trij;Commotion ou saignement dans le crâne=hema;Coup sur l’œil=oeil;Bosse ou bleu=cram
+pied:Nerf pincé=pine,pin2;Ongle incarné=inca;Goutte=gout;Oignon (hallux valgus)=hall;Orteil cogné ou cassé=ortl;Entorse de la cheville=chev;Talon : aponévrose plantaire=hall,pied;Tendon d’Achille=tend;Fracture de fatigue=fati;Névrome de Morton=hall;Os du pied ou de la cheville cassé=pied,ortl
+bras:Épaule gelée=gele;Tendons de l’épaule=tend;Nerf pincé dans le cou=cerv;Coude du tennisman=tenn;Nerf ulnaire pincé au coude=cubi;Muscle trop sollicité=musc;Bleu ou muscle froissé=bleu,musc;Épaule déboîtée=luxa;Clavicule ou haut du bras cassé=epau;Coude ou avant-bras cassé=chute
+cou:Ganglion ou gorge infectée=gang;Vertèbre du cou cassée=vcou;Torticolis ou muscle contracté=spas;Nerf pincé dans le cou=cerv;Coup du lapin=lapi
+thorax:Reflux=refl;Paroi des côtes=cote;Le cœur=coro;Zona=zona;Côte fêlée ou cassée=cote;Poumon touché=poum
 dos:Lumbago=lomb;Muscle contracté=spas;Sciatique=dos;Calcul dans le rein=coli;Infection du rein=pyel;Zona=zona;Bleu ou muscle froissé=bleu,musc;Vertèbre tassée ou cassée=os;Rein touché=abdo
 ventre:Diverticulite=dive;Estomac ou reflux=ulce;Vésicule biliaire=vesi;Appendicite=appe;Intestin irrité, gaz ou constipation=intr;Muscle du ventre=musc;Zona=zona;Bleu de la paroi=bleu;Rate touchée=rate;Foie touché=abdo
-bassin:Infection urinaire=urin;Hernie=hern;Règles ou ovaires=regl;Tendon de l’aine=hanc;Bleu ou muscle froissé=bleu
+bassin:Nerf de l’aine=aine;Bassin cassé=bass;Infection urinaire=urin;Hernie=hern;Règles ou ovaires=regl;Tendon de l’aine=hanc;Bleu ou muscle froissé=bleu
 hanche:Arthrose de la hanche=arth,hanc;Tendons du fessier=hanc;Sciatique=dos,hanc;Nerf de la cuisse comprimé=mera;Claquage=musc;Muscle écrasé (béquille)=bleu,cram;Col du fémur cassé=os
-genou:Rotule irritée=geno;Tendon de la rotule=tend;Ménisque=meni;Arthrose=arth;Kyste derrière le genou=kyst;Ligament étiré ou déchiré=liga
-jambe:Phlébite=phle;Crampe ou claquage du mollet=cram,musc;Périostite=peri;Fracture de fatigue du tibia=fati;Sciatique=dos;Muscle fatigué=musc;Bleu ou muscle froissé=bleu,musc;Muscle trop serré (syndrome des loges)=loge'''
+genou:Nerf irrité=ngen;Rotule ou os cassé=rotc;Rotule irritée=geno;Tendon de la rotule=tend;Ménisque=meni;Arthrose=arth;Kyste derrière le genou=kyst;Ligament étiré ou déchiré=liga
+jambe:Tibia ou péroné cassé=tibc;Phlébite=phle;Crampe ou claquage du mollet=cram,musc;Périostite=peri;Fracture de fatigue du tibia=fati;Sciatique=dos;Muscle fatigué=musc;Bleu ou muscle froissé=bleu,musc;Muscle trop serré (syndrome des loges)=loge'''
 SRC = {k: [n, u] for k, n, u in (l.split('|') for l in SRC.split('\n'))}; SV = {z+':'+a.split('=')[0]: a.split('=')[1].split(',') for l in SV.split('\n') for z, r in [l.split(':', 1)] for a in r.split(';')}
 IDX = json.load(open(W + 'index.json')); FN = {}; NOMS = {x['n'] for x in IDX}
 for x in IDX: FN.setdefault(x['n'], []).append((x['f'], x.get('z')))
