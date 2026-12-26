@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Que se passe-t-il quand… -> www/quand.json. L : organe affiché -> éléments de l'atlas ; Q : situations.
-Étape : titre, durée, texte, organes [nom, état, mot] (+ accélère, - ralentit, ! souffre), vue [hauteur visée, hauteur visible, angle], secondes, battements par minute."""
-import json, os
+Étape : titre, durée, texte, organes [nom, état, mot] (+ accélère, - ralentit, ! souffre), vue [hauteur visée, hauteur visible, angle], secondes, battements par minute.
+ME : ce qui a été mesuré -> chiffre affiché et rapport avec le repos. La force de la couleur en découle ; sans mesure, force moyenne."""
+import json, math, os
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); W = os.path.join(R, 'www')
 IX = json.load(open(os.path.join(W, 'index.json'), encoding='utf-8')); N = {p['n'] for p in IX}
 JA = ['Muscle droit fémoral','Muscle vaste latéral','Muscle vaste médial','Muscle grand fessier','Muscle biceps fémoral','Muscle gastrocnémien']
@@ -16,7 +17,7 @@ def E(n, d, t, o, v, e=8, b=65): return dict(n=n, d=d, t=t, x=[x.split('|') for 
 Q = [dict(k='courir', n='Tu cours', s='Du premier pas à la récupération', i='cour', e=[
 E('Le départ', 'Les premières secondes', 'Le cerveau donne l’ordre. Les muscles puisent dans leurs réserves sans attendre l’oxygène, et le cœur accélère tout de suite.', ['Zone du mouvement|+|commande','Muscles des jambes|+|se contractent','Cœur|+|accélère'], C, 8, 95),
 E('Le souffle', 'La première minute', 'Tu respires plus vite et plus fort. Le diaphragme travaille davantage, et l’adrénaline ouvre les bronches.', ['Poumons|+|respirent plus','Diaphragme|+|descend plus','Glandes surrénales|+|adrénaline'], T, 8, 120),
-E('Le sang change de route', '', 'Au repos, les muscles reçoivent environ 20 % du sang. Dans un effort maximal, ils en prennent jusqu’à 80 %. Le ventre et les reins en reçoivent bien moins.', ['Muscles des jambes|+|se gorgent de sang','Cœur|+|pompe à fond','Intestin|-|en pause','Reins|-|au ralenti'], C, 9, 150),
+E('Le sang change de route', '', 'Au repos, les muscles reçoivent environ 20 % du sang. Dans un effort maximal, ils en prennent jusqu’à 80 %. Le ventre et les reins en reçoivent bien moins.', ['Muscles des jambes|+|se gorgent','Cœur|+|pompe à fond','Intestin|-|ralenti','Reins|-|ralentis'], C, 9, 150),
 E('Le carburant', '', 'Les muscles brûlent leur propre sucre, et le foie en envoie dans le sang. Quand l’effort dure, les graisses prennent une part plus grande.', ['Foie|+|envoie du sucre','Muscles des jambes|+|brûlent','Cœur|+|bat vite'], C, 8, 150),
 E('La chaleur', '', 'Les muscles chauffent beaucoup. Le cerveau envoie du sang vers la peau et te fait transpirer. En s’évaporant, la sueur te refroidit.', ['Peau|+|transpire','Hypothalamus|+|surveille','Cœur|+|bat vite'], C, 8, 150),
 E('Après', 'Quelques minutes, puis des heures', 'Le nerf vague ralentit le cœur. Les muscles refont leurs réserves de sucre et réparent leurs fibres, ce qui les rend plus solides.', ['Nerf vague|+|calme le jeu','Cœur|-|ralentit','Muscles des jambes|+|se réparent'], C, 9, 80)]),
@@ -56,6 +57,21 @@ E('Les frissons', 'La fièvre monte', 'Le corps se croit trop froid. Les muscles
 E('Le plateau', '', 'La chaleur stimule les défenses et gêne certains microbes. Le cœur bat plus vite, tu respires plus, et tu te sens à plat.', ['Cœur|+|bat plus vite','Poumons|+|respirent plus','Cerveau|-|fatigué','Ganglions|+|se battent'], C, 8, 98),
 E('La sueur', 'La fièvre baisse', 'Le thermostat redescend. Les vaisseaux de la peau s’ouvrent et tu transpires pour perdre la chaleur en trop.', ['Peau|+|transpire','Hypothalamus|-|redescend','Cœur|-|se calme'], C, 8, 80),
 E('Quand ça va trop loin', 'Au-dessus de 40 environ', 'Le cerveau supporte mal la forte chaleur : on peut être confus ou délirer. Et la fièvre n’est qu’un signal : c’est l’infection derrière qui peut être grave.', ['Cerveau|!|confusion','Cœur|!|fatigue'], C, 9, 105)])]
+ME = {
+('courir',2,'Muscles des jambes'): ('1 → 16 L/min', 16), ('courir',2,'Cœur'): ('5 → 20 L/min', 4), ('courir',2,'Intestin'): ('−79 %', .21), ('courir',2,'Reins'): ('−77 %', .23),
+('courir',3,'Muscles des jambes'): ('jusqu’à 16 L/min', 16), ('courir',3,'Cœur'): ('jusqu’à 20 L/min', 4), ('courir',4,'Peau'): ('0,3 → 7 L/min au plus', 23), ('courir',4,'Cœur'): ('jusqu’à 20 L/min', 4),
+('peur',2,'Cœur'): ('130 bpm en parachute', 1.9), ('peur',4,'Glandes surrénales'): ('× 2 à 3', 2.5),
+('alcool',1,'Avant du cerveau'): ('−10 à −23 % d’énergie', .83), ('alcool',2,'Cervelet'): ('−16 % d’énergie', .84),
+('fumer',2,'Cœur'): ('+10 à 15 bpm', 1.18), ('fumer',2,'Artères'): ('+5 à 10 mmHg', 1.07), ('fumer',2,'Glandes surrénales'): ('× 2,5', 2.5),
+('dormir',1,'Poumons'): ('−6 à −25 % d’air', .85), ('dormir',2,'Cerveau'): ('−44 % d’énergie', .56), ('dormir',3,'Cerveau'): ('comme éveillé', 1), ('dormir',5,'Glandes surrénales'): ('+50 % ou plus', 1.5),
+('fievre',2,'Muscles'): ('chaleur × 5 au plus', 5), ('fievre',2,'Peau'): ('presque 0 L/min', .06), ('fievre',3,'Cœur'): ('+7 à 10 bpm par °C', 1.24), ('fievre',4,'Peau'): ('jusqu’à 6 à 8 L/min', 23)}
+def force(r): return round(.34 + .61 * min(1, abs(math.log2(r)) / 4), 2)
+for q in Q:
+    for i, e in enumerate(q['e']):
+        for x in e['x']:
+            m = ME.pop((q['k'], i, x[0]), None)
+            if m: x += [m[0], force(m[1])]
+assert not ME, ME
 S = {
 'courir': [['Sang envoyé aux muscles, au ventre et aux reins','NCBI Bookshelf, Skeletal Muscle Circulation','https://www.ncbi.nlm.nih.gov/books/NBK57139/'],['Énergie : réserves, sucre, graisses','Nature Metabolism, 2020','https://www.nature.com/articles/s42255-020-0251-4'],['Débit du cœur à l’effort','PMC4551211','https://pmc.ncbi.nlm.nih.gov/articles/PMC4551211/']],
 'peur': [['Amygdale, adrénaline, cortisol, retour au calme','Harvard Health','https://www.health.harvard.edu/staying-healthy/understanding-the-stress-response'],['Pâleur, mains froides, tremblements','Cleveland Clinic','https://health.clevelandclinic.org/what-happens-to-your-body-during-the-fight-or-flight-response'],['Digestion ralentie, pupilles','University of New Hampshire','https://www.unh.edu/pacs/panic-understanding-bodys-response-stress']],
@@ -63,10 +79,11 @@ S = {
 'fumer': [['Nicotine : délai, dopamine, adrénaline','BrainFacts','https://brainfacts.org/thinking-sensing-and-behaving/diet-and-lifestyle/2012/nicotine'],['Cœur et tension','National Institute on Drug Abuse','https://nida.nih.gov/sites/default/files/nicotine_0.pdf'],['Maladies et cancers','National Institutes of Health','https://newsinhealth.nih.gov/node/1106'],['Bienfaits de l’arrêt','Santé.fr et Tabac Info Service','https://www.sante.fr/les-bienfaits-de-larret-du-tabac']],
 'dormir': [['Stades du sommeil, rêves, muscles bloqués','NINDS','https://www.ninds.nih.gov/Disorders/patient-caregiver-education/understanding-sleep'],['Réparation et hormones en sommeil profond','NICHD','https://nichd.nih.gov/health/topics/sleep/conditioninfo/pages/what-happens.aspx'],['Cycles et mémoire','Santé publique France','https://www.santepubliquefrance.fr/index.php/sommeil/les-enjeux-de-sante'],['Chaleur des mains et des pieds','Nature, 1999','https://www.doi.org/10.1038/43366'],['Cortisol au réveil','Frontiers in Neuroscience, 2022','https://pubmed.ncbi.nlm.nih.gov/36408390/']],
 'fievre': [['Thermostat, frissons, vaisseaux de la peau','Manuel MSD','https://www.msdmanuals.com/fr/professional/maladies-infectieuses/biologie-des-maladies-infectieuses/fièvre'],['Effet de la chaleur sur les défenses','PMC4786079','https://pmc.ncbi.nlm.nih.gov/articles/PMC4786079/'],['Signes de gravité','Santé.fr','https://www.sante.fr/fievre-de-ladulte'],['Confusion et fièvre','Manuel MSD','https://www.msdmanuals.com/fr/accueil/infections/biologie-des-maladies-infectieuses/fièvre-chez-les-adultes']]}
-for q in Q: q['r'] = S[q['k']]
+CH = {'courir': [['Chiffres : sang reçu par le ventre et les reins', 'Plowman et Smith, Exercise Physiology, chapitre 13', 'https://downloads.lww.com/wolterskluwer_vitalstream_com/sample-content/9780781792073_Plowman/samples/Chapter_13_Cardiovascular_Responses.pdf'], ['Chiffres : peau, effort extrême par forte chaleur', 'Hrčak, revue sur la peau', 'https://hrcak.srce.hr/file/185320']], 'peur': [['Chiffre : cœur pendant un saut en parachute', 'Sensors, 2022', 'https://www.ncbi.nlm.nih.gov/pmc/articles/PMC9099924/'], ['Chiffre : cortisol dans la salive après un stress', 'Université de Dresde', 'https://tu-dresden.de/mn/psychologie/ifap/biopsychologie/forschung/forschungsfelder/trier-social-stress-test']], 'alcool': [['Chiffre : sucre brûlé par tout le cerveau', 'Volkow et al., 2006', 'https://researchconnect.buffalo.edu/en/publications/low-doses-of-alcohol-substantially-decrease-glucose-metabolism-in/'], ['Chiffre : cervelet', 'Journal of Nuclear Medicine, 2012', 'https://jnm.snmjournals.org/content/53/supplement_1/2022']], 'fumer': [['Chiffres : cœur, tension, adrénaline', 'PMC4958544', 'https://pmc.ncbi.nlm.nih.gov/articles/PMC4958544/']], 'dormir': [['Chiffres : sucre brûlé par le cerveau', 'Maquet et al., 1990', 'https://orbi.uliege.be/handle/2268/61927'], ['Chiffre : air respiré, selon les études', 'Wikipedia, Sleep and breathing', 'https://en.wikipedia.org/wiki/Sleep_and_breathing'], ['Chiffre : cortisol au réveil', 'PMC9669756', 'https://pmc.ncbi.nlm.nih.gov/articles/PMC9669756/']], 'fievre': [['Chiffre : frissons, mesurés dans le froid', 'Eur J Appl Physiol, 2001', 'https://pubmed.ncbi.nlm.nih.gov/11394237/'], ['Chiffres : peau, mesurés dans le grand froid et la forte chaleur', 'PMC2963327', 'https://pmc.ncbi.nlm.nih.gov/articles/PMC2963327'], ['Chiffre : cœur par degré de fièvre', 'Biology Insights', 'https://biologyinsights.com/does-heart-rate-rise-when-sick/']]}
+for q in Q: q['r'] = S[q['k']] + CH[q['k']]
 for l in L.values():
     for n in l: assert n in N, n
 for q in Q:
     for e in q['e']:
         for x in e['x']: assert x[0] in L and x[1] in '+-!', x
-json.dump(dict(l=L, q=Q), open(os.path.join(W, 'quand.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':')); print('quand.json', sum(len(q['e']) for q in Q), 'étapes')
+json.dump(dict(l=L, q=Q), open(os.path.join(W, 'quand.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':')); print('quand.json', sum(len(q['e']) for q in Q), 'étapes', sum(len(x) > 3 for q in Q for e in q['e'] for x in e['x']), 'mesures sur', sum(len(e['x']) for q in Q for e in q['e']))

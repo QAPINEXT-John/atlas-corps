@@ -1,15 +1,15 @@
 {
- "version": "1.23.0",
+ "version": "1.24.0",
  "base": "https://qapinext-john.github.io/atlas-corps/",
  "apkMin": 1,
  "files": {
   "app.css": {
-   "h": "fe5ba997af520a3efc29dc0030fd31d307456e521e60d9b82acf1bcae4b58c93",
-   "s": 73926
+   "h": "084f6243a8c67da70c9aae86cd830603e4a41ac7cecc3d5cbc853dfde01fd5a0",
+   "s": 74033
   },
   "app.js": {
-   "h": "97f1e3c1cdb15f4f3ca87b1e4ac2e5834dbd1208206855ab481a359e6799e660",
-   "s": 113833
+   "h": "6d855df7f9f0b555c2489507bb9bd448b7c607bc55e281045bea4edcb605b535",
+   "s": 114468
   },
   "arteres.json": {
    "h": "bf743723c1d6d2823ee8a663d855c4f1cc02f6b36b452e7c0f9816664846754e",
@@ -76,8 +76,8 @@
    "s": 62470
   },
   "fiches.json": {
-   "h": "9f6efda3edd028ef6b333ee2eb05e836db5612e3454561cb8920364082cd8d03",
-   "s": 219164
+   "h": "0807cbfb9c9a1c32143f90426fd2fb7e6bbe7a901b41923dca818cd31ba66cc2",
+   "s": 219402
   },
   "fonts/alegreya-latin-600-normal.woff2": {
    "h": "613096d65a0b482ba1576510fcbed26db985c67aaa76d76b233321e75d1ff1ba",
@@ -112,8 +112,8 @@
    "s": 4239283
   },
   "index.html": {
-   "h": "2442cc09408f8553dd98879809e5acea6b0ccf92303724e7c8d9eeeb24c674fe",
-   "s": 20574
+   "h": "ed950b240533dd2011f3bfcf84dcac5bf227a90a747c744e5b28968ff9ec4770",
+   "s": 20785
   },
   "index.json": {
    "h": "687c9bd97d38fdda0f9e13fb24afd05bebc49a356ea08af46e864d1474add371",
@@ -160,16 +160,16 @@
    "s": 2502746
   },
   "quand.json": {
-   "h": "1443eaa0095c8b0fa9f1d1c626642991ef785edbeb93d762f2686627d7c77588",
-   "s": 17289
+   "h": "4fc212d3388062c220d9738a36112033045c0e46763123205d80eb418a898f2d",
+   "s": 19653
   },
   "rein-ouvert.json": {
    "h": "85093c2b08b0a4e32c3e7a835c4216d08cf3e05e4fcb44ba4ae5a250d1a15d60",
    "s": 1278025
   },
   "relecture.html": {
-   "h": "ae1d74e0090e92401b4c838954e0afa6f0df6a81e1daefed1b51effedeefd8d5",
-   "s": 6092
+   "h": "aa961d9dd60565314122c0f498f2f402cc68728a64e011ffdd3c1b5c0f5d1bfc",
+   "s": 6941
   },
   "trajets.json": {
    "h": "33b85dc46a3c6e5389cfeb6dc6839f95365d3391d91de08f8869c66f9a3d614b",
