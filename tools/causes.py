@@ -88,6 +88,34 @@ jambe|Périostite|ba|av|Mal le long du tibia en courant ou en marchant beaucoup,
 jambe|Fracture de fatigue du tibia|bar|av|Un point précis de l’os fait mal, après avoir couru ou marché plus que d’habitude. Ça peut durer même au repos.|Arrête l’effort et vois un médecin.
 jambe|Sciatique|fr||Fourmis ou douleur qui viennent du dos ou de la fesse et descendent dans la jambe.|Vois un médecin, et vite si le pied traîne.
 jambe|Muscle fatigué|ba||Courbature après un effort, des deux côtés le plus souvent.|Ça passe en quelques jours.
+tete|Bosse ou bleu|ab|@front,crane|Le coup fait saigner un peu sous la peau. Ça gonfle, puis ça change de couleur en quelques jours.|
+tete|Commotion ou saignement dans le crâne|ra|@front,crane|Après un coup sur la tête : mal de tête, nausées, somnolence, trou de mémoire. Un saignement lent peut se révéler plusieurs heures ou jours plus tard.|
+tete|Mâchoire déboîtée ou cassée|ba|@machoire,joue|Après un coup ou un très grand bâillement. Les dents ne se rejoignent plus comme avant.|
+tete|Coup sur l’œil|ra|@oeil|Paupière gonflée et bleue. Si tu vois double ou flou, l’os autour de l’œil ou l’œil lui-même peut être touché.|
+cou|Coup du lapin|ba||La tête part d’un coup en arrière puis en avant, souvent en voiture. La raideur arrive parfois le lendemain.|
+cou|Vertèbre du cou cassée|baf||Après un choc violent ou une chute de haut. Douleur au milieu de la nuque, parfois des fourmis dans les bras.|
+thorax|Côte fêlée ou cassée|ab||Un point précis fait mal en respirant à fond, en toussant ou en appuyant.|
+thorax|Poumon touché|r||Après un choc fort. De l’air ou du sang passe entre le poumon et les côtes, et respirer devient difficile.|
+dos|Bleu ou muscle froissé|ab||Zone sensible à l’endroit du coup, plus raide le lendemain.|
+dos|Vertèbre tassée ou cassée|bar||Douleur au milieu du dos après une chute. Quand l’os est fragile, une petite chute peut suffire.|
+dos|Rein touché|ra|y<1.25|Après un coup dans le bas du dos ou le flanc. Les urines peuvent devenir rouges.|
+ventre|Bleu de la paroi|ab||Zone sensible à l’endroit du coup, surtout quand tu contractes le ventre.|
+ventre|Rate touchée|ra|y>1.03;ga|La rate est sous les côtes à gauche. Elle peut saigner après un choc, parfois avec un retard de plusieurs jours.|
+ventre|Foie touché|ra|y>1.03;dr|Le foie est sous les côtes à droite. Un choc fort peut le faire saigner.|
+bassin|Bleu ou muscle froissé|ab||Zone sensible à l’endroit du coup ou de la chute.|
+bassin|Bassin cassé|ba||Après une chute ou un choc fort. Se tenir debout ou marcher fait très mal.|
+bras|Bleu ou muscle froissé|ab||Zone sensible à l’endroit du coup. Ça gonfle, puis ça change de couleur.|
+bras|Épaule déboîtée|bar|y>1.25|La tête de l’os du bras sort de sa place. L’épaule change de forme et ne bouge presque plus.|
+bras|Clavicule ou haut du bras cassé|ab|y>1.25|Souvent après une chute sur l’épaule ou sur la main. Un os fait mal au toucher et l’épaule tombe.|
+bras|Coude ou avant-bras cassé|ab|@coude,avantbras|Après une chute sur la main ou le coude. Ça gonfle vite et le coude ne se tend plus.|
+hanche|Muscle écrasé (béquille)|ab||Un coup sur la cuisse écrase le muscle contre l’os. Il devient dur et plier le genou fait mal.|
+hanche|Col du fémur cassé|bar|y>.74|Après une chute, surtout quand l’os est fragile. La jambe ne porte plus et tourne souvent vers l’extérieur.|
+genou|Ligament étiré ou déchiré|ba||Après une torsion ou un choc sur le côté. Le genou gonfle ou lâche.|
+genou|Rotule ou os cassé|ab||Après une chute sur le genou. Ça gonfle vite et tendre la jambe devient difficile.|
+jambe|Bleu ou muscle froissé|ab||Zone sensible à l’endroit du coup. Ça gonfle, puis ça change de couleur.|
+jambe|Tibia ou péroné cassé|ab||Après un choc ou une torsion. L’os fait mal au toucher et s’appuyer dessus est très difficile.|
+jambe|Muscle trop serré (syndrome des loges)|ra||Rare. Le muscle gonfle dans son enveloppe et étouffe. La douleur devient énorme et ne cède à rien.|
+pied|Os du pied ou de la cheville cassé|ab||Après une torsion ou une chute. Un os fait mal au toucher et marcher est très difficile.|
 '''
 # Étendue de la douleur : P plutôt un point précis, D plutôt étalée. Absent = les deux, ou pas de source assez claire.
 # Organes = étalé, mal situé (NBK412, AAPM&R) sauf vésicule, rein, appendice ; paroi du ventre = quelques cm (AAFP 2001 p431) ;
@@ -102,14 +130,14 @@ D = '''main:Canal carpien,Nerf ulnaire pincé,Arthrose des doigts,Doigts blancs 
 thorax:Le cœur,Reflux,Zona|dos:Sciatique,Calcul dans le rein,Zona|ventre:Estomac ou reflux,Intestin irrité, gaz ou constipation,Zona|bassin:Infection urinaire,Règles ou ovaires,Nerf de l’aine|hanche:Arthrose de la hanche,Sciatique,Nerf de la cuisse comprimé
 genou:Arthrose,Rotule irritée|jambe:Périostite,Sciatique,Muscle fatigué'''
 # Graves : la taille de la zone ne les fait jamais sortir de la liste.
-GR = 'thorax:Le cœur|tete:Crise de glaucome|jambe:Phlébite|ventre:Appendicite,Diverticulite,Vésicule biliaire|dos:Infection du rein,Calcul dans le rein'
+GR = 'thorax:Le cœur|tete:Crise de glaucome|jambe:Phlébite|ventre:Appendicite,Diverticulite,Vésicule biliaire|dos:Infection du rein,Calcul dans le rein|tete:Commotion ou saignement dans le crâne|cou:Vertèbre du cou cassée|thorax:Poumon touché|dos:Vertèbre tassée ou cassée,Rein touché|ventre:Rate touchée,Foie touché|bassin:Bassin cassé|hanche:Col du fémur cassé|jambe:Muscle trop serré (syndrome des loges)'
 # Fréquence chez l'adulte en général, pour classer du plus probable au moins probable. F1 fréquent, F3 plus rare, le reste entre les deux.
 # Poitrine : paroi 20 %, reflux 13 %, côtes 13 % en médecine de ville (AAFP 2013 p177) ; dos : muscles et ligaments 70 % ; ventre : appendicite 2 %, diverticulite 3 %.
-F1 = '''main:Entorse ou fracture du doigt,Canal carpien,Tendon trop sollicité,Arthrose des doigts|tete:Mal de tête de tension,Migraine,Muscles du cou tendus,Dent,Poussière ou œil griffé,Conjonctivite,Bouchon de cire
+F1 = '''tete:Bosse ou bleu|cou:Coup du lapin|thorax:Côte fêlée ou cassée|dos:Bleu ou muscle froissé|ventre:Bleu de la paroi|bassin:Bleu ou muscle froissé|bras:Bleu ou muscle froissé|hanche:Muscle écrasé (béquille)|genou:Ligament étiré ou déchiré|jambe:Bleu ou muscle froissé|main:Entorse ou fracture du doigt,Canal carpien,Tendon trop sollicité,Arthrose des doigts|tete:Mal de tête de tension,Migraine,Muscles du cou tendus,Dent,Poussière ou œil griffé,Conjonctivite,Bouchon de cire
 pied:Ongle incarné,Oignon (hallux valgus),Orteil cogné ou cassé,Entorse de la cheville,Talon : aponévrose plantaire|bras:Tendons de l’épaule,Muscle trop sollicité,Coude du tennisman|cou:Torticolis ou muscle contracté,Ganglion ou gorge infectée
 thorax:Paroi des côtes,Reflux|dos:Lumbago,Muscle contracté|ventre:Estomac ou reflux,Intestin irrité, gaz ou constipation|bassin:Infection urinaire,Règles ou ovaires,Tendon de l’aine|hanche:Arthrose de la hanche,Tendons du fessier,Sciatique,Claquage
 genou:Rotule irritée,Ménisque,Arthrose|jambe:Crampe ou claquage du mollet,Muscle fatigué,Périostite'''
-F3 = 'tete:Crise de glaucome,Nerf du visage|thorax:Zona|dos:Calcul dans le rein,Infection du rein,Zona|ventre:Zona|bassin:Nerf de l’aine|genou:Nerf irrité|jambe:Phlébite,Fracture de fatigue du tibia'
+F3 = 'cou:Vertèbre du cou cassée|thorax:Poumon touché|dos:Rein touché|jambe:Muscle trop serré (syndrome des loges)|tete:Crise de glaucome,Nerf du visage|thorax:Zona|dos:Calcul dans le rein,Infection du rein,Zona|ventre:Zona|bassin:Nerf de l’aine|genou:Nerf irrité|jambe:Phlébite,Fracture de fatigue du tibia'
 def lis(t):
     r = set()
     for b in t.replace('\n', '|').split('|'):
@@ -125,102 +153,183 @@ for l in T.strip().split('\n'):
     O[-1]['q'] = 1 if (z, n) in F1 else 3 if (z, n) in F3 else 2
     if (z, n) in GR: O[-1]['g'] = 1
 assert not (P & D) and not (F1 & F3) and (P | D | GR | F1 | F3) <= vu, (P | D | GR | F1 | F3) - vu
-# Âge (moins de 30, 30 à 49, 50 à 64, 65 et plus), durée (aujourd'hui, quelques jours, des semaines ou plus), sexe plus touché.
-# + plus courant, - moins, x très rare à cet âge ou avec cette durée, 0 sans effet connu. « / » : homme / femme.
-# Cœur : 55 ans homme, 65 ans femme (score de Marburg, PMC4617269) ; genou (AAFP 2026) ; épaule (AAFP 2008 p453, 5-Minute Clinical Consult) ; dos (NBK538173) ;
-# appendicite 10 à 30 ans (GPnotebook) ; diverticules (GPnotebook) ; migraine (Cephalalgia 2010) ; zona (PMC1490195) ; phlébite (Naess 2007) ; main (JAMA 2022, PMC6344158) ;
-# goutte (PMC8675498, ar1907) ; calculs (PMC5577325, UK Biobank). Les autres lignes viennent de connaissances générales, sans source propre.
-AG = '''main:Panaris|0000|0+x|
-main:Entorse ou fracture du doigt|0000|++-|
-main:Tendinite du pouce|0+00|-00|f
-main:Arthrose de la base du pouce|x-++|-0+|f
-main:Entorse ou fracture du poignet|0000|++-|
-main:Canal carpien|-++0|-0+|f
-main:Nerf ulnaire pincé|0000|-0+|
-main:Doigt à ressaut|-0++|-0+|f
-main:Arthrose des doigts|x-++|--+|f
-main:Doigts blancs au froid (Raynaud)|+000|00+|f
-main:Tendon trop sollicité|0000|0+0|
-tete:Poussière ou œil griffé|0000|++x|
-tete:Orgelet|0000|0+-|
-tete:Conjonctivite|0000|0+-|
-tete:Crise de glaucome|x-0+|+-x|f
-tete:Otite du conduit|0000|0+-|
-tete:Otite derrière le tympan|0000|++-|
-tete:Bouchon de cire|000+|00+|
-tete:Articulation de la mâchoire|0+0-|-0+|f
-tete:Dent|0000|0+0|
-tete:Sinusite|0000|0+-|
-tete:Choc sur le nez|0000|++-|
-tete:Mal de tête de tension|0000|+00|
-tete:Migraine|++0-|++0|f
-tete:Muscles du cou tendus|0000|0+0|
-tete:Nerf du visage|x-++|00+|f
-pied:Ongle incarné|+000|0+0|
-pied:Goutte|x0++/xx-+|++x|
-pied:Oignon (hallux valgus)|-0++|--+|f
-pied:Orteil cogné ou cassé|0000|++-|
-pied:Entorse de la cheville|+000|++-|
-pied:Talon : aponévrose plantaire|-++0|-0+|
-pied:Tendon d’Achille|0000|-0+|
-pied:Fracture de fatigue|0000|-+0|
-pied:Névrome de Morton|-++0|-0+|f
-pied:Nerf pincé|0000|00+|
-bras:Tendons de l’épaule|-+++|-0+|
-bras:Épaule gelée|x0+0|x-+|f
-bras:Nerf pincé dans le cou|-0++|000|
-bras:Coude du tennisman|-++-|-0+|
-bras:Nerf ulnaire pincé au coude|0000|-0+|
-bras:Muscle trop sollicité|+000|++-|
-cou:Torticolis ou muscle contracté|+000|++0|
-cou:Nerf pincé dans le cou|-0++|00+|
-cou:Ganglion ou gorge infectée|+000|0+-|
-thorax:Le cœur|x-++/x--+|000|
-thorax:Paroi des côtes|0000|000|
-thorax:Reflux|0000|00+|
-thorax:Zona|--++|-+-|f
-dos:Lumbago|0000|++0|
-dos:Sciatique|-++0|0+0|
-dos:Calcul dans le rein|-+++|+0x|h
-dos:Infection du rein|0000|0+x|f
-dos:Muscle contracté|+000|++0|
-dos:Zona|--++|-+-|f
-ventre:Estomac ou reflux|0000|000|
-ventre:Vésicule biliaire|-0++|+00|f
-ventre:Appendicite|+0--|++x|
-ventre:Diverticulite|x-++|0+x|
-ventre:Intestin irrité, gaz ou constipation|++00|00+|f
-ventre:Muscle du ventre|0000|++-|
-ventre:Zona|--++|-+-|f
-bassin:Infection urinaire|0000|0+-|
-bassin:Hernie|--0+|-0+|h
-bassin:Règles ou ovaires|++-x|+00|
-bassin:Tendon de l’aine|++0-|0+0|
-bassin:Nerf de l’aine|0000|00+|
-hanche:Arthrose de la hanche|x-++|x-+|
-hanche:Tendons du fessier|-0++|-0+|f
-hanche:Sciatique|-++0|0+0|
-hanche:Nerf de la cuisse comprimé|0000|-0+|
-hanche:Claquage|++0-|++-|
-genou:Rotule irritée|++--|-0+|f
-genou:Tendon de la rotule|++--|-0+|
-genou:Ménisque|00+0|++0|
-genou:Arthrose|x-++|--+|
-genou:Kyste derrière le genou|--0+|-0+|
-genou:Nerf irrité|0000|000|
-jambe:Phlébite|x-0+|0+x|
-jambe:Crampe ou claquage du mollet|0000|++-|
-jambe:Périostite|++--|-0+|
-jambe:Fracture de fatigue du tibia|+000|-0+|
-jambe:Sciatique|-++0|0+0|
-jambe:Muscle fatigué|0000|++-|'''
+# zone:cause | âge (moins de 30, 30 à 49, 50 à 64, 65 et plus) | durée (aujourd'hui, quelques jours, des semaines ou plus) | sexe plus touché | début | terrain | sources
+# + plus courant, - moins, x très rare, 0 ou vide sans effet. Âge « / » : homme / femme.
+# début : c après un choc, e après un effort ou un geste répété, x montrée seulement après un choc.
+# terrain : d diabète, c tension, cholestérol ou tabac, p phlébite, opération, plâtre ou long trajet, g enceinte, o os fragiles.
+# Règle : pas d'effet de l'âge, du sexe ni du terrain sans source. La durée et le début suivent la nature de la cause.
+AG = '''main:Panaris||0+x||||
+main:Entorse ou fracture du doigt||++-||c||
+main:Tendinite du pouce||-00|f|e|g|main,gros
+main:Arthrose de la base du pouce|x-++|-0+|f|||doigts,main2
+main:Entorse ou fracture du poignet||++-||c|o|os
+main:Canal carpien|-++0|-0+|f|e|dg|main,main2,gros,carp
+main:Nerf ulnaire pincé||-0+||e||
+main:Doigt à ressaut||-0+|f|e|d|main,main2
+main:Arthrose des doigts|x-++|--+|f|||doigts
+main:Doigts blancs au froid (Raynaud)|+000|00+|f|||rayn
+main:Tendon trop sollicité||0+0||e||
+tete:Poussière ou œil griffé||++x||c||
+tete:Orgelet||0+-||||
+tete:Conjonctivite||0+-||||
+tete:Crise de glaucome|x-++|+-x|f|||glau
+tete:Otite du conduit||0+-||||
+tete:Otite derrière le tympan||++-||||
+tete:Bouchon de cire||00+||||
+tete:Articulation de la mâchoire|+0--|-0+|f|c||mach
+tete:Dent||0+0||c||
+tete:Sinusite||0+-||||
+tete:Choc sur le nez||++-||c||
+tete:Mal de tête de tension||+00||||
+tete:Migraine|++0-|++0|f|||migr
+tete:Muscles du cou tendus||0+0||ce||
+tete:Nerf du visage|x-++|00+|f|||trij
+pied:Ongle incarné||0+0||||
+pied:Goutte|x0++/xx-+|++x||||gout
+pied:Oignon (hallux valgus)|-0++|--+|f|||oign
+pied:Orteil cogné ou cassé||++-||c||
+pied:Entorse de la cheville||++-||c||
+pied:Talon : aponévrose plantaire|-++0|-0+||e||talo
+pied:Tendon d’Achille|-++0|-0+||e||achi
+pied:Fracture de fatigue||-+0||e||fati
+pied:Névrome de Morton|-++0|-0+|f|e||mort
+pied:Nerf pincé||00+||||
+bras:Tendons de l’épaule|-+++|-0+||ce||epau
+bras:Épaule gelée|x0+0|x-+|f||d|gele
+bras:Nerf pincé dans le cou|-0++|000||||cerv
+bras:Coude du tennisman|-++-|-0+||e||tenn
+bras:Nerf ulnaire pincé au coude||-0+||e||
+bras:Muscle trop sollicité||++-||e||
+cou:Torticolis ou muscle contracté||++0||ce||
+cou:Nerf pincé dans le cou|-0++|00+||||cerv
+cou:Ganglion ou gorge infectée||0+-||||
+thorax:Le cœur|x-++/x--+|000||e|dc|coeu,risq
+thorax:Paroi des côtes||000||ce||
+thorax:Reflux||00+||||
+thorax:Zona|--++|-+-|f|||zona
+dos:Lumbago||++0||ce||dos
+dos:Sciatique|-++0|0+0||e||dos
+dos:Calcul dans le rein|-+++|+0x|h|||calc
+dos:Infection du rein||0+x|f||g|rein
+dos:Muscle contracté||++0||ce||
+dos:Zona|--++|-+-|f|||zona
+ventre:Estomac ou reflux||000||||
+ventre:Vésicule biliaire|-0++|+00|f|||vesi
+ventre:Appendicite|+0--|++x||||appe
+ventre:Diverticulite|x-++|0+x||||dive
+ventre:Intestin irrité, gaz ou constipation|++00|00+|f|||inte
+ventre:Muscle du ventre||++-||e||
+ventre:Zona|--++|-+-|f|||zona
+bassin:Infection urinaire||0+-||||urin
+bassin:Hernie|--0+|-0+|h|e||hern
+bassin:Règles ou ovaires|++-x|+00||||regl
+bassin:Tendon de l’aine||0+0||e||
+bassin:Nerf de l’aine||00+||||
+hanche:Arthrose de la hanche|x-++|x-+||||hanc
+hanche:Tendons du fessier||-0+||e||
+hanche:Sciatique|-++0|0+0||e||dos
+hanche:Nerf de la cuisse comprimé||-0+||||
+hanche:Claquage||++-||e||
+genou:Rotule irritée|++--|-0+||e||geno
+genou:Tendon de la rotule||-0+||e||
+genou:Ménisque||++0||ce||
+genou:Arthrose|x-++|--+||||geno
+genou:Kyste derrière le genou|--0+|-0+||||kyst
+genou:Nerf irrité||000||||
+jambe:Phlébite|x-0+|0+x||c|pg|phle
+jambe:Crampe ou claquage du mollet||++-||e||
+jambe:Périostite||-0+||e||peri
+jambe:Fracture de fatigue du tibia||-0+||e||fati
+jambe:Sciatique|-++0|0+0||e||dos
+jambe:Muscle fatigué||++-||e||
+tete:Bosse ou bleu||++-||cx||
+tete:Commotion ou saignement dans le crâne||++-||cx||
+tete:Mâchoire déboîtée ou cassée||++-||cx||
+tete:Coup sur l’œil||++-||cx||
+cou:Coup du lapin||++0||cx||
+cou:Vertèbre du cou cassée||++-||cx|o|os
+thorax:Côte fêlée ou cassée||++0||cx||
+thorax:Poumon touché||++x||cx||
+dos:Bleu ou muscle froissé||++-||cx||
+dos:Vertèbre tassée ou cassée|--0+|++0||cx|o|os,vert
+dos:Rein touché||++x||cx||
+ventre:Bleu de la paroi||++-||cx||
+ventre:Rate touchée||++-||cx||
+ventre:Foie touché||++-||cx||
+bassin:Bleu ou muscle froissé||++-||cx||
+bassin:Bassin cassé||++-||cx||
+bras:Bleu ou muscle froissé||++-||cx||
+bras:Épaule déboîtée||++x||cx||
+bras:Clavicule ou haut du bras cassé||++-||cx|o|os
+bras:Coude ou avant-bras cassé||++-||cx|o|os
+hanche:Muscle écrasé (béquille)||++-||cx||
+hanche:Col du fémur cassé|x-0+|++-|f|cx|o|os,femu
+genou:Ligament étiré ou déchiré||++0||cx||
+genou:Rotule ou os cassé||++-||cx||
+jambe:Bleu ou muscle froissé||++-||cx||
+jambe:Tibia ou péroné cassé||++-||cx||
+jambe:Muscle trop serré (syndrome des loges)||+-x||cx||
+pied:Os du pied ou de la cheville cassé||++-||cx||'''
+SR = '''coeu|score de Marburg|https://pmc.ncbi.nlm.nih.gov/articles/PMC4617269
+risq|facteurs de risque du cœur|https://pmc.ncbi.nlm.nih.gov/articles/PMC1071353
+main|main, diabète|https://pmc.ncbi.nlm.nih.gov/articles/PMC6344158
+main2|mains, revue|https://pubmed.ncbi.nlm.nih.gov/35762992/
+gros|mains et grossesse|https://pubmed.ncbi.nlm.nih.gov/40746749/
+carp|canal carpien|https://pubmed.ncbi.nlm.nih.gov/15234492/
+doigts|arthrose des doigts|https://pubmed.ncbi.nlm.nih.gov/19482338/
+rayn|Raynaud|https://www.ncbi.nlm.nih.gov/books/NBK499833/
+glau|glaucome|https://www.ncbi.nlm.nih.gov/books/NBK430857/
+mach|mâchoire|https://www.aafp.org/afp/2015/0315/p378.html
+migr|migraine|https://pubmed.ncbi.nlm.nih.gov/20713557/
+trij|nerf du visage|https://www.ncbi.nlm.nih.gov/books/NBK554486/
+gout|goutte|https://link.springer.com/doi/10.1186/ar1907
+oign|oignon|https://pubmed.ncbi.nlm.nih.gov/20868524/
+talo|talon|https://aafp.org/pubs/afp/issues/2019/0615/p744.pdf
+achi|tendon d’Achille|https://www.aafp.org/fpe/2025/557-foot-conditions-adults/foot-pain-and-overuse-disorders
+fati|fractures de fatigue|https://pubmed.ncbi.nlm.nih.gov/29939612/
+mort|Morton|https://litfl.com/morton-neuroma/
+epau|épaule|https://www.aafp.org/afp/2008/0215/p453
+gele|épaule gelée|https://www.aafp.org/afp/2011/0115/p137
+cerv|nerf du cou|https://statpearls.com/point-of-care/19244
+tenn|coude du tennisman|https://blogs.bmj.com/bjsm/2024/12/23/the-msk-playbook-tennis-elbow/
+zona|zona|https://pmc.ncbi.nlm.nih.gov/articles/PMC1490195
+dos|dos|https://www.ncbi.nlm.nih.gov/books/NBK538173/
+calc|calculs|https://pmc.ncbi.nlm.nih.gov/articles/5577325
+rein|infection du rein|https://www.aafp.org/afp/2005/0301/p933.html
+vesi|vésicule|https://www.ncbi.nlm.nih.gov/books/NBK459370/
+appe|appendicite|https://gpnotebook.com/pages/general-practice/appendicitis/epidemiology
+dive|diverticules|https://gpnotebook.com/pages/gastroenterology/diverticular-disease/epidemiology-of-diverticular-disease
+inte|intestin irrité|https://pmc.ncbi.nlm.nih.gov/articles/3921083/
+urin|infections urinaires|https://www.aafp.org/fpe/2024/543-renal-urinary-conditions/urinary-tract-infections
+hern|hernie|https://pmc.ncbi.nlm.nih.gov/articles/PMC3761354
+regl|règles|https://pmc.ncbi.nlm.nih.gov/articles/PMC3312222
+hanc|hanche|https://www.aafp.org/pubs/afp/issues/2021/0115/p81.html
+geno|genou|https://www.aafp.org/afp/2026/0700/knee-pain-adults-adolescents.html
+kyst|kyste du genou|https://www.aafp.org/afp/2003/0901/p917
+phle|phlébite|https://pmc.ncbi.nlm.nih.gov/articles/PMC2020806
+peri|périostite|https://statpearls.com/point-of-care/42693
+os|os fragiles|https://pmc.ncbi.nlm.nih.gov/articles/PMC3570963
+vert|vertèbres|https://pmc.ncbi.nlm.nih.gov/articles/PMC3929546
+femu|col du fémur|https://www.nature.com/articles/nrrheum.2009.260'''
+SR = {k: [n, u] for k, n, u in (l.split('|') for l in SR.split('\n'))}
 _a = {}
-for l in AG.split('\n'): z, r = l.split(':', 1); n, g, d, s = r.rsplit('|', 3); _a[z, n] = (g, d, s); assert all(len(x) == 4 and not set(x) - set('+-0x') for x in g.split('/')) and len(d) == 3 and not set(d) - set('+-0x') and s in ('', 'h', 'f'), l
+for l in AG.split('\n'):
+    z, r = l.split(':', 1); n, g, d, s, o, k, f = r.rsplit('|', 6); f = [x for x in f.split(',') if x]
+    assert all(len(x) == 4 and not set(x) - set('+-0x') for x in g.split('/') if g) and len(d) == 3 and not set(d) - set('+-0x') and s in ('', 'h', 'f') and not set(o) - set('cex') and not set(k) - set('dcpgo'), l
+    assert set(f) <= set(SR) and (f or not (g or s or k)), 'sans source : ' + l
+    _a[z, n] = (g, d, s, o, k, f)
 assert set(_a) == vu, set(_a) ^ vu
+assert {x for v in _a.values() for x in v[5]} == set(SR)
 for o in O:
-    g, d, s = _a[o['z'], o['n']]
-    if set(g) != {'0'}: o['ag'] = g
+    o.pop('a')
+    g, d, s, b, k, f = _a[o['z'], o['n']]
+    if g: o['ag'] = g
     if set(d) != {'0'}: o['du'] = d
     if s: o['sx'] = s
+    if b: o['o'] = b
+    if k: o['tr'] = k
+    if f: o['r'] = [SR[x] for x in f]
+_h = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'www', 'index.html'); _t = open(_h, encoding='utf-8').read(); _i = _t.index('<!--sj-->'); _j = _t.index('<!--/sj-->')
+open(_h, 'w', encoding='utf-8').write(_t[:_i] + '<!--sj-->' + ', '.join('<a href="%s">%s</a>' % (u, n) for n, u in SR.values()) + _t[_j:])
 json.dump(O, open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'www/causes.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
 print(len(O), 'causes', {z: sum(o['z'] == z for o in O) for z in Z})
