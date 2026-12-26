@@ -40,6 +40,11 @@ public class MainActivity extends Activity {
                 try { return new WebResourceResponse(mime(p), "UTF-8", ota.open(p)); }
                 catch (Exception e) { return new WebResourceResponse("text/plain", "UTF-8", 404, "Introuvable", null, new ByteArrayInputStream(new byte[0])); }
             }
+            // moteur d'affichage tué par Android (mémoire) : on relance l'écran au lieu de planter. Appelé à partir d'Android 8.
+            public boolean onRenderProcessGone(WebView v, android.webkit.RenderProcessGoneDetail d) {
+                if (v != web) return true;
+                setContentView(new android.view.View(MainActivity.this)); web.destroy(); web = null; recreate(); return true;
+            }
             // les liens (sources, licences) s'ouvrent dans le navigateur
             @Override public boolean shouldOverrideUrlLoading(WebView v, String url) {
                 Uri u = Uri.parse(url);
@@ -61,11 +66,12 @@ public class MainActivity extends Activity {
     }
     // Retour : ferme d'abord le panneau ou la fiche ouverte, puis l'appli.
     @Override public void onBackPressed() {
+        if (web == null) { moveTaskToBack(true); return; }
         web.evaluateJavascript("window.Atlas?String(Atlas.back()):'false'", new ValueCallback<String>() {
             public void onReceiveValue(String v) { if (v == null || !v.contains("true")) moveTaskToBack(true); }
         });
     }
-    @Override protected void onResume() { super.onResume(); web.onResume(); }
-    @Override protected void onPause() { web.onPause(); super.onPause(); }
-    @Override protected void onDestroy() { web.destroy(); super.onDestroy(); }
+    @Override protected void onResume() { super.onResume(); if (web != null) web.onResume(); }
+    @Override protected void onPause() { if (web != null) web.onPause(); super.onPause(); }
+    @Override protected void onDestroy() { if (web != null) web.destroy(); super.onDestroy(); }
 }

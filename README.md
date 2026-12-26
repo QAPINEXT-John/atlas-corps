@@ -12,7 +12,7 @@ Les applis installées la téléchargent toutes seules à l'ouverture (seulement
 
 ## Quand faut-il un nouvel APK ?
 
-Seulement si le dossier `android` change. Augmente alors `versionCode` dans `android/AndroidManifest.xml`, `apkMin` et `version` dans `release.json`, puis lance `./android/build.sh`. L'appli propose « Installer » et le nouvel APK s'installe par-dessus l'ancien, sans désinstaller.
+Seulement si le dossier `android` change. Augmente alors `versionCode` dans `android/AndroidManifest.xml`, `apkMin` et `version` dans `release.json`, puis lance `./android/build.sh --apk`. Sinon, `./android/build.sh` tout court suffit : il ne refait pas l'APK, pour ne pas alourdir le dépôt. L'appli propose « Installer » et le nouvel APK s'installe par-dessus l'ancien, sans désinstaller.
 
 La clé de signature (`android/signature/`) n'est pas dans le dépôt. Sans elle, impossible de publier un APK qui remplace l'ancien : garde-la en lieu sûr.
 
