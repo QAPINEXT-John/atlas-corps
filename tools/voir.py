@@ -188,6 +188,10 @@ lomb|Mal de dos simple|https://www.ncbi.nlm.nih.gov/books/NBK538173/
 spas|Entorses, crampes et muscles serrés|https://www.ebsco.com/research-starters/consumer-health/muscle-sprains-spasms-and-disorders
 nuqu|Nuque et mal de tête|https://pmc.ncbi.nlm.nih.gov/articles/PMC6443880
 dive|Poches du côlon et âge|https://gpnotebook.com/pages/gastroenterology/diverticular-disease/epidemiology-of-diverticular-disease'''
+# « Comment ça guérit » : seulement là où le modèle (os long, ligament) ressemble au vrai cas
+def GU(k, t):
+    if 'Entorse de la' in k or 'fracture du doigt' in k or 'Ligament étiré' in k: return 'g-entorse'
+    if t == 'c' and not any(x in k for x in ('nez', 'Mâchoire', 'Vertèbre', 'Col du', 'Bassin', 'Achille', 'Rotule')): return 'g-os'
 SV = '''main:Entorse ou fracture du doigt=spas;Panaris=paro;Entorse ou fracture du poignet=scaph,chute;Canal carpien=carp;Nerf ulnaire pincé=cubi;Doigt à ressaut=main2;Arthrose de la base du pouce=arth,main2;Arthrose des doigts=arth;Doigts blancs au froid (Raynaud)=rayn;Tendinite du pouce=main2;Tendon trop sollicité=tend
 tete:Muscles du cou tendus=nuqu;Poussière ou œil griffé=corn;Crise de glaucome=glau;Otite du conduit=otex;Otite derrière le tympan=otmo;Articulation de la mâchoire=atm;Dent=cari;Mal de tête de tension=tens;Migraine=migr;Nerf du visage=trij;Commotion ou saignement dans le crâne=hema;Coup sur l’œil=oeil;Bosse ou bleu=cram
 pied:Ongle incarné=inca;Goutte=gout;Oignon (hallux valgus)=hall;Orteil cogné ou cassé=ortl;Entorse de la cheville=chev;Talon : aponévrose plantaire=hall,pied;Tendon d’Achille=tend;Fracture de fatigue=fati;Névrome de Morton=hall;Os du pied ou de la cheville cassé=pied,ortl
@@ -245,6 +249,8 @@ for l in T.strip().split('\n'):
         o['p'], o['q'] = point(p); o['m'] = int(pair(p))
     if 'Vertèbre' in k: o['q'] = [0, 1, .12]
     if k in SV: o['s'] = [SRC[x] for x in SV[k]]
+    w = GU(k, t)
+    if w: o['w'] = w
     if cm: o['c'] = cm; cm in S or print('comparaison absente :', cm)
     O[k] = o
 assert set(O) == C, C ^ set(O)
