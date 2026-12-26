@@ -1,5 +1,5 @@
 {
- "version": "1.25.1",
+ "version": "1.26.0",
  "base": "https://qapinext-john.github.io/atlas-corps/",
  "apkMin": 1,
  "files": {
@@ -8,8 +8,8 @@
    "s": 75291
   },
   "app.js": {
-   "h": "85243f5a60fc7ed35980c1fe1a7900c806e74b39bc5da12f7c10974324b7aa0f",
-   "s": 131668
+   "h": "530eeb7f5ea6ee2f5acb61bdecd0ed9748b2087546859d18d5666ce4df54aa0b",
+   "s": 141453
   },
   "arteres.json": {
    "h": "bf743723c1d6d2823ee8a663d855c4f1cc02f6b36b452e7c0f9816664846754e",
@@ -116,8 +116,8 @@
    "s": 4239283
   },
   "index.html": {
-   "h": "9ca4fa1d1cb174cdeed24cad3bf1d231f8659bd7027aea074aa296016563d632",
-   "s": 23118
+   "h": "8049d83f8555b095ecdb658ee3b96ee4b653c07c5a11e0e77ab704406e4dc636",
+   "s": 24021
   },
   "index.json": {
    "h": "687c9bd97d38fdda0f9e13fb24afd05bebc49a356ea08af46e864d1474add371",
@@ -175,9 +175,17 @@
    "h": "5386f53b8ed2df37e071a75be9376524e411906d7aa18d092d544626e9e4de0f",
    "s": 7245
   },
+  "sain-genou.json": {
+   "h": "0aa67c113fc42260ad3e96c5bb6e283388ece9c0353036af3e6ae1930984c736",
+   "s": 623892
+  },
+  "sain-os.json": {
+   "h": "69b5ba590672e860410eabc0b1c9e9c633a605ddc4971657a659a5203cd8c255",
+   "s": 2510975
+  },
   "sain.json": {
-   "h": "e20bfbb7c2f6916453b9dd3863fc5def38ee276eba422506c365da0a6bd53def",
-   "s": 6393
+   "h": "6318bc9523e75ea7b28d506065c7a2e931952b8f1bc5f3ef7797ca5fb8656a87",
+   "s": 12687
   },
   "trajets.json": {
    "h": "33b85dc46a3c6e5389cfeb6dc6839f95365d3391d91de08f8869c66f9a3d614b",
