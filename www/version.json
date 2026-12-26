@@ -1,15 +1,15 @@
 {
- "version": "1.33.0",
+ "version": "1.34.0",
  "base": "https://qapinext-john.github.io/atlas-corps/",
  "apkMin": 1,
  "files": {
   "app.css": {
-   "h": "79850fb62f74ad343fe23c2084f6095d9ced1db9c0b8f61251484f42c6504e7a",
-   "s": 79005
+   "h": "1b8cde9e33668a38244b208a0cd80d761e17970cb2715a3d56929b1f2fc4c849",
+   "s": 80710
   },
   "app.js": {
-   "h": "12c20f4e0045875d47ebb04719397399d5248f79180624da50d45485c59f0daf",
-   "s": 213024
+   "h": "105513431eea4e84dd2ee46078de80af4037e0b08f2731f20323f0604883c0eb",
+   "s": 214034
   },
   "arteres.json": {
    "h": "bf743723c1d6d2823ee8a663d855c4f1cc02f6b36b452e7c0f9816664846754e",
@@ -120,8 +120,8 @@
    "s": 4239283
   },
   "index.html": {
-   "h": "cde98ad96d853f3967bcecf5892ca21f860f0392b755d57672794d61ec5c6a7d",
-   "s": 32439
+   "h": "4d317b40c404ec43842f14130bf4086197c7462e3aa700a3164a2bf6b8d0e326",
+   "s": 32406
   },
   "index.json": {
    "h": "830cac944f3f7f612862664972fe9586d3e0799ce9e207b113cf0fc29ba2b533",
@@ -210,6 +210,10 @@
   "vendor/three.min.js": {
    "h": "9274bbcec8d96168626c732b5d31c775aa8cfb7eaa0599bec0c175908a2c1ce2",
    "s": 603445
+  },
+  "vues.json": {
+   "h": "bbb8e59d9dcbe00eb05900e32a54ed868eed793291ebbb62387f77624bc787d8",
+   "s": 204687
   }
  }
 }
