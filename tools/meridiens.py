@@ -91,8 +91,8 @@ dict(k='me-vessie', me=1, n='Méridien de la Vessie', s='De l’œil au petit or
  M('V57', 'V57, Chengshan', 'Sous le muscle du mollet', 'Il est là où le muscle du mollet devient tendon. La tradition le relie au mal de dos et à la constipation.', 'Muscle gastrocnémien|Tendon d’Achille|Nerf sural|Petite veine saphène', .45, 2.8),
  M('V60', 'V60, Kunlun', 'Entre la cheville et le tendon d’Achille', 'Il porte le nom d’une montagne de Chine. La tradition le relie au talon, au dos et à la nuque.', 'Fibulas (péronés)|Nerf sural|Tendon d’Achille|Petite veine saphène', .28, 2.1),
  M('V67', 'V67, Zhiyin', 'Au coin de l’ongle du petit orteil', 'C’est la fin de la ligne. La tradition le relie au mal de tête et au nez bouché.', 'Phalanges du pied|Nerfs digitaux dorsaux (fibulaire superficiel)|Artères des orteils', .26, 1.2, f=1.05)])]
-def trace(t, s):
-    S = PEAU[s]; B = {k: (v if s == 'h' else trimesh.proximity.closest_point(S, bend(v))[0][0]) for k, v in C.items()}; Q = []; W = []; cut = []; n = 0; noms = []
+def trace(t, s, dr=0):
+    S = PEAU[s]; c = {k: trimesh.proximity.closest_point(PEAU['h'], [v * [-1, 1, 1]])[0][0] for k, v in C.items()} if dr else C; B = {k: (v if s == 'h' else trimesh.proximity.closest_point(S, bend(v))[0][0]) for k, v in c.items()}; Q = []; W = []; cut = []; n = 0; noms = []
     for l in LI[t['l']]:
         l = l.split(); q, ix = peau([B[k] for k in l], S)
         if n: cut.append(n)
@@ -102,7 +102,35 @@ def trace(t, s):
     I = [0]
     for a, b in zip(K, K[1:]): c = [x for x in cut if a < x <= b]; I.append(c[0] if c else (a + b) // 2)
     return dict(i=I, k=K, w=sorted(set(W) - set(cut)), p=np.round(np.concatenate(Q) * 1e4).astype(int).ravel().tolist()), cut
+def tube(L, r=.0011, n=7):
+    """tuyau fin autour de la ligne L"""
+    K = [L[0]]; [K.append(x) for x in L[1:-1] if np.linalg.norm(x - K[-1]) > .005]; L = np.array(K + [L[-1]]); d = np.gradient(L, axis=0); d /= np.linalg.norm(d, axis=1)[:, None] + 1e-12
+    u = np.cross(d[0], [0, 0, 1.] if abs(d[0][2]) < .9 else [1., 0, 0]); V = []
+    for p, q in zip(L, d): u = u - q * (u @ q); u /= np.linalg.norm(u); w = np.cross(q, u); V.append(p + r * (np.cos(A_ := np.arange(n) * 2 * np.pi / n)[:, None] * u + np.sin(A_)[:, None] * w))
+    i = np.arange((len(L) - 1) * n).reshape(-1, n); j = np.roll(i, -1, 1); m = len(L) * n
+    F = [np.stack([i, j, j + n], -1).reshape(-1, 3), np.stack([i, j + n, i + n], -1).reshape(-1, 3), [[m, k, (k - 1) % n] for k in range(n)], [[m + 1, m - n + (k - 1) % n, m - n + k] for k in range(n)]]
+    return np.concatenate(V + [L[:1], L[-1:]]), np.concatenate(F)
+def tas_(X):
+    n = 0; V, F = [], []
+    for v, f in X: V.append(v); F.append(np.asarray(f) + n); n += len(v)
+    return np.concatenate(V), np.concatenate(F)
+def couche(J_):
+    """les mêmes lignes en couche de l'atlas, des deux côtés : www/meridiens.json, femme-meridiens.json et index.json"""
+    b = trimesh.creation.icosphere(2, .0032); IX = [x for x in load('index') if x['g'][:2] != 'qi']; brut = open(W + 'index.json', encoding='utf-8').read()[:200]; QUI = dict(P='le Poumon', E='l’Estomac', V='la Vessie')
+    for s in 'hf':
+        R = []
+        for g, t in enumerate(TXM):
+            d = J_['p'][t['k']][s]; q = np.array(d['p']).reshape(-1, 3) / 1e4; D = trace(t, s, 1)[0]; m = np.array(D['p']).reshape(-1, 3) / 1e4; st = next(x for x in J_['t'] if x['k'] == t['k'])['e']; co = lambda d: [0] + [d['i'][i] for i, e in enumerate(st) if e.get('j')] + [len(d['p']) // 3]
+            de = 'Ligne de l’acupuncture, ' + t['s'][0].lower() + t['s'][1:] + '. La tradition chinoise la relie à ' + QUI[t['l']] + ', mais on n’a jamais trouvé de canal dans le corps qui lui corresponde.'
+            E = [(t['n'], de.replace('à le ', 'au '), dict(P='#3fa9ff', E='#f39a12', V='#7c66ff')[t['l']], [tube(L[a:z]) for L, o in ((q, d), (m, D)) for a, z in zip(co(o), co(o)[1:])])]
+            E += [(e['n'], e['d'] + '. ' + e['t'], '#ffffff', [(b.vertices + q[k], b.faces), (b.vertices + m[l], b.faces)]) for e, k, l in zip(t['e'], d['k'], D['k'])]
+            for n, x, k, X in E:
+                R.append(dict(n=n, g='qi%d' % (g + 1), d=x, k=k, x=1, z=s, **enc(*tas_(X))))
+                if s == 'h': IX.append(dict(n=n, g='qi%d' % (g + 1), d=x, x=1, f='meridiens'))
+        json.dump(R, open(W + ('' if s == 'h' else 'femme-') + 'meridiens.json', 'w', encoding='utf-8'), separators=(',', ':'), ensure_ascii=False)
+    json.dump(IX, open(W + 'index.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':') if '", "' not in brut else None); print(len(IX), 'éléments')
 if __name__ == '__main__':
+    if 'couche' in sys.argv: couche(load('trajets')); sys.exit()
     noms = {e['n'] for e in load('index')}; J_ = load('trajets'); J_['t'] = [t for t in J_['t'] if not t.get('me')]; J_['p'] = {k: v for k, v in J_['p'].items() if k[:3] != 'me-'}; V_J = load('vues')
     tout = [(f, d) for f in ('muscles', 'nerfs', 'arteres', 'veines', 'os') for d in load(f) if d.get('z') != 'f']
     for t in TXM:
@@ -119,4 +147,4 @@ if __name__ == '__main__':
         it = [(S.vertices, S.faces, (142, 122, 158))] + [(b.vertices + x, b.faces, c) for x in L] + [(g.vertices + q[j], g.faces, (245, 245, 250)) for j in J_['p'][t['k']]['h']['k']]
         im = render(it, (0, .855, 0), 1.86, dict(P=.35, E=.4, V=np.pi - .35)[t['l']], 0, (640, 1400)); im = cv2.resize(im, (320, 700), interpolation=cv2.INTER_AREA); cv2.imwrite('/tmp/' + t['k'] + '.png', im); V_J[t['k']] = 'data:image/webp;base64,' + base64.b64encode(cv2.imencode('.webp', im, [cv2.IMWRITE_WEBP_QUALITY, 80])[1]).decode()
         J_['t'].append({k: v for k, v in t.items() if k != 'l'})
-    json.dump(J_, open(W + 'trajets.json', 'w', encoding='utf-8'), separators=(',', ':'), ensure_ascii=False); json.dump(V_J, open(W + 'vues.json', 'w'), separators=(',', ':')); print(os.path.getsize(W + 'trajets.json') // 1024, 'Ko')
+    json.dump(J_, open(W + 'trajets.json', 'w', encoding='utf-8'), separators=(',', ':'), ensure_ascii=False); json.dump(V_J, open(W + 'vues.json', 'w'), separators=(',', ':')); print(os.path.getsize(W + 'trajets.json') // 1024, 'Ko'); couche(J_)
