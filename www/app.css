@@ -164,3 +164,9 @@ footer{left:188px;right:auto;width:456px;padding:0 18px 18px;background:none}#to
 /* recherche vide */
 #sb .idee{margin:8px 0 22px}#sb .idee button::before{display:none}.fams{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0 20px}.fams button{height:auto;min-height:60px;flex-direction:column;align-items:flex-start;justify-content:center;gap:0;padding:8px 12px 8px 18px;border-radius:12px;background:var(--pan2);position:relative;text-align:left;white-space:normal;line-height:1.2}.fams button::before{content:'';position:absolute;left:0;top:12px;bottom:12px;width:5px;border-radius:0 3px 3px 0;background:var(--c)}.fams small{color:var(--soft);font-size:15px}
 @media(max-height:500px) and (max-width:899px){.traj:not(.cz) #td{margin-left:0}}
+
+/* méridiens */
+.fam{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.fam::-webkit-scrollbar{display:none}@media(max-width:899px){.fam button{padding:0 5px;font-size:15px;flex:1 0 auto}}
+#sb .trad{margin:16px 0;padding:0 0 0 14px;border-left:3px solid var(--hi);color:var(--soft)}.trad b{color:var(--ink)}
+.mer{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:0 0 18px}.mer button{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:0;height:auto;padding:0;background:none;border-radius:12px;text-align:left;white-space:normal;line-height:1.25}.v9{aspect-ratio:1/2.05;margin-bottom:8px;background-size:cover}.mer b{font-size:18px}.mer small{font-size:15px;color:var(--soft)}
+#tl p{flex:1 0 100%;margin:4px 0 0;font-size:15px;color:var(--soft)}

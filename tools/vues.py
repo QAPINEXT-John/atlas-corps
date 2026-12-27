@@ -12,7 +12,7 @@ js = open(W + '/app.js', encoding='utf-8').read().replace("\nrequestAnimationFra
 TEMPS = {'g-os': (.10, .48, .72, .97), 'g-coupure': (.14, .42, .66, .97), 'g-entorse': (.17, .42, .68, .97)}
 LARGE = {'coeur': 1.1, 'peau': 1.1, 'g-os': .62, 'g-coupure': .95, 'g-entorse': .95}
 def enc(m, q=80): return 'data:image/webp;base64,' + base64.b64encode(cv2.imencode('.webp', m, [cv2.IMWRITE_WEBP_QUALITY, q])[1]).decode()
-out, apercu = {}, []
+out = {k: v for k, v in json.load(open(W + '/vues.json')).items() if k[:3] == 'me-'}  # méridiens : tools/meridiens.py
 with sync_playwright() as p:
     b = p.chromium.launch(args=['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'])
     g = b.new_page(viewport=dict(width=412, height=839), device_scale_factor=1.5, has_touch=True)

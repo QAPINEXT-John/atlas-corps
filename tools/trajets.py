@@ -271,4 +271,4 @@ if __name__=='__main__':
             P=[];I=[]
             for g in G: p,i=lisse(g,.0008,.003) if k=='son' else lisse(g); I+=[sum(map(len,P))+j for j in i]; P.append(p)
             D.setdefault(k,{})[s]=dict(i=I,p=np.round(np.concatenate(P)*1e4).astype(int).ravel().tolist())
-    json.dump(dict(t=TX,p=D),open(W+'trajets.json','w',encoding='utf-8'),separators=(',',':'),ensure_ascii=False); import os; print(os.path.getsize(W+'trajets.json')//1024,'Ko')
+    json.dump(dict(t=TX,p=D),open(W+'trajets.json','w',encoding='utf-8'),separators=(',',':'),ensure_ascii=False); import os; print(os.path.getsize(W+'trajets.json')//1024,'Ko'); print('Relancer tools/meridiens.py')

@@ -10,7 +10,7 @@ V = J('version.json'); dis(all(hashlib.sha256(open(os.path.join(W, f), 'rb').rea
 noms = {e['n'] for e in J('index.json')}; q, sa, tr, c3 = J('quand.json'), J('sain.json'), J('trajets.json'), J('causes3d.json')
 dis(not [a for l in q['l'].values() for a in l if a not in noms], 'situations : éléments connus'); dis(not [k for k, v in c3.items() for a in v['a'] + v['b'] if a[0] != '?' and a not in noms], 'causes 3D : éléments connus')
 dis(all(v.get('s') for v in c3.values()) and all(x.get('r') for x in q['q'] + sa['q']) and all(x.get('src') for x in tr['t']), 'une source partout')
-dis(all(u.startswith('https://') for v in c3.values() for _, u in v['s']) and all(x[2].startswith('https://') for t in tr['t'] for x in t['src']), 'liens en https'); dis(set(J('vues.json')) == {x['k'] for x in sa['q']}, 'une vignette par modèle')
+dis(all(u.startswith('https://') for v in c3.values() for _, u in v['s']) and all(x[2].startswith('https://') for t in tr['t'] for x in t['src']), 'liens en https'); dis(set(J('vues.json')) == {x['k'] for x in sa['q']} | {t['k'] for t in tr['t'] if t.get('me')}, 'une vignette par modèle')
 class S(http.server.SimpleHTTPRequestHandler):
     def __init__(s, *a, **k): super().__init__(*a, directory=W, **k)
     def log_message(s, *a): pass
@@ -25,7 +25,7 @@ with sync_playwright() as p:
     g = page(); X = g.evaluate
     for sx in ('man', 'woman'):
         X(f"document.getElementById('{sx}').click()"); g.wait_for_timeout(2500); X("document.querySelector('[data-t=traj]').click()"); n = 0
-        for f, s in (('si', '.sit2 button'), ('gu', '.film'), ('cm', '.duo button'), ('tr', '.route')):
+        for f, s in (('si', '.sit2 button'), ('gu', '.film'), ('cm', '.duo button'), ('tr', '.route'), ('me', '.mer button')):
             X(f"document.querySelector('[data-f={f}]').click()"); g.wait_for_selector(s, timeout=30000)
             for k in X("[...document.querySelectorAll('#sb [data-q],#sb [data-c],#sb [data-r]')].map(e=>e.dataset.q?'q='+e.dataset.q:e.dataset.c?'c='+e.dataset.c:'r='+e.dataset.r)"):
                 X("k=>document.querySelector('#sb [data-'+k+']').click()", k)

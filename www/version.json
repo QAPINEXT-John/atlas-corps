@@ -1,15 +1,15 @@
 {
- "version": "1.35.0",
+ "version": "1.36.0",
  "base": "https://qapinext-john.github.io/atlas-corps/",
  "apkMin": 1,
  "files": {
   "app.css": {
-   "h": "bd1e68f971b758204536c54d1f135dd88be68911730f865fde78ae88e4e027ee",
-   "s": 81903
+   "h": "f3b22332e6e81b64c8a28b4c7fb599d8ba7018318017f6fb6cfe68c4d5228303",
+   "s": 82705
   },
   "app.js": {
-   "h": "ae3e6f3745bc62804c1685e0442e182d66de91b7c0ce56c614b652da197033cd",
-   "s": 218240
+   "h": "c9beda690d3a68ed3e1643a35c1ee4b973d1a3ea49cc58e4a38918b599885028",
+   "s": 221298
   },
   "arteres.json": {
    "h": "bf743723c1d6d2823ee8a663d855c4f1cc02f6b36b452e7c0f9816664846754e",
@@ -120,8 +120,8 @@
    "s": 4239328
   },
   "index.html": {
-   "h": "867727d139f29202ac356253873bdb2b4bc5e3f594e52bb3645efa3a395f0007",
-   "s": 32926
+   "h": "888538e67a4d02d9163b5893493cce14c1774312bc1afb9db3280bb646c9a27b",
+   "s": 33085
   },
   "index.json": {
    "h": "830cac944f3f7f612862664972fe9586d3e0799ce9e207b113cf0fc29ba2b533",
@@ -204,8 +204,8 @@
    "s": 1813
   },
   "trajets.json": {
-   "h": "0decb88892ced93d6de171cbc780d13e191eecbd698dedd5114a261e8d3fa8c4",
-   "s": 222873
+   "h": "5cd9124d5c21b5dd80f7ab22c35d478ab5f197991ade6e0e8fe4dc9578f04a82",
+   "s": 275993
   },
   "veines.json": {
    "h": "bc3ce2eb3e1ed6d27f426d82a9095131935e7511582504f5432dff40db2fd91e",
@@ -220,8 +220,8 @@
    "s": 603445
   },
   "vues.json": {
-   "h": "f37ecbf38247693d2db240799181d3981346b1fdf99bad590517dd56841be371",
-   "s": 228971
+   "h": "b793992d9f0451d17b1a363fb89e769a067c02a9c0307dd5642f00dd63f58932",
+   "s": 257878
   }
  }
 }
