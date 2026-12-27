@@ -9,7 +9,8 @@ PEAU = {'h': garde(NB('corps')), 'f': garde(NB('femme-corps'))}
 sd = lambda a: np.array([np.sin(np.radians(a)), 0, np.cos(np.radians(a))])      # 0 devant, 90 côté, 180 dos
 def tir(p, d, S=PEAU['h']):
     """du dehors vers le point intérieur p : première peau rencontrée"""
-    p, d = np.array(p, float), np.array(d, float) / np.linalg.norm(d); h, _, _ = S.ray.intersects_location([p], [d], multiple_hits=True); assert len(h), p
+    p, d = np.array(p, float), np.array(d, float) / np.linalg.norm(d); h, _, _ = S.ray.intersects_location([p], [d], multiple_hits=True)
+    if not len(h): return trimesh.proximity.closest_point(S, [p])[0][0]   # déjà dehors : la peau la plus proche
     return h[np.linalg.norm(h - p, axis=1).argmin()]
 def os_(n, test): v, t = get(n, 'os'); c = [x for x in trimesh.Trimesh(v, t, process=True).split(only_watertight=False) if x.vertices[:, 0].mean() > 0]; return min(c, key=lambda x: test(x.vertices.mean(0))).vertices
 FR, DO = sd(0), sd(180); C = {}
@@ -34,6 +35,37 @@ P('V1', [.0155, 1.597, .0]); P('V2', [.017, 1.612, .0])
 for k, x, a in (('V3', .014, 38), ('V4', .034, 40), ('V6', .034, 66), ('V7', .034, 88), ('V8', .034, 112), ('V9', .031, 168)): P(k, [x, 1.612, -.012], [0, np.sin(np.radians(a)), np.cos(np.radians(a))])
 for k, x, y in (('V10', .030, 1.530), ('V11', .0375, 1.425), ('V13', .0375, 1.376), ('V15', .0375, 1.320), ('V18', .0375, 1.210), ('V20', .0375, 1.152), ('V23', .0375, 1.054), ('V25', .0375, 1.001), ('V28', .036, .955), ('V30', .036, .905), ('V36', .080, .805), ('V37', .080, .640), ('V40', .080, .435), ('V42', .075, 1.376), ('V43', .075, 1.355), ('V47', .075, 1.210), ('V52', .075, 1.054), ('V54', .075, .905), ('V55', .080, .387), ('V57', .080, .245)): P(k, [x, y, -.04 if y > .5 else -.03], DO)
 P('V58', [.085, .222, -.035], sd(143)); P('V60', [.085, .062, -.062], sd(112)); P('V62', [.09, .045, -.045], sd(90)); P('V64', M[4][M[4][:, 0].argmax()] + [-.01, 0, 0], [1, -.1, 0]); P('V67', b5.mean(0), [.75, .6, .1])
+# --- Gros intestin : bord de l'index, côté pouce du bras, épaule, cou, nez
+P('GI1', [.317, .712, .079], [.9, 0, -.3]); P('GI3', [.296, .779, .028], [.85, 0, -.35]); P('GI4', [.300, .806, .03], [.3, 0, -1]); P('GI5', [.283, .856, .012], [.75, 0, -.5]); P('GI7', bras(.940), sd(108)); P('GI10', bras(1.060), sd(88)); P('GI11', bras(1.108), sd(76))
+P('GI14', bras(1.250), sd(90)); P('GI15', [.165, 1.393, -.025], [.75, .35, .5]); P('GI16', [.140, 1.395, -.030], UP); P('GI17', [0, 1.462, -.015], sd(78)); P('GI18', [0, 1.497, -.012], sd(64)); P('GI19', [.009, 1.5415, 0]); P('GI20', [.0225, 1.553, 0])
+# --- Rate : bord interne du pied et de la jambe (1 cun = 0,0225 m sous le genou), ventre, côté du thorax
+P('Rt1', [.081, .014, .121], [-.75, .6, .1]); P('Rt3', [.068, .022, .070], [-1, 0, 0]); P('Rt4', [.070, .035, .034], [-1, -.1, 0]); P('Rt5', [.072, .060, -.016], [-1, 0, .35]); P('Rt6', [.079, .142, -.038], sd(-95)); P('Rt8', [.080, .290, -.035], sd(-88)); P('Rt9', [.082, .385, -.030], sd(-82))
+P('Rt10', [.088, .510, -.010], sd(-40)); P('Rt11', [.088, .680, -.010], sd(-52)); P('Rt12', [.086, .872, 0]); P('Rt13', [.098, .915, 0]); P('Rt14', [.100, .985, 0]); P('Rt15', [.100, 1.029, 0]); P('Rt16', [.100, 1.105, 0])
+for k, y in (('Rt17', 1.243), ('Rt18', 1.277), ('Rt19', 1.304), ('Rt20', 1.332)): P(k, [.108, y, 0], sd(24))
+P('Rt21', [.100, 1.158, -.010], sd(90))   # au-dessus de 1,17 m le bras touche le torse dans le modèle
+# --- Coeur et Intestin grêle : bord du petit doigt
+P('C1', [.153, 1.275, 0], sd(8)); P('C2', [.180, 1.195, -.030]); P('C3', [.222, 1.104, -.040], sd(-62)); P('C5', bras(.960), sd(-42)); P('C7', [.247, .858, .012]); P('C8', [.250, .790, .028]); P('C9', [.230, .728, .076], [.85, 0, -.45])
+P('IG1', [.230, .728, .076], [-.85, 0, -.45]); P('IG3', [.242, .787, .034], [-1, 0, -.15]); P('IG5', [.252, .856, .008], sd(-112)); P('IG7', bras(.970), sd(-125)); P('IG8', [.202, 1.110, -.035], sd(-160)); P('IG9', [.145, 1.315, -.050], DO); P('IG10', [.148, 1.372, -.050], DO); P('IG11', [.110, 1.335, -.060], DO)
+P('IG12', [.105, 1.385, -.050], [0, .75, -.65]); P('IG13', [.075, 1.388, -.050], [0, .4, -.9]); P('IG14', [.068, 1.410, -.040], [0, .5, -.85]); P('IG15', [.046, 1.432, -.040], [0, .4, -.9]); P('IG16', [0, 1.495, -.015], sd(92)); P('IG17', [0, 1.522, 0], sd(84)); P('IG18', [.046, 1.556, .030]); P('IG19', [0, 1.572, .003], [1, 0, .08])
+# --- Rein : plante, cheville interne, mollet, puis de chaque côté de la ligne du milieu
+P('R1', [.095, .020, .058], [0, -1, 0]); P('R2', [.066, .043, -.002], [-1, -.15, 0]); P('R6', [.074, .054, -.035], [-1, 0, 0]); P('R3', [.078, .078, -.066], [-1, 0, 0]); P('R7', [.080, .122, -.066], sd(-100)); P('R9', [.080, .190, -.050], sd(-115)); P('R10', [.080, .437, -.030], sd(-125)); P('R-a', [.086, .640, -.020], sd(-108)); P('R-b', [.034, .800, 0])
+for k, x, y in (('R11', .0125, .862), ('R14', .0125, .964), ('R16', .0125, 1.029), ('R19', .0125, 1.127), ('R21', .0125, 1.176), ('R22', .050, 1.243), ('R24', .050, 1.304), ('R27', .050, 1.388)): P(k, [x, y, 0])
+# --- Maître du coeur et Triple réchauffeur : milieu du bras, devant et derrière
+P('MC1', [.122, 1.277, 0], sd(14)); P('ax', [.150, 1.335, 0]); P('MC2', bras(1.285), sd(-4)); P('MC3', [.224, 1.100, -.040]); P('MC4', bras(.958), sd(-2)); P('MC6', bras(.897), sd(-3)); P('MC7', bras(.857), sd(-5)); P('MC8', [.279, .785, .030]); P('MC9', [.286, .706, .088], [0, -1, .2])
+P('TR1', [.258, .714, .088], [-.8, 0, -.55]); P('TR3', [.250, .790, .025], DO); P('TR4', bras(.857), sd(-172)); P('TR5', bras(.897), DO); P('TR8', bras(.990), sd(-178)); P('TR10', [.215, 1.135, -.035], DO); P('TR12', bras(1.230), sd(172)); P('TR13', bras(1.325), sd(152)); P('TR14', [.163, 1.390, -.045], [.55, .3, -.78]); P('TR15', [.085, 1.402, -.040], [0, .8, -.55])
+P('TR16', [0, 1.522, -.020], sd(108)); P('TR17', [0, 1.549, -.020], sd(96)); P('TR19', [0, 1.590, -.046], sd(95)); P('TR20', [0, 1.622, -.016], [1, .12, 0]); P('TR21', [0, 1.584, .006], [1, 0, .1]); P('TR22', [0, 1.600, .020], [1, 0, .2]); P('TR23', [.020, 1.611, .030], [.75, 0, .66])
+# --- Vésicule biliaire : deux allers-retours sur la tête, flanc, côté de la jambe
+P('VB1', [.020, 1.594, .025], [.8, 0, .6]); P('VB2', [0, 1.560, .006], [1, 0, .1]); P('VB4', [0, 1.622, .022], [.9, .22, .36]); P('VB7', [0, 1.612, .010], [1, .05, .1]); P('VB8', [0, 1.612, -.014], [.86, .5, 0]); P('VB10', [0, 1.600, -.050], sd(112)); P('VB12', [0, 1.553, -.034], sd(112))
+P('VB13', [.030, 1.612, -.012], [.25, .62, .75]); P('VB14', [.031, 1.632, 0]); P('VB15', [.031, 1.612, -.012], [0, .66, .75]); P('VB17', [.031, 1.612, -.012], UP); P('VB18', [.031, 1.612, -.020], [0, .75, -.66]); P('VB19', [.031, 1.590, -.030], DO); P('VB20', [0, 1.550, -.030], sd(143)); P('VB21', [.092, 1.395, -.030], UP)
+P('VB22', [.146, 1.250, 0], sd(6)); P('VB24', [.100, 1.205, 0], sd(12)); P('VB25', [.060, 1.062, -.020], sd(112)); P('VB26', [.050, 1.029, 0], sd(86)); P('VB28', [.100, .945, 0], sd(40)); P('VB29', [.090, .888, 0], sd(76)); P('VB30', [.100, .857, -.040], sd(150)); P('VB31', [.100, .590, -.015], sd(90)); P('VB33', [.090, .470, -.020], sd(92)); P('VB34', [.095, .388, -.035], sd(70))
+P('VB37', [.090, .170, -.045], sd(78)); P('VB39', [.090, .125, -.045], sd(94)); P('VB40', [.085, .055, -.020], [.9, .3, .35]); P('VB41', [.112, .030, .020], [.25, 1, 0]); P('VB43', [.121, .015, .070], UP); P('VB44', [.133, .012, .109], [.6, .8, 0])
+# --- Foie
+P('F1', [.081, .014, .121], [.55, .83, 0]); P('F2', [.0855, .015, .092], UP); P('F3', [.0805, .040, .040], UP); P('F4', [.070, .078, -.025], [-.5, .2, .85]); P('F5', [.078, .190, -.035], sd(-58)); P('F6', [.079, .250, -.035], sd(-70)); P('F7', [.082, .385, -.035], sd(-108)); P('F8', [.082, .445, -.020], sd(-98)); P('F9', [.088, .530, -.015], sd(-86)); P('F10', [.082, .800, 0], sd(-38)); P('F12', [.056, .872, 0]); P('F13', [.070, 1.062, 0], sd(70)); P('F14', [.098, 1.232, 0], sd(10))
+# --- les deux lignes du milieu
+for k, y in (('VG2', .872), ('VG3', .998), ('VG4', 1.052), ('VG6', 1.120), ('VG9', 1.245), ('VG12', 1.360), ('VG14', 1.436), ('VG15', 1.535), ('VG16', 1.560)): P(k, [0, y, -.030], DO)
+for k, a in (('VG18', 150), ('VG20', 92), ('VG22', 62), ('VG24', 42)): P(k, [0, 1.612, -.012], [0, np.sin(np.radians(a)), np.cos(np.radians(a))])
+P('VG-a', [0, 1.600, .030]); P('VG25', [0, 1.557, .060]); P('VG26', [0, 1.5425, .030])
+for k, y in (('VC2', .862), ('VC4', .930), ('VC6', .980), ('VC8', 1.029), ('VC12', 1.127), ('VC15', 1.210), ('VC17', 1.277), ('VC20', 1.350), ('VC22', 1.408), ('VC23', 1.487), ('VC24', 1.511)): P(k, [0, y, 0])
 def peau(A, S, n=3):
     """ligne qui passe par les points A en restant sur la peau"""
     out = [A[0][None]]; ix = [0]
@@ -62,6 +94,12 @@ def M(k, n, d, t, o, h, a, **q): return dict(p=k, n=n, d=d, t=t, o=o.split('|'),
 # lignes : points de passage dans l'ordre ; chaque liste après la première est une nouvelle branche (saut)
 LI = dict(P=['P1 P2 P3 P4 P5 P6 P7 P8 P9 P10 P11'], E=['E1 E2 E3 E4 E5 E6 E7 E8', 'E5 E9 E12 E13 E14 E15 E16 E17 E18 E19 E21 E25 E27 E30 E31 E32 E34 E35 E36 E37 E40 E41 E42 E43 E44 E45'],
           V=['V1 V2 V3 V4 V6 V7 V8 V9 V10 V11 V13 V15 V18 V20 V23 V25 V28 V30 V36 V37 V40', 'V10 V42 V43 V47 V52 V54 V40 V55 V57 V58 V60 V62 V64 V67'])
+LI.update({k: [v] for k, v in dict(GI='GI1 GI3 GI4 GI5 GI7 GI10 GI11 GI14 GI15 GI16 GI17 GI18 GI19 GI20', RT='Rt1 Rt3 Rt4 Rt5 Rt6 Rt8 Rt9 Rt10 Rt11 Rt12 Rt13 Rt14 Rt15 Rt16 Rt17 Rt18 Rt19 Rt20 Rt21', C='C1 C2 C3 C5 C7 C8 C9',
+    IG='IG1 IG3 IG5 IG7 IG8 IG9 IG10 IG11 IG12 IG13 IG14 IG15 IG16 IG17 IG18 IG19', R='R1 R2 R6 R3 R7 R9 R10 R-a R-b R11 R14 R16 R19 R21 R22 R24 R27', MC='MC1 ax MC2 MC3 MC4 MC6 MC7 MC8 MC9', TR='TR1 TR3 TR4 TR5 TR8 TR10 TR12 TR13 TR14 TR15 TR16 TR17 TR19 TR20 TR21 TR22 TR23',
+    VB='VB1 VB2 VB4 VB7 VB8 VB10 VB12 VB13 VB14 VB15 VB17 VB18 VB19 VB20 VB21 E12 ax VB22 VB24 VB25 VB26 VB28 VB29 VB30 VB31 VB33 VB34 VB37 VB39 VB40 VB41 VB43 VB44', F='F1 F2 F3 F4 F5 F6 F7 F8 F9 F10 F12 F13 F14',
+    VG='VG2 VG3 VG4 VG6 VG9 VG12 VG14 VG15 VG16 VG18 VG20 VG22 VG24 VG-a VG25 VG26', VC='VC2 VC4 VC6 VC8 VC12 VC15 VC17 VC20 VC22 VC23 VC24').items()})
+CO.update(GI='#e6e2ff', RT='#ffe45c', C='#ff5a52', IG='#ff9a86', R='#4f86ff', MC='#ff6fb0', TR='#ffa1d8', VB='#8fdc6a', F='#3fb98a', VG='#ff7a2e', VC='#4fd8cf')
+MIL = ('VG', 'VC')   # lignes du milieu : pas de deuxième côté
 OMS = ['Emplacement des points', 'OMS, 2008', 'https://medbox.org/dl/627a4de115110145a1723f64']; LIEU = ['Description des points utilisée ici', 'Atlas of Acupuncture Points', 'https://chiro.org/acupuncture/ABSTRACTS/Acupuncture_Points.pdf']
 USA = ['Usages traditionnels', 'Meridians, présentation', 'https://www.slideshare.net/slideshow/meridians-50178225/50178225']; NOMS = ['Sens des noms', 'Liste des points d’acupuncture', 'https://wiki.riteme.site/wiki/Shenmen']
 RIEN = ['Pas de structure du corps retrouvée', 'PMC3687598', 'https://pmc.ncbi.nlm.nih.gov/articles/PMC3687598']; FASC = ['Une piste étudiée : les fascias', 'PMC3092510', 'https://pmc.ncbi.nlm.nih.gov/articles/PMC3092510']
@@ -91,6 +129,82 @@ dict(k='me-vessie', me=1, n='Méridien de la Vessie', s='De l’œil au petit or
  M('V57', 'V57, Chengshan', 'Sous le muscle du mollet', 'Il est là où le muscle du mollet devient tendon. La tradition le relie au mal de dos et à la constipation.', 'Muscle gastrocnémien|Tendon d’Achille|Nerf sural|Petite veine saphène', .45, 2.8),
  M('V60', 'V60, Kunlun', 'Entre la cheville et le tendon d’Achille', 'Il porte le nom d’une montagne de Chine. La tradition le relie au talon, au dos et à la nuque.', 'Fibulas (péronés)|Nerf sural|Tendon d’Achille|Petite veine saphène', .28, 2.1),
  M('V67', 'V67, Zhiyin', 'Au coin de l’ongle du petit orteil', 'C’est la fin de la ligne. La tradition le relie au mal de tête et au nez bouché.', 'Phalanges du pied|Nerfs digitaux dorsaux (fibulaire superficiel)|Artères des orteils', .26, 1.2, f=1.05)])]
+ST = [OMS, LIEU, USA, NOMS, RIEN, FASC]
+def L_(k, l, n, s_, tot, e): TXM.append(dict(k='me-' + k, me=1, n=n, s=s_, r='%d points, dont %d expliqués' % (tot, len(e)), l=l, src=ST, e=e))
+L_('gros-intestin', 'GI', 'Méridien du Gros intestin', 'De l’index au nez', 20, [
+ M('GI1', 'GI1, Shangyang', 'Au coin de l’ongle de l’index, côté pouce', 'Le départ de la ligne. La tradition le relie au mal de gorge, au mal de dents et au bout du doigt engourdi.', 'Phalanges de la main|Nerfs digitaux dorsaux (radial)|Artères des doigts', .26, .7),
+ M('GI4', 'GI4, Hegu', 'Sur le dos de la main, entre le pouce et l’index', '« Vallée de la jonction ». Un des points les plus connus. La tradition le relie au mal de tête, aux yeux et au ventre.', 'Muscles interosseux de la main|Métacarpiens|Nerfs digitaux dorsaux (radial)|Arcades et artères de la main', .28, 2.7),
+ M('GI11', 'GI11, Quchi', 'Au bout du pli du coude, côté extérieur', '« Étang du virage ». La tradition le relie à la fièvre, à la gorge et au coude douloureux.', 'Muscle brachio-radial|Muscles extenseurs radiaux du carpe|Nerf radial|Humérus', .4, 1.2),
+ M('GI15', 'GI15, Jianyu', 'Au sommet de l’épaule, devant', 'Il est dans le creux qui se forme quand on lève le bras. La tradition le relie à l’épaule douloureuse.', 'Muscle deltoïde|Muscle supra-épineux|Humérus', .45, .7),
+ M('GI20', 'GI20, Yingxiang', 'Juste à côté de l’aile du nez', '« Accueil des parfums ». La tradition le relie au nez bouché.', 'Muscles zygomatiques|Cartilages du nez|Maxillaires|Artère faciale', .26, .4)])
+L_('rate', 'RT', 'Méridien de la Rate', 'Du gros orteil au côté du torse', 21, [
+ M('Rt1', 'Rt1, Yinbai', 'Au coin de l’ongle du gros orteil', '« Blanc caché ». Le départ de la ligne. La tradition le relie aux règles abondantes et aux cauchemars.', 'Phalanges du pied|Nerfs digitaux dorsaux (fibulaire superficiel)|Veines du pied', .26, -.5, f=1.1),
+ M('Rt3', 'Rt3, Taibai', 'Sur le bord intérieur du pied, derrière le gros orteil', '« Grand blanc ». La tradition le relie au mal de ventre et à la diarrhée.', 'Métatarsiens|Muscles superficiels de la plante|Artères plantaires', .28, -1.0, f=1.3),
+ M('Rt6', 'Rt6, Sanyinjiao', 'Au-dessus de la cheville, côté intérieur', '« Rencontre des trois yin » : trois lignes de la jambe passent par ici. La tradition le relie aux règles, au sommeil et à la digestion.', 'Tibias|Muscle long fléchisseur des orteils|Artère tibiale postérieure|Grande veine saphène', .36, -1.1),
+ M('Rt9', 'Rt9, Yinlingquan', 'Sous le genou, côté intérieur', '« Source de la colline yin ». La tradition le relie au genou douloureux et à la diarrhée.', 'Tibias|Grande veine saphène|Muscle gracile|Nerf saphène', .42, -.9),
+ M('Rt10', 'Rt10, Xuehai', 'Au-dessus du genou, côté intérieur', '« Mer du sang ». Il est sur la bosse du muscle de la cuisse. La tradition le relie aux règles et à l’eczéma.', 'Muscle vaste médial|Rameaux cutanés antérieurs du nerf fémoral', .5, -.4),
+ M('Rt15', 'Rt15, Daheng', 'Sur le ventre, au niveau du nombril', '« Grande horizontale ». Il est à l’extérieur des tablettes de chocolat. La tradition le relie à la constipation et à la diarrhée.', 'Muscle oblique externe|Muscle oblique interne|Muscle transverse de l’abdomen|Nerfs intercostaux', .55, .4),
+ M('Rt21', 'Rt21, Dabao', 'Sur le côté du torse, sous l’aisselle', '« Grande étreinte ». C’est la fin de la ligne. La tradition le relie aux membres faibles ou douloureux.', 'Fausses côtes (8 à 10)|Muscles intercostaux externes|Muscle dentelé antérieur|Muscle oblique externe', .6, .9)])
+L_('coeur', 'C', 'Méridien du Cœur', 'De l’aisselle au petit doigt', 9, [
+ M('C1', 'C1, Jiquan', 'Au creux de l’aisselle', '« Source la plus haute ». La tradition le relie à la poitrine serrée et aux émotions. Ici, il est dessiné devant l’aisselle.', 'Muscle grand pectoral|Muscle dentelé antérieur', .5, .2),
+ M('C3', 'C3, Shaohai', 'Au bout du pli du coude, côté petit doigt', '« Petite mer ». La tradition le relie à l’anxiété et au stress.', 'Muscle rond pronateur|Muscle brachial|Humérus|Veines basilique et médiane de l’avant-bras', .4, -.2),
+ M('C7', 'C7, Shenmen', 'Dans le pli du poignet, côté petit doigt', '« Porte de l’esprit ». La tradition le relie à l’anxiété, au sommeil et aux palpitations.', 'Muscle fléchisseur ulnaire du carpe|Nerf ulnaire|Artère ulnaire|Triquetrum et pisiforme', .28, -.1),
+ M('C9', 'C9, Shaochong', 'Au coin de l’ongle du petit doigt', '« Petit élan ». C’est la fin de la ligne. La tradition le relie aux palpitations.', 'Phalanges de la main|Nerfs digitaux dorsaux (ulnaire)|Artères des doigts', .26, 0)])
+L_('intestin-grele', 'IG', 'Méridien de l’Intestin grêle', 'Du petit doigt à l’oreille, par l’omoplate', 19, [
+ M('IG1', 'IG1, Shaoze', 'Au coin de l’ongle du petit doigt, côté extérieur', '« Petit marais ». Le départ de la ligne. La tradition le relie au mal de tête et au mal de gorge.', 'Phalanges de la main|Nerfs digitaux dorsaux (ulnaire)|Artères des doigts', .26, -.5),
+ M('IG3', 'IG3, Houxi', 'Sur le bord de la main, sous le petit doigt', '« Ruisseau de derrière ». Ferme le poing : il est au bout du pli. La tradition le relie à la nuque raide.', 'Métacarpiens|Rameau dorsal du nerf ulnaire|Muscles superficiels de la paume|Veines de la main', .28, -.7),
+ M('IG8', 'IG8, Xiaohai', 'Derrière le coude, entre deux bosses d’os', 'Son nom veut dire « petite mer ». Dessous passe le vrai nerf qui fait mal quand on se cogne le coude : le nerf ulnaire. La tradition le relie au coude et au bras.', 'Nerf ulnaire|Muscle triceps brachial|Ulna (cubitus)|Humérus', .4, 3.5),
+ M('IG11', 'IG11, Tianzong', 'Au milieu de l’omoplate', '« Rassemblement du ciel ». La tradition le relie à l’épaule et au bras douloureux.', 'Muscle infra-épineux|Muscle trapèze|Scapulas (omoplates)', .5, 2.8),
+ M('IG19', 'IG19, Tinggong', 'Juste devant l’oreille', '« Palais de l’ouïe ». Un creux s’y forme quand on ouvre la bouche. La tradition le relie aux oreilles qui sifflent.', 'Mandibule|Artère temporale superficielle|Muscle masséter|Os temporaux', .28, 1.2)])
+L_('rein', 'R', 'Méridien du Rein', 'De la plante du pied à la clavicule', 27, [
+ M('R1', 'R1, Yongquan', 'Sous le pied, dans le creux de l’avant', '« Source jaillissante ». C’est le seul point sous le pied. La tradition le relie au mal de tête et aux vertiges.', 'Muscles superficiels de la plante|Nerfs digitaux plantaires communs (médial)|Métatarsiens|Artères plantaires', .3, -.5, f=2.3),
+ M('R3', 'R3, Taixi', 'Entre la cheville et le tendon d’Achille, côté intérieur', '« Grand ruisseau ». La tradition le relie au bas du dos, aux oreilles qui sifflent et au sommeil.', 'Nerf tibial|Artère tibiale postérieure|Muscle long fléchisseur des orteils|Tendon d’Achille', .3, -1.5),
+ M('R10', 'R10, Yingu', 'Derrière le genou, côté intérieur', '« Vallée du yin ». Il est entre deux tendons que l’on sent en pliant la jambe. La tradition le relie à l’impuissance.', 'Muscle semi-tendineux|Muscle semi-membraneux|Muscle gastrocnémien', .42, 3.6),
+ M('R16', 'R16, Huangshu', 'Tout près du nombril', 'La ligne monte ici juste à côté du milieu du ventre. La tradition le relie au ventre gonflé.', 'Ligne blanche|Muscle droit de l’abdomen|Intestin grêle', .5, .1),
+ M('R27', 'R27, Shufu', 'Sous la clavicule, près du sternum', 'C’est la fin de la ligne. La tradition le relie à la toux et à l’asthme.', 'Clavicules|Muscle grand pectoral|Muscle subclavier|Sternum', .42, .15)])
+L_('maitre-du-coeur', 'MC', 'Méridien du Maître du cœur', 'De la poitrine au majeur', 9, [
+ M('MC1', 'MC1, Tianchi', 'Sur la poitrine, à côté du mamelon', '« Étang du ciel ». Cette ligne porte le nom de l’enveloppe du cœur. La tradition le relie à la toux et à la poitrine serrée.', 'Muscle grand pectoral|Nerf pectoral latéral|Vraies côtes (1 à 7)', .5, .25),
+ M('MC3', 'MC3, Quze', 'Au milieu du pli du coude', '« Marais du virage ». Il est à côté du tendon du biceps. La tradition le relie au cœur, à la toux et à l’estomac.', 'Muscle biceps brachial|Artère brachiale|Veine médiane du coude|Nerf médian', .4, .1),
+ M('MC6', 'MC6, Neiguan', 'Au-dessus du poignet, entre deux tendons', '« Barrière intérieure ». La tradition le relie aux nausées et au mal des transports. Les bracelets contre le mal des transports appuient ici.', 'Nerf médian|Muscle long palmaire|Muscle fléchisseur radial du carpe|Muscle fléchisseur superficiel des doigts', .3, 0),
+ M('MC8', 'MC8, Laogong', 'Au milieu de la paume', '« Palais du labeur ». Ferme le poing : c’est là que tombe le bout du majeur. La tradition le relie aux aphtes.', 'Muscles lombricaux de la main|Nerfs digitaux palmaires communs (médian)|Arcades et artères de la main|Métacarpiens', .26, 0),
+ M('MC9', 'MC9, Zhongchong', 'Au bout du majeur', '« Élan du milieu ». C’est la fin de la ligne. La tradition le relie au coup de chaleur.', 'Phalanges de la main|Nerfs digitaux palmaires propres (médian)|Artères des doigts', .26, .1)])
+L_('triple-rechauffeur', 'TR', 'Méridien du Triple réchauffeur', 'De l’annulaire au sourcil, par l’épaule', 23, [
+ M('TR1', 'TR1, Guanchong', 'Au coin de l’ongle de l’annulaire', 'Le Triple réchauffeur n’est pas un organe : il n’existe que dans la tradition chinoise. Elle relie ce point au mal de gorge et au mal de tête.', 'Phalanges de la main|Nerfs digitaux dorsaux (ulnaire)|Artères des doigts', .26, -.4),
+ M('TR5', 'TR5, Waiguan', 'Au-dessus du poignet, côté dos de la main', '« Barrière extérieure ». Il est en face de MC6, de l’autre côté du bras. La tradition le relie au mal de tête et aux yeux rouges.', 'Muscles extenseurs des doigts|Radius|Ulna (cubitus)|Nerf interosseux postérieur', .3, 3.1),
+ M('TR10', 'TR10, Tianjing', 'Juste au-dessus de la pointe du coude', '« Puits du ciel ». La tradition le relie à la migraine.', 'Muscle triceps brachial|Humérus', .42, 3.0),
+ M('TR14', 'TR14, Jianliao', 'Derrière l’épaule', '« Creux de l’os de l’épaule ». La tradition le relie au bras que l’on n’arrive plus à lever.', 'Muscle deltoïde|Muscle infra-épineux|Scapulas (omoplates)', .45, 2.4),
+ M('TR17', 'TR17, Yifeng', 'Derrière le lobe de l’oreille', '« Paravent ». La tradition le relie aux oreilles qui sifflent.', 'Muscle sterno-cléido-mastoïdien|Os temporaux|Nerf facial (VII)|Nerf grand auriculaire', .28, 1.7),
+ M('TR23', 'TR23, Sizhukong', 'Au bout du sourcil', '« Creux du bambou de soie ». C’est la fin de la ligne. La tradition le relie aux yeux rouges et à la paupière qui saute.', 'Muscle orbiculaire de l’œil|Os frontal|Os zygomatiques|Nerf facial (VII)', .26, .8)])
+L_('vesicule-biliaire', 'VB', 'Méridien de la Vésicule biliaire', 'Du coin de l’œil au quatrième orteil, par le côté', 44, [
+ M('VB1', 'VB1, Tongziliao', 'Au coin extérieur de l’œil', 'Le départ de la ligne. Elle fait des allers-retours sur le côté de la tête. La tradition relie ce point au mal de tête et aux yeux.', 'Muscle orbiculaire de l’œil|Os zygomatiques|Globe oculaire', .26, .7),
+ M('VB14', 'VB14, Yangbai', 'Sur le front, au-dessus du sourcil', '« Yang blanc ». La tradition le relie aux yeux et au front douloureux.', 'Muscle occipito-frontal|Os frontal|Nerf ophtalmique (V1)', .28, .4),
+ M('VB20', 'VB20, Fengchi', 'Dans la nuque, sous le bord du crâne', '« Étang du vent ». La tradition le relie au rhume et au mal de tête.', 'Muscle trapèze|Muscles sous-occipitaux|Os occipital|Nerf grand occipital', .32, 2.7),
+ M('VB21', 'VB21, Jianjing', 'En haut de l’épaule, à mi-chemin du cou', '« Puits de l’épaule ». C’est l’endroit où l’on masse souvent les épaules. La tradition le relie à la nuque raide.', 'Muscle trapèze|Nerfs supraclaviculaires|Platysma', .5, .5, f=1.2),
+ M('VB30', 'VB30, Huantiao', 'Sur la fesse, vers l’extérieur', '« Cercle du saut ». La tradition le relie au bas du dos et aux jambes engourdies.', 'Muscle grand fessier|Muscle piriforme|Nerf sciatique|Fémurs', .55, 2.5),
+ M('VB34', 'VB34, Yanglingquan', 'Sous le genou, côté extérieur', '« Source de la colline yang ». Il est juste devant la tête du péroné. La tradition le relie au genou et à l’épaule.', 'Fibulas (péronés)|Muscle long fibulaire|Muscle long extenseur des orteils|Nerf fibulaire commun', .42, 1.2),
+ M('VB44', 'VB44, Zuqiaoyin', 'Au coin de l’ongle du quatrième orteil', 'C’est la fin de la ligne. La tradition le relie à la migraine et aux oreilles qui sifflent.', 'Phalanges du pied|Nerfs digitaux dorsaux (fibulaire superficiel)|Artères des orteils', .26, .8, f=1.0)])
+L_('foie', 'F', 'Méridien du Foie', 'Du gros orteil aux côtes', 14, [
+ M('F1', 'F1, Dadun', 'Au coin de l’ongle du gros orteil, côté deuxième orteil', '« Grand et épais ». Le départ de la ligne. La tradition le relie au mal de tête.', 'Phalanges du pied|Nerfs digitaux dorsaux (fibulaire profond)|Artères des orteils', .26, .3, f=1.0),
+ M('F3', 'F3, Taichong', 'Sur le dessus du pied, entre les deux premiers orteils', '« Élan suprême ». Un des points les plus connus. La tradition le relie au mal de tête et aux vertiges.', 'Artère dorsale du pied|Nerf fibulaire profond|Métatarsiens|Muscles courts extenseurs des orteils', .3, .2, f=1.05),
+ M('F8', 'F8, Ququan', 'Au bout du pli du genou, côté intérieur', '« Source du virage ». La tradition le relie au bas-ventre et à la vessie.', 'Muscle sartorius|Muscle gracile|Nerf saphène|Grande veine saphène', .42, -1.4),
+ M('F13', 'F13, Zhangmen', 'Sur le côté du ventre, sous les côtes', 'Il est au bout de la 11e côte, qui n’est accrochée à rien devant. La tradition le relie à la diarrhée.', 'Muscle oblique externe|Muscle oblique interne|Côtes flottantes (11 et 12)', .5, .8),
+ M('F14', 'F14, Qimen', 'Sous la poitrine, entre deux côtes', '« Porte du cycle ». C’est la fin de la ligne. La tradition le relie à la dépression.', 'Muscle grand pectoral|Muscle oblique externe|Muscles intercostaux externes|Vraies côtes (1 à 7)', .5, .3)])
+L_('gouverneur', 'VG', 'Vaisseau gouverneur', 'Du bas du dos à la lèvre, par le sommet du crâne', 28, [
+ M('VG4', 'VG4, Mingmen', 'Au milieu du bas du dos, sous la 2e lombaire', '« Porte de la vie ». Cette ligne est au milieu du corps : il n’y en a qu’une. La tradition relie ce point aux règles et à l’impuissance.', 'Vertèbres lombaires (L1 à L5)|Muscle longissimus|Muscle grand dorsal', .5, 2.9),
+ M('VG14', 'VG14, Dazhui', 'À la base du cou, sous la bosse de la nuque', '« Grande vertèbre ». La bosse est la 7e vertèbre du cou. La tradition le relie à la fièvre et à la nuque raide.', 'Vertèbres cervicales (C3 à C7)|Vertèbres thoraciques (T1 à T12)|Muscle trapèze', .42, 2.9),
+ M('VG16', 'VG16, Fengfu', 'Dans la nuque, sous la bosse du crâne', '« Palais du vent ». La tradition le relie à la nuque raide et au rhume.', 'Os occipital|Muscle trapèze|Muscles sous-occipitaux', .32, 2.9),
+ M('VG20', 'VG20, Baihui', 'Au sommet du crâne', '« Cent réunions ». Il est à mi-chemin entre le haut des deux oreilles. La tradition le relie aux vertiges, au sommeil et au mal de tête.', 'Aponévrose épicrânienne|Os pariétaux|Sinus veineux du cerveau', .34, .5, f=.95),
+ M('VG26', 'VG26, Renzhong', 'Entre le nez et la lèvre', '« Milieu de la personne ». La tradition le relie à l’évanouissement et au coup de chaleur.', 'Muscle orbiculaire de la bouche|Maxillaires|Dents', .26, .3)])
+L_('conception', 'VC', 'Vaisseau conception', 'Du bas-ventre au menton, par le milieu', 24, [
+ M('VC4', 'VC4, Guanyuan', 'Au milieu du ventre, sous le nombril', '« Barrière de l’origine ». Cette ligne est au milieu du corps : il n’y en a qu’une. La tradition relie ce point à la fatigue et aux règles.', 'Ligne blanche|Muscle droit de l’abdomen|Intestin grêle', .5, .1),
+ M('VC6', 'VC6, Qihai', 'Un peu sous le nombril', '« Mer du qi ». La tradition le relie à la fatigue et au mal de ventre.', 'Ligne blanche|Muscle droit de l’abdomen|Intestin grêle', .5, .1),
+ M('VC8', 'VC8, Shenque', 'Le nombril lui-même', '« Palais de l’esprit ». La tradition le relie à la digestion.', 'Ligne blanche|Muscle droit de l’abdomen|Intestin grêle', .5, .1),
+ M('VC12', 'VC12, Zhongwan', 'Entre le nombril et le bas du sternum', 'Son nom désigne le milieu du haut du ventre. La tradition le relie aux vomissements et à la diarrhée.', 'Ligne blanche|Estomac|Foie', .5, .1),
+ M('VC17', 'VC17, Danzhong', 'Au milieu de la poitrine', '« Milieu de la poitrine ». Il est entre les deux mamelons. La tradition le relie à l’asthme et aux palpitations.', 'Sternum|Muscle grand pectoral|Cœur', .5, .1),
+ M('VC22', 'VC22, Tiantu', 'Dans le creux en bas du cou', 'Il est juste au-dessus du sternum. La tradition le relie à la toux et au mal de gorge.', 'Sternum|Muscle sterno-cléido-mastoïdien|Trachée', .4, .1),
+ M('VC24', 'VC24, Chengjiang', 'Dans le creux entre la lèvre et le menton', 'C’est la fin de la ligne. La tradition le relie aux gencives gonflées.', 'Muscle orbiculaire de la bouche|Mandibule|Abaisseurs de la lèvre et muscle du menton', .26, .25)])
+ORDRE = ['poumon', 'gros-intestin', 'estomac', 'rate', 'coeur', 'intestin-grele', 'vessie', 'rein', 'maitre-du-coeur', 'triple-rechauffeur', 'vesicule-biliaire', 'foie', 'gouverneur', 'conception']
+TXM.sort(key=lambda t: ORDRE.index(t['k'][3:]))   # ordre traditionnel, le même que QI dans app.js
 def trace(t, s, dr=0):
     S = PEAU[s]; c = {k: trimesh.proximity.closest_point(PEAU['h'], [v * [-1, 1, 1]])[0][0] for k, v in C.items()} if dr else C; B = {k: (v if s == 'h' else trimesh.proximity.closest_point(S, bend(v))[0][0]) for k, v in c.items()}; Q = []; W = []; cut = []; n = 0; noms = []
     for l in LI[t['l']]:
@@ -102,9 +216,9 @@ def trace(t, s, dr=0):
     I = [0]
     for a, b in zip(K, K[1:]): c = [x for x in cut if a < x <= b]; I.append(c[0] if c else (a + b) // 2)
     return dict(i=I, k=K, w=sorted(set(W) - set(cut)), p=np.round(np.concatenate(Q) * 1e4).astype(int).ravel().tolist()), cut
-def tube(L, r=.0011, n=7):
+def tube(L, r=.0011, n=6):
     """tuyau fin autour de la ligne L"""
-    K = [L[0]]; [K.append(x) for x in L[1:-1] if np.linalg.norm(x - K[-1]) > .005]; L = np.array(K + [L[-1]]); d = np.gradient(L, axis=0); d /= np.linalg.norm(d, axis=1)[:, None] + 1e-12
+    K = [L[0]]; [K.append(x) for x in L[1:-1] if np.linalg.norm(x - K[-1]) > .007]; L = np.array(K + [L[-1]]); d = np.gradient(L, axis=0); d /= np.linalg.norm(d, axis=1)[:, None] + 1e-12
     u = np.cross(d[0], [0, 0, 1.] if abs(d[0][2]) < .9 else [1., 0, 0]); V = []
     for p, q in zip(L, d): u = u - q * (u @ q); u /= np.linalg.norm(u); w = np.cross(q, u); V.append(p + r * (np.cos(A_ := np.arange(n) * 2 * np.pi / n)[:, None] * u + np.sin(A_)[:, None] * w))
     i = np.arange((len(L) - 1) * n).reshape(-1, n); j = np.roll(i, -1, 1); m = len(L) * n
@@ -116,14 +230,14 @@ def tas_(X):
     return np.concatenate(V), np.concatenate(F)
 def couche(J_):
     """les mêmes lignes en couche de l'atlas, des deux côtés : www/meridiens.json, femme-meridiens.json et index.json"""
-    b = trimesh.creation.icosphere(2, .0032); IX = [x for x in load('index') if x['g'][:2] != 'qi']; brut = open(W + 'index.json', encoding='utf-8').read()[:200]; QUI = dict(P='le Poumon', E='l’Estomac', V='la Vessie')
+    b = trimesh.creation.icosphere(2, .0032); IX = [x for x in load('index') if x['g'][:2] != 'qi']; brut = open(W + 'index.json', encoding='utf-8').read()[:200]; QUI = dict(P='le Poumon', E='l’Estomac', V='la Vessie', GI='le Gros intestin', RT='la Rate', C='le Cœur', IG='l’Intestin grêle', R='le Rein', MC='l’enveloppe du cœur', TR='le Triple réchauffeur', VB='la Vésicule biliaire', F='le Foie', VG='le dos', VC='le ventre')
     for s in 'hf':
         R = []
         for g, t in enumerate(TXM):
             d = J_['p'][t['k']][s]; q = np.array(d['p']).reshape(-1, 3) / 1e4; D = trace(t, s, 1)[0]; m = np.array(D['p']).reshape(-1, 3) / 1e4; st = next(x for x in J_['t'] if x['k'] == t['k'])['e']; co = lambda d: [0] + [d['i'][i] for i, e in enumerate(st) if e.get('j')] + [len(d['p']) // 3]
             de = 'Ligne de l’acupuncture, ' + t['s'][0].lower() + t['s'][1:] + '. La tradition chinoise la relie à ' + QUI[t['l']] + ', mais on n’a jamais trouvé de canal dans le corps qui lui corresponde.'
-            E = [(t['n'], de.replace('à le ', 'au '), dict(P='#3fa9ff', E='#f39a12', V='#7c66ff')[t['l']], [tube(L[a:z]) for L, o in ((q, d), (m, D)) for a, z in zip(co(o), co(o)[1:])])]
-            E += [(e['n'], e['d'] + '. ' + e['t'], '#ffffff', [(b.vertices + q[k], b.faces), (b.vertices + m[l], b.faces)]) for e, k, l in zip(t['e'], d['k'], D['k'])]
+            E = [(t['n'], de.replace('à le ', 'au ').replace('relie à le', 'relie au'), dict(P='#3fa9ff', E='#f39a12', V='#7c66ff', GI='#b9b2f0', RT='#f2cf1d', C='#ff3b33', IG='#ff7d63', R='#2f6bff', MC='#ff4a9c', TR='#f58ccb', VB='#6fcf45', F='#1fa574', VG='#ff6212', VC='#2cc4ba')[t['l']], [tube(L[a:z]) for L, o in ((q, d), (m, D))[:1 if t['l'] in MIL else 2] for a, z in zip(co(o), co(o)[1:])])]
+            E += [(e['n'], e['d'] + '. ' + e['t'], '#ffffff', [(b.vertices + q[k], b.faces), (b.vertices + m[l], b.faces)][:1 if t['l'] in MIL else 2]) for e, k, l in zip(t['e'], d['k'], D['k'])]
             for n, x, k, X in E:
                 R.append(dict(n=n, g='qi%d' % (g + 1), d=x, k=k, x=1, z=s, **enc(*tas_(X))))
                 if s == 'h': IX.append(dict(n=n, g='qi%d' % (g + 1), d=x, x=1, f='meridiens'))
@@ -145,6 +259,6 @@ if __name__ == '__main__':
         S = PEAU['h']; q = np.array(J_['p'][t['k']]['h']['p']).reshape(-1, 3) / 1e4; b = trimesh.creation.icosphere(1, .0062); g = trimesh.creation.icosphere(1, .0135); c = tuple(int(CO[t['l']][i:i + 2], 16) * 1.0 for i in (5, 3, 1))
         L = [q[0]]; [L.append(x) for x in q if np.linalg.norm(x - L[-1]) > .006]
         it = [(S.vertices, S.faces, (142, 122, 158))] + [(b.vertices + x, b.faces, c) for x in L] + [(g.vertices + q[j], g.faces, (245, 245, 250)) for j in J_['p'][t['k']]['h']['k']]
-        im = render(it, (0, .855, 0), 1.86, dict(P=.35, E=.4, V=np.pi - .35)[t['l']], 0, (640, 1400)); im = cv2.resize(im, (320, 700), interpolation=cv2.INTER_AREA); cv2.imwrite('/tmp/' + t['k'] + '.png', im); V_J[t['k']] = 'data:image/webp;base64,' + base64.b64encode(cv2.imencode('.webp', im, [cv2.IMWRITE_WEBP_QUALITY, 80])[1]).decode()
+        im = render(it, (0, .855, 0), 1.86, dict(P=.35, E=.4, V=np.pi - .35, GI=.8, RT=-.2, IG=np.pi - .5, TR=np.pi - .8, VB=1.1, F=-.2, VG=np.pi - .5).get(t['l'], .2), 0, (640, 1400)); im = cv2.resize(im, (320, 700), interpolation=cv2.INTER_AREA); cv2.imwrite('/tmp/' + t['k'] + '.png', im); V_J[t['k']] = 'data:image/webp;base64,' + base64.b64encode(cv2.imencode('.webp', im, [cv2.IMWRITE_WEBP_QUALITY, 80])[1]).decode()
         J_['t'].append({k: v for k, v in t.items() if k != 'l'})
     json.dump(J_, open(W + 'trajets.json', 'w', encoding='utf-8'), separators=(',', ':'), ensure_ascii=False); json.dump(V_J, open(W + 'vues.json', 'w'), separators=(',', ':')); print(os.path.getsize(W + 'trajets.json') // 1024, 'Ko'); couche(J_)
