@@ -9,8 +9,8 @@ class Q(http.server.SimpleHTTPRequestHandler):
     def log_message(s, *a): pass
 srv = http.server.ThreadingHTTPServer(('127.0.0.1', 8127), Q); threading.Thread(target=srv.serve_forever, daemon=True).start()
 js = open(W + '/app.js', encoding='utf-8').read().replace("\nrequestAnimationFrame(frame);", "\nrequestAnimationFrame(frame);self.__a={wait,parts,frame,go:cmGo,get tr(){return tr}};")
-TEMPS = {'g-os': (.10, .48, .72, .97), 'g-coupure': (.14, .42, .66, .97), 'g-entorse': (.17, .42, .68, .97)}
-LARGE = {'coeur': 1.1, 'peau': 1.1, 'g-os': .62, 'g-coupure': .95, 'g-entorse': .95}
+TEMPS = {'g-os': (.10, .48, .72, .97), 'g-coupure': (.14, .42, .66, .97), 'g-entorse': (.17, .42, .68, .97), 'v-coude': (.02, .40, .69, .88), 'v-genou': (.02, .60, .70, .90)}
+LARGE = {'coeur': 1.1, 'peau': 1.1, 'g-os': .62, 'g-coupure': .95, 'g-entorse': .95, 'v-coude': 1.2, 'v-genou': 1.2}
 def enc(m, q=80): return 'data:image/webp;base64,' + base64.b64encode(cv2.imencode('.webp', m, [cv2.IMWRITE_WEBP_QUALITY, q])[1]).decode()
 out = {k: v for k, v in json.load(open(W + '/vues.json')).items() if k[:3] == 'me-'}  # méridiens : tools/meridiens.py
 with sync_playwright() as p:

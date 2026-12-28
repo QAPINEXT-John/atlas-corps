@@ -25,7 +25,7 @@ with sync_playwright() as p:
     g = page(); X = g.evaluate
     for sx in ('man', 'woman'):
         X(f"document.getElementById('{sx}').click()"); g.wait_for_timeout(2500); X("document.querySelector('[data-t=traj]').click()"); n = 0
-        for f, s in (('si', '.sit2 button'), ('gu', '.film'), ('cm', '.duo button'), ('tr', '.route'), ('me', '.mer button')):
+        for f, s in (('si', '.sit2 button'), ('gu', '.film'), ('mv', '.film'), ('cm', '.duo button'), ('tr', '.route'), ('me', '.mer button')):
             X(f"document.querySelector('[data-f={f}]').click()"); g.wait_for_selector(s, timeout=30000)
             for k in X("[...document.querySelectorAll('#sb [data-q],#sb [data-c],#sb [data-r]')].map(e=>e.dataset.q?'q='+e.dataset.q:e.dataset.c?'c='+e.dataset.c:'r='+e.dataset.r)"):
                 X("k=>document.querySelector('#sb [data-'+k+']').click()", k)
