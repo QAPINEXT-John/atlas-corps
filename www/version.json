@@ -1,15 +1,15 @@
 {
- "version": "1.41.0",
+ "version": "1.42.0",
  "base": "https://qapinext-john.github.io/atlas-corps/",
  "apkMin": 1,
  "files": {
   "app.css": {
-   "h": "65d86f615ad5bd87f2da79d2eb063b4527d5e2cd421f7d3d21a0182a5f0b1866",
-   "s": 83912
+   "h": "25fc5a1c56ded924aed1a311c0754ccb15ae3809d3e884ad206f57df67eadffb",
+   "s": 83938
   },
   "app.js": {
-   "h": "2bd7dcc2e95b2873246a771cf7ee28158b7bb5b925fab8de8f63b91f46553506",
-   "s": 231320
+   "h": "7fb40ad8e376136a59194798b4eee5d3a068a8ee0802791c043182b7c7498cec",
+   "s": 232879
   },
   "arteres.json": {
    "h": "bf743723c1d6d2823ee8a663d855c4f1cc02f6b36b452e7c0f9816664846754e",
@@ -148,40 +148,40 @@
    "s": 113383
   },
   "mouv-cheville.json": {
-   "h": "a7f3a4f212cf23a2eccb487abd694f2a65b2b38fca85d2db3c5c70a02e2630b8",
-   "s": 640756
+   "h": "aabb2efed5fcb1643cae04428d6c3c9e9acb33c43383d4b9c78d49edaab4be98",
+   "s": 1145693
   },
   "mouv-coude-plus.json": {
    "h": "4840d5e6afcf7f6628a5da4ca9f1d8c5b8a677fe5369d1a9e2cbfb02d1e65b5d",
    "s": 236710
   },
   "mouv-coude.json": {
-   "h": "483c52f637d4ea30cc3329b976e3c5730b7ae990ec944606e199e747a9836683",
-   "s": 622396
+   "h": "3e59f6ec0a93d6900c9cbe655a9e70d8d02a31dc4c0eaac5badda05998bb42d1",
+   "s": 1375975
   },
   "mouv-epaule-plus.json": {
    "h": "180ba401829f4b6bfd26c73115af7464c04228263db4e109a80c84422ac609e2",
    "s": 125169
   },
   "mouv-epaule.json": {
-   "h": "3134ffb5334a77e9812f4f746f9c521bfacf795eb1ff50940e59471c4f326bbe",
-   "s": 1193137
+   "h": "972afe79c091fb870fb6f0deebf20e94712201b66398e8c1fb2a91ad655721ae",
+   "s": 2679019
   },
   "mouv-genou-plus.json": {
    "h": "0b80adfe70592f0bc13dcdd9bfbfb88016b83ecff607ec90ae6787b5e44571ba",
    "s": 298620
   },
   "mouv-genou.json": {
-   "h": "0e93c9dd06007d75d57db5ea898d1d515173d99e8be0f500d6f89f829f868535",
-   "s": 1006613
+   "h": "ffb19db483ecf02924d39738df76d8155a821132b43485b5327ce9268716eaa4",
+   "s": 1717805
   },
   "mouv-main-plus.json": {
    "h": "3a832c6aa140f34de05f9b6c1b26edf60b9fcdd3c0d05d5d2b41579ec6c86cd9",
    "s": 154832
   },
   "mouv-main.json": {
-   "h": "ae497b119618fbbe5844329a2ef2766deb303fd19cf220d5c512e368ab167ed7",
-   "s": 630371
+   "h": "60da4d0fdfbcf3ce49e2d8e518905753f114586236f7683cb5a0dbc486bd9b12",
+   "s": 630554
   },
   "muscles.json": {
    "h": "e994d8c9da4c715827c1ad347767113e5b01e8e9617b5f347e2483d56f066d04",
@@ -244,8 +244,8 @@
    "s": 2510975
   },
   "sain.json": {
-   "h": "cac6b829b61b7663fc23253ec463a909c0de3209bfeb1e002d5bf9637ef77cc5",
-   "s": 44147
+   "h": "a4536b0d022c7c51ccfd67b7779a2d7b2c4390c62c5884049cb24a37127ac66c",
+   "s": 44176
   },
   "sw.js": {
    "h": "02bec39a02dcdcdff23a4e165b681c452e0b904f6a30e2d69aec2106737b221a",
@@ -268,8 +268,8 @@
    "s": 603445
   },
   "vues.json": {
-   "h": "9990b848e37d1cb8adc4cff79cbb671ec576e82d9fd58875429ecc08ad294cd2",
-   "s": 392127
+   "h": "1797603de2696ecb1bfbee7ecbccbe30bfacb47cea5b6888ee76cc07beb2daee",
+   "s": 391795
   }
  }
 }
