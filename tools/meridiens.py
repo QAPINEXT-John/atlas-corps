@@ -17,11 +17,11 @@ FR, DO = sd(0), sd(180); C = {}
 def P(k, p, d=FR): C[k] = tir(p, d)
 # --- Poumon : avant-bras = 12 cun du poignet au coude, bras = 9 cun du pli de l'aisselle au coude
 def bras(y): return np.array([np.interp(y, [.86, 1.10, 1.40], [.268, .235, .165]), y, np.interp(y, [.86, 1.10, 1.40], [.012, -.022, -.03])])
-P('P2', [.125, 1.383, .0]); P('P1', [.131, 1.360, .0]); P('P3', bras(1.233), sd(38)); P('P4', bras(1.211), sd(36)); P('P5', bras(1.100), sd(22)); P('P6', bras(.998), sd(32)); P('P7', bras(.888), sd(62)); P('P8', bras(.876), sd(30)); P('P9', bras(.857), sd(28))
+P('P2', [.146, 1.385, .0]); P('P1', [.150, 1.360, .0]); P('P3', bras(1.233), sd(38)); P('P4', bras(1.211), sd(36)); P('P5', bras(1.100), sd(22)); P('P6', bras(.998), sd(32)); P('P7', bras(.888), sd(62)); P('P8', bras(.876), sd(30)); P('P9', bras(.857), sd(28))
 m1 = os_('Métacarpiens', lambda c: -c[0]); ph = os_('Phalanges de la main', lambda c: -c[0] + 0 * c[1])
 P('P10', m1.mean(0), [.35, .1, .9]); P('P11', ph[ph[:, 1] < np.quantile(ph[:, 1], .5)].mean(0), [.95, 0, -.3])
 # --- Estomac
-for k, x, y in (('E1', .031, 1.581), ('E2', .031, 1.571), ('E3', .031, 1.549), ('E4', .031, 1.525), ('E13', .098, 1.384), ('E14', .108, 1.360), ('E15', .112, 1.332), ('E16', .115, 1.304), ('E17', .117, 1.277), ('E18', .108, 1.243), ('E19', .050, 1.165), ('E21', .050, 1.120), ('E25', .050, 1.029), ('E27', .050, .980), ('E30', .050, .905), ('E31', .104, .850), ('E32', .112, .604), ('E34', .106, .511)): P(k, [x, y, 0])
+for k, x, y in (('E1', .031, 1.581), ('E2', .031, 1.571), ('E3', .031, 1.549), ('E4', .031, 1.525), ('E13', .108, 1.396), ('E14', .117, 1.380), ('E15', .117, 1.360), ('E16', .117, 1.336), ('E17', .117, 1.277), ('E18', .112, 1.256), ('E19', .058, 1.187), ('E21', .058, 1.135), ('E25', .058, 1.029), ('E27', .058, .962), ('E30', .058, .866), ('E31', .104, .850), ('E32', .112, .597), ('E34', .106, .511)): P(k, [x, y, 0])
 P('E5', [.0, 1.522, .02], [.75, -.12, .62]); P('E6', [.0, 1.528, .0], [.93, 0, .32]); P('E7', [.0, 1.568, .0], [.95, 0, .28]); P('E8', [.0, 1.600, .0], [.62, .62, .52])
 P('E9', [.0, 1.473, -.01], sd(36)); P('E12', [.080, 1.400, .0], [.05, .85, .5]); P('E35', [.086, .419, -.02], sd(28)); P('E36', [.083, .347, -.03], sd(34)); P('E37', [.083, .276, -.03], sd(34)); P('E40', [.086, .250, -.03], sd(56)); P('E41', [.079, .088, -.035], [.05, .45, .9])
 mt = lambda q: os_('Métatarsiens', lambda c: abs(c[0] - q)); M = sorted([x.vertices for x in trimesh.Trimesh(*get('Métatarsiens', 'os'), process=True).split(only_watertight=False) if x.vertices[:, 0].mean() > 0 and len(x.vertices) > 20], key=lambda v: v[v[:, 2].argmax()][0])
@@ -33,47 +33,61 @@ b2, b5 = bout(1), bout(4); P('E45', b2.mean(0), [.55, .8, .1])
 # --- Vessie : 3 cun entre le milieu du dos et le bord de l'omoplate (0,075 m)
 P('V1', [.0155, 1.597, .0]); P('V2', [.017, 1.612, .0])
 for k, x, a in (('V3', .014, 38), ('V4', .034, 40), ('V6', .034, 66), ('V7', .034, 88), ('V8', .034, 112), ('V9', .031, 168)): P(k, [x, 1.612, -.012], [0, np.sin(np.radians(a)), np.cos(np.radians(a))])
-for k, x, y in (('V10', .030, 1.530), ('V11', .0375, 1.425), ('V13', .0375, 1.376), ('V15', .0375, 1.320), ('V18', .0375, 1.210), ('V20', .0375, 1.152), ('V23', .0375, 1.054), ('V25', .0375, 1.001), ('V28', .036, .955), ('V30', .036, .905), ('V36', .080, .805), ('V37', .080, .640), ('V40', .080, .435), ('V42', .075, 1.376), ('V43', .075, 1.355), ('V47', .075, 1.210), ('V52', .075, 1.054), ('V54', .075, .905), ('V55', .080, .387), ('V57', .080, .245)): P(k, [x, y, -.04 if y > .5 else -.03], DO)
-P('V58', [.085, .222, -.035], sd(143)); P('V60', [.085, .062, -.062], sd(112)); P('V62', [.09, .045, -.045], sd(90)); P('V64', M[4][M[4][:, 0].argmax()] + [-.01, 0, 0], [1, -.1, 0]); P('V67', b5.mean(0), [.75, .6, .1])
+for k, x, y in (('V10', .030, 1.530), ('V11', .0375, 1.425), ('V13', .0375, 1.376), ('V15', .0375, 1.320), ('V18', .0375, 1.198), ('V20', .0375, 1.140), ('V23', .0375, 1.050), ('V25', .0375, .998), ('V28', .036, .955), ('V30', .036, .905), ('V36', .080, .805), ('V37', .080, .640), ('V40', .080, .435), ('V42', .075, 1.376), ('V43', .075, 1.355), ('V47', .075, 1.198), ('V52', .075, 1.050), ('V54', .075, .905), ('V55', .080, .387), ('V57', .080, .245)): P(k, [x, y, -.04 if y > .5 else -.03], DO)
+P('V58', [.085, .229, -.035], sd(143)); P('V60', [.085, .062, -.062], sd(112)); P('V62', [.09, .045, -.045], sd(90)); P('V64', M[4][M[4][:, 0].argmax()] + [-.01, 0, 0], [1, -.1, 0]); P('V67', b5.mean(0), [.75, .6, .1])
 # --- Gros intestin : bord de l'index, côté pouce du bras, épaule, cou, nez
-P('GI1', [.317, .712, .079], [.9, 0, -.3]); P('GI3', [.296, .779, .028], [.85, 0, -.35]); P('GI4', [.300, .806, .03], [.3, 0, -1]); P('GI5', [.283, .856, .012], [.75, 0, -.5]); P('GI7', bras(.940), sd(108)); P('GI10', bras(1.060), sd(88)); P('GI11', bras(1.108), sd(76))
-P('GI14', bras(1.250), sd(90)); P('GI15', [.165, 1.393, -.025], [.75, .35, .5]); P('GI16', [.140, 1.395, -.030], UP); P('GI17', [0, 1.462, -.015], sd(78)); P('GI18', [0, 1.497, -.012], sd(64)); P('GI19', [.009, 1.5415, 0]); P('GI20', [.0225, 1.553, 0])
+P('GI1', [.317, .712, .079], [.9, 0, -.3]); P('GI3', [.296, .779, .028], [.85, 0, -.35]); P('GI4', [.300, .806, .03], [.3, 0, -1]); P('GI5', [.283, .856, .012], [.75, 0, -.5]); P('GI7', bras(.958), sd(108)); P('GI10', bras(1.060), sd(88)); P('GI11', bras(1.108), sd(76))
+P('GI14', bras(1.260), sd(90)); P('GI15', [.165, 1.393, -.025], [.75, .35, .5]); P('GI16', [.140, 1.395, -.030], UP); P('GI17', [0, 1.462, -.015], sd(78)); P('GI18', [0, 1.497, -.012], sd(64)); P('GI19', [.009, 1.5415, 0]); P('GI20', [.0225, 1.553, 0])
 # --- Rate : bord interne du pied et de la jambe (1 cun = 0,0225 m sous le genou), ventre, côté du thorax
 P('Rt1', [.081, .014, .121], [-.75, .6, .1]); P('Rt3', [.068, .022, .070], [-1, 0, 0]); P('Rt4', [.070, .035, .034], [-1, -.1, 0]); P('Rt5', [.072, .060, -.016], [-1, 0, .35]); P('Rt6', [.079, .142, -.038], sd(-95)); P('Rt8', [.080, .290, -.035], sd(-88)); P('Rt9', [.082, .385, -.030], sd(-82))
-P('Rt10', [.088, .510, -.010], sd(-40)); P('Rt11', [.088, .680, -.010], sd(-52)); P('Rt12', [.086, .872, 0]); P('Rt13', [.098, .915, 0]); P('Rt14', [.100, .985, 0]); P('Rt15', [.100, 1.029, 0]); P('Rt16', [.100, 1.105, 0])
-for k, y in (('Rt17', 1.243), ('Rt18', 1.277), ('Rt19', 1.304), ('Rt20', 1.332)): P(k, [.108, y, 0], sd(24))
-P('Rt21', [.100, 1.158, -.010], sd(90))   # au-dessus de 1,17 m le bras touche le torse dans le modèle
+P('Rt10', [.088, .510, -.010], sd(-40)); P('Rt11', [.088, .641, -.010], sd(-52)); P('Rt12', [.102, .866, 0]); P('Rt13', [.116, .888, 0]); P('Rt14', [.116, .986, 0]); P('Rt15', [.116, 1.029, 0]); P('Rt16', [.116, 1.108, 0])
+for k, y in (('Rt17', 1.268), ('Rt18', 1.308), ('Rt19', 1.341), ('Rt20', 1.368)): P(k, [.108, y, 0], sd(24))
 # --- Coeur et Intestin grêle : bord du petit doigt
-P('C1', [.153, 1.275, 0], sd(8)); P('C2', [.180, 1.195, -.030]); P('C3', [.222, 1.104, -.040], sd(-62)); P('C5', bras(.960), sd(-42)); P('C7', [.247, .858, .012]); P('C8', [.250, .790, .028]); P('C9', [.230, .728, .076], [.85, 0, -.45])
-P('IG1', [.230, .728, .076], [-.85, 0, -.45]); P('IG3', [.242, .787, .034], [-1, 0, -.15]); P('IG5', [.252, .856, .008], sd(-112)); P('IG7', bras(.970), sd(-125)); P('IG8', [.202, 1.110, -.035], sd(-160)); P('IG9', [.145, 1.315, -.050], DO); P('IG10', [.148, 1.372, -.050], DO); P('IG11', [.110, 1.335, -.060], DO)
-P('IG12', [.105, 1.385, -.050], [0, .75, -.65]); P('IG13', [.075, 1.388, -.050], [0, .4, -.9]); P('IG14', [.068, 1.410, -.040], [0, .5, -.85]); P('IG15', [.046, 1.432, -.040], [0, .4, -.9]); P('IG16', [0, 1.495, -.015], sd(92)); P('IG17', [0, 1.522, 0], sd(84)); P('IG18', [.046, 1.556, .030]); P('IG19', [0, 1.572, .003], [1, 0, .08])
+P('C3', [.222, 1.104, -.040], sd(-62)); P('C5', bras(.877), sd(-46)); P('C7', [.247, .858, .012]); P('C8', [.250, .790, .028]); P('C9', [.230, .728, .076], [.85, 0, -.45])
+P('IG1', [.230, .728, .076], [-.85, 0, -.45]); P('IG3', [.242, .787, .034], [-1, 0, -.15]); P('IG5', [.252, .856, .008], sd(-112)); P('IG7', bras(.958), sd(-125)); P('IG8', [.202, 1.110, -.035], sd(-160)); P('IG9', [.145, 1.315, -.050], DO); P('IG10', [.148, 1.372, -.050], DO); P('IG11', [.110, 1.345, -.060], DO)
+P('IG12', [.105, 1.385, -.050], [0, .75, -.65]); P('IG13', [.075, 1.388, -.050], [0, .4, -.9]); P('IG14', [.075, 1.412, -.040], [0, .5, -.85]); P('IG15', [.050, 1.430, -.040], [0, .4, -.9]); P('IG16', [0, 1.495, -.015], sd(92)); P('IG17', [0, 1.522, 0], sd(84)); P('IG18', [.046, 1.556, .030]); P('IG19', [0, 1.572, .003], [1, 0, .08])
 # --- Rein : plante, cheville interne, mollet, puis de chaque côté de la ligne du milieu
-P('R1', [.095, .020, .058], [0, -1, 0]); P('R2', [.066, .043, -.002], [-1, -.15, 0]); P('R6', [.074, .054, -.035], [-1, 0, 0]); P('R3', [.078, .078, -.066], [-1, 0, 0]); P('R7', [.080, .122, -.066], sd(-100)); P('R9', [.080, .190, -.050], sd(-115)); P('R10', [.080, .437, -.030], sd(-125)); P('R-a', [.086, .640, -.020], sd(-108)); P('R-b', [.034, .800, 0])
-for k, x, y in (('R11', .0125, .862), ('R14', .0125, .964), ('R16', .0125, 1.029), ('R19', .0125, 1.127), ('R21', .0125, 1.176), ('R22', .050, 1.243), ('R24', .050, 1.304), ('R27', .050, 1.388)): P(k, [x, y, 0])
+P('R1', [.095, .020, .058], [0, -1, 0]); P('R2', [.066, .043, -.002], [-1, -.15, 0]); P('R6', [.074, .054, -.035], [-1, 0, 0]); P('R3', [.078, .078, -.066], [-1, 0, 0]); P('R7', [.080, .126, -.066], sd(-100)); P('R9', [.080, .197, -.050], sd(-115)); P('R10', [.080, .437, -.030], sd(-125)); P('R-a', [.086, .640, -.020], sd(-108)); P('R-b', [.034, .800, 0])
+for k, x, y in (('R11', .0146, .862), ('R14', .0146, .962), ('R16', .0146, 1.029), ('R19', .0146, 1.135), ('R21', .0146, 1.187), ('R22', .058, 1.238), ('R24', .058, 1.304), ('R27', .058, 1.388)): P(k, [x, y, 0])
 # --- Maître du coeur et Triple réchauffeur : milieu du bras, devant et derrière
-P('MC1', [.122, 1.277, 0], sd(14)); P('ax', [.150, 1.335, 0]); P('MC2', bras(1.285), sd(-4)); P('MC3', [.224, 1.100, -.040]); P('MC4', bras(.958), sd(-2)); P('MC6', bras(.897), sd(-3)); P('MC7', bras(.857), sd(-5)); P('MC8', [.279, .785, .030]); P('MC9', [.286, .706, .088], [0, -1, .2])
-P('TR1', [.258, .714, .088], [-.8, 0, -.55]); P('TR3', [.250, .790, .025], DO); P('TR4', bras(.857), sd(-172)); P('TR5', bras(.897), DO); P('TR8', bras(.990), sd(-178)); P('TR10', [.215, 1.135, -.035], DO); P('TR12', bras(1.230), sd(172)); P('TR13', bras(1.325), sd(152)); P('TR14', [.163, 1.390, -.045], [.55, .3, -.78]); P('TR15', [.085, 1.402, -.040], [0, .8, -.55])
+P('MC1', [.122, 1.285, 0], sd(14)); P('ax', [.150, 1.335, 0]); P('MC2', bras(1.255), sd(-4)); P('MC3', [.224, 1.100, -.040]); P('MC4', bras(.958), sd(-2)); P('MC6', bras(.897), sd(-3)); P('MC7', bras(.857), sd(-5)); P('MC8', [.279, .785, .030]); P('MC9', [.286, .706, .088], [0, -1, .2])
+P('TR1', [.258, .714, .088], [-.8, 0, -.55]); P('TR3', [.250, .790, .025], DO); P('TR4', bras(.857), sd(-172)); P('TR5', bras(.897), DO); P('TR8', bras(.938), sd(-178)); P('TR10', [.215, 1.135, -.035], DO); P('TR12', bras(1.230), sd(172)); P('TR13', bras(1.325), sd(152)); P('TR14', [.163, 1.390, -.045], [.55, .3, -.78]); P('TR15', [.085, 1.402, -.040], [0, .8, -.55])
 P('TR16', [0, 1.522, -.020], sd(108)); P('TR17', [0, 1.549, -.020], sd(96)); P('TR19', [0, 1.590, -.046], sd(95)); P('TR20', [0, 1.622, -.016], [1, .12, 0]); P('TR21', [0, 1.584, .006], [1, 0, .1]); P('TR22', [0, 1.600, .020], [1, 0, .2]); P('TR23', [.020, 1.611, .030], [.75, 0, .66])
 # --- Vésicule biliaire : deux allers-retours sur la tête, flanc, côté de la jambe
 P('VB1', [.020, 1.594, .025], [.8, 0, .6]); P('VB2', [0, 1.560, .006], [1, 0, .1]); P('VB4', [0, 1.622, .022], [.9, .22, .36]); P('VB7', [0, 1.612, .010], [1, .05, .1]); P('VB8', [0, 1.612, -.014], [.86, .5, 0]); P('VB10', [0, 1.600, -.050], sd(112)); P('VB12', [0, 1.553, -.034], sd(112))
 P('VB13', [.030, 1.612, -.012], [.25, .62, .75]); P('VB14', [.031, 1.632, 0]); P('VB15', [.031, 1.612, -.012], [0, .66, .75]); P('VB17', [.031, 1.612, -.012], UP); P('VB18', [.031, 1.612, -.020], [0, .75, -.66]); P('VB19', [.031, 1.590, -.030], DO); P('VB20', [0, 1.550, -.030], sd(143)); P('VB21', [.092, 1.395, -.030], UP)
-P('VB22', [.146, 1.250, 0], sd(6)); P('VB24', [.100, 1.205, 0], sd(12)); P('VB25', [.060, 1.062, -.020], sd(112)); P('VB26', [.050, 1.029, 0], sd(86)); P('VB28', [.100, .945, 0], sd(40)); P('VB29', [.090, .888, 0], sd(76)); P('VB30', [.100, .857, -.040], sd(150)); P('VB31', [.100, .590, -.015], sd(90)); P('VB33', [.090, .470, -.020], sd(92)); P('VB34', [.095, .388, -.035], sd(70))
+P('VB24', [.100, 1.167, 0], sd(10)); P('VB25', [.060, 1.062, -.020], sd(112)); P('VB26', [.050, 1.029, 0], sd(86)); P('VB28', [.100, .945, 0], sd(40)); P('VB29', [.090, .888, 0], sd(76)); P('VB30', [.100, .857, -.040], sd(150)); P('VB31', [.100, .590, -.015], sd(90)); P('VB33', [.092, .503, -.020], sd(92)); P('VB34', [.095, .388, -.035], sd(70))
 P('VB37', [.090, .170, -.045], sd(78)); P('VB39', [.090, .125, -.045], sd(94)); P('VB40', [.085, .055, -.020], [.9, .3, .35]); P('VB41', [.112, .030, .020], [.25, 1, 0]); P('VB43', [.121, .015, .070], UP); P('VB44', [.133, .012, .109], [.6, .8, 0])
 # --- Foie
-P('F1', [.081, .014, .121], [.55, .83, 0]); P('F2', [.0855, .015, .092], UP); P('F3', [.0805, .040, .040], UP); P('F4', [.070, .078, -.025], [-.5, .2, .85]); P('F5', [.078, .190, -.035], sd(-58)); P('F6', [.079, .250, -.035], sd(-70)); P('F7', [.082, .385, -.035], sd(-108)); P('F8', [.082, .445, -.020], sd(-98)); P('F9', [.088, .530, -.015], sd(-86)); P('F10', [.082, .800, 0], sd(-38)); P('F12', [.056, .872, 0]); P('F13', [.070, 1.062, 0], sd(70)); P('F14', [.098, 1.232, 0], sd(10))
+P('F1', [.081, .014, .121], [.55, .83, 0]); P('F2', [.0855, .015, .092], UP); P('F3', [.0805, .040, .040], UP); P('F4', [.070, .078, -.025], [-.5, .2, .85]); P('F5', [.078, .190, -.035], sd(-58)); P('F6', [.079, .242, -.035], sd(-70)); P('F7', [.082, .385, -.035], sd(-108)); P('F8', [.082, .445, -.020], sd(-98)); P('F9', [.088, .530, -.015], sd(-86)); P('F10', [.082, .800, 0], sd(-38)); P('F12', [.073, .850, 0]); P('F13', [.070, 1.062, 0], sd(70)); P('F14', [.098, 1.209, 0], sd(10))
 # --- les deux lignes du milieu
-for k, y in (('VG2', .872), ('VG3', .998), ('VG4', 1.052), ('VG6', 1.120), ('VG9', 1.245), ('VG12', 1.360), ('VG14', 1.436), ('VG15', 1.535), ('VG16', 1.560)): P(k, [0, y, -.030], DO)
+for k, y in (('VG3', .997), ('VG4', 1.050), ('VG6', 1.140), ('VG9', 1.253), ('VG12', 1.376), ('VG14', 1.436), ('VG15', 1.535), ('VG16', 1.560)): P(k, [0, y, -.030], DO)
 for k, a in (('VG18', 150), ('VG20', 92), ('VG22', 62), ('VG24', 42)): P(k, [0, 1.612, -.012], [0, np.sin(np.radians(a)), np.cos(np.radians(a))])
 P('VG-a', [0, 1.600, .030]); P('VG25', [0, 1.557, .060]); P('VG26', [0, 1.5425, .030])
-for k, y in (('VC2', .862), ('VC4', .930), ('VC6', .980), ('VC8', 1.029), ('VC12', 1.127), ('VC15', 1.210), ('VC17', 1.277), ('VC20', 1.350), ('VC22', 1.408), ('VC23', 1.487), ('VC24', 1.511)): P(k, [0, y, 0])
-def peau(A, S, n=3):
+for k, y in (('VC2', .862), ('VC4', .930), ('VC6', .980), ('VC8', 1.029), ('VC12', 1.135), ('VC15', 1.210), ('VC17', 1.277), ('VC20', 1.368), ('VC22', 1.408), ('VC23', 1.487), ('VC24', 1.511)): P(k, [0, y, 0])
+# --- là où le modèle n'a pas de peau : le bras collé au torse au-dessus de 1,17 m, le pli des fesses et l'entrejambe. Points posés d'après les côtes, le coccyx et le pubis, sans projection sur la peau.
+INT = dict(C1=[.158, 1.305, -.015], C2=[.180, 1.167, -.030], Rt21=[.156, 1.182, -.010], VB22=[.158, 1.243, -.005], VG1=[0, .822, -.092], VG2=[0, .868, -.102])
+C.update({k: np.array(v) for k, v in INT.items()}); C['VC1'] = np.array([0, .784, -.015]); LIBRE = set(INT) | {'VC1'}
+def torse():
+    """enveloppe du torse sans les bras : côtes et muscles du flanc, plus 7 mm de peau"""
+    V = np.concatenate([get(n, f)[0] for n, f in (('Muscle dentelé antérieur', 'muscles'), ('Muscle oblique externe', 'muscles'), ('Vraies côtes (1 à 7)', 'os'), ('Fausses côtes (8 à 10)', 'os'))] + [(lambda v: v[abs(v[:, 0]) < .13])(get('Muscle grand pectoral', 'muscles')[0])])
+    m = trimesh.convex.convex_hull(V[(V[:, 1] > 1.08) & (V[:, 1] < 1.40)]).subdivide_to_size(.02); m.vertices += m.vertex_normals * .007; return m
+TOR = {'h': torse()}; TOR['f'] = trimesh.Trimesh(bend(TOR['h'].vertices), TOR['h'].faces, process=False)
+def libre(a, b, k, s, torse_):
+    L = a + (b - a) * np.linspace(0, 1, k + 1)[:, None]
+    if torse_:
+        for _ in range(16): Q = trimesh.proximity.closest_point(TOR[s], L)[0]; Q[1:-1] = (Q[:-2] + 2 * Q[1:-1] + Q[2:]) / 4; Q[0], Q[-1] = a, b; L = Q
+    return L
+def peau(A, S, n=3, N=None):
     """ligne qui passe par les points A en restant sur la peau"""
-    out = [A[0][None]]; ix = [0]
-    for a, b in zip(A[:-1], A[1:]):
-        k = max(3, int(np.linalg.norm(b - a) / .004)); L = a + (b - a) * np.linspace(0, 1, k + 1)[:, None]
+    out = [A[0][None]]; ix = [0]; li = set()
+    for x, (a, b) in enumerate(zip(A[:-1], A[1:])):
+        k = max(3, int(np.linalg.norm(b - a) / .004)); u = LIBRE & set(N[x:x + 2]) if N else 0
+        if u: L = libre(a, b, k, 'h' if S is PEAU['h'] else 'f', u & {'Rt21', 'VB22'}); out.append(L[1:]); li.update(range(ix[-1] + (N[x] not in LIBRE), ix[-1] + k + (N[x + 1] in LIBRE))); ix.append(ix[-1] + k); continue
+        L = a + (b - a) * np.linspace(0, 1, k + 1)[:, None]
         for j in range(24): Q = trimesh.proximity.closest_point(S, L)[0]; Q[1:-1] = (Q[:-2] + 2 * Q[1:-1] + Q[2:]) / 4; Q[0], Q[-1] = a, b; L = Q
         L[1:-1] = trimesh.proximity.closest_point(S, L[1:-1])[0]; out.append(L[1:]); ix.append(ix[-1] + k)
-    L = np.concatenate(out); q, _, f = trimesh.proximity.closest_point(S, L); return L + S.face_normals[f] * .0018, ix
+    L = np.concatenate(out); q, _, f = trimesh.proximity.closest_point(S, L); d = S.face_normals[f] * .0018; d[sorted(li)] = 0; return L + d, ix
 SYS = [('Muscle', 'muscles', .03), ('Nerf', 'nerfs', .03), ('Artère', 'arteres', .025), ('Veine', 'veines', .025), ('Os', 'os', .03)]
 def dessous(p, n=4):
     R = {}
@@ -97,7 +111,7 @@ LI = dict(P=['P1 P2 P3 P4 P5 P6 P7 P8 P9 P10 P11'], E=['E1 E2 E3 E4 E5 E6 E7 E8'
 LI.update({k: [v] for k, v in dict(GI='GI1 GI3 GI4 GI5 GI7 GI10 GI11 GI14 GI15 GI16 GI17 GI18 GI19 GI20', RT='Rt1 Rt3 Rt4 Rt5 Rt6 Rt8 Rt9 Rt10 Rt11 Rt12 Rt13 Rt14 Rt15 Rt16 Rt17 Rt18 Rt19 Rt20 Rt21', C='C1 C2 C3 C5 C7 C8 C9',
     IG='IG1 IG3 IG5 IG7 IG8 IG9 IG10 IG11 IG12 IG13 IG14 IG15 IG16 IG17 IG18 IG19', R='R1 R2 R6 R3 R7 R9 R10 R-a R-b R11 R14 R16 R19 R21 R22 R24 R27', MC='MC1 ax MC2 MC3 MC4 MC6 MC7 MC8 MC9', TR='TR1 TR3 TR4 TR5 TR8 TR10 TR12 TR13 TR14 TR15 TR16 TR17 TR19 TR20 TR21 TR22 TR23',
     VB='VB1 VB2 VB4 VB7 VB8 VB10 VB12 VB13 VB14 VB15 VB17 VB18 VB19 VB20 VB21 E12 ax VB22 VB24 VB25 VB26 VB28 VB29 VB30 VB31 VB33 VB34 VB37 VB39 VB40 VB41 VB43 VB44', F='F1 F2 F3 F4 F5 F6 F7 F8 F9 F10 F12 F13 F14',
-    VG='VG2 VG3 VG4 VG6 VG9 VG12 VG14 VG15 VG16 VG18 VG20 VG22 VG24 VG-a VG25 VG26', VC='VC2 VC4 VC6 VC8 VC12 VC15 VC17 VC20 VC22 VC23 VC24').items()})
+    VG='VG1 VG2 VG3 VG4 VG6 VG9 VG12 VG14 VG15 VG16 VG18 VG20 VG22 VG24 VG-a VG25 VG26', VC='VC1 VC2 VC4 VC6 VC8 VC12 VC15 VC17 VC20 VC22 VC23 VC24').items()})
 CO.update(GI='#e6e2ff', RT='#ffe45c', C='#ff5a52', IG='#ff9a86', R='#4f86ff', MC='#ff6fb0', TR='#ffa1d8', VB='#8fdc6a', F='#3fb98a', VG='#ff7a2e', VC='#4fd8cf')
 MIL = ('VG', 'VC')   # lignes du milieu : pas de deuxième côté
 OMS = ['Emplacement des points', 'OMS, 2008', 'https://medbox.org/dl/627a4de115110145a1723f64']; LIEU = ['Description des points utilisée ici', 'Atlas of Acupuncture Points', 'https://chiro.org/acupuncture/ABSTRACTS/Acupuncture_Points.pdf']
@@ -146,7 +160,7 @@ L_('rate', 'RT', 'Méridien de la Rate', 'Du gros orteil au côté du torse', 21
  M('Rt15', 'Rt15, Daheng', 'Sur le ventre, au niveau du nombril', '« Grande horizontale ». Il est à l’extérieur des tablettes de chocolat. La tradition le relie à la constipation et à la diarrhée.', 'Muscle oblique externe|Muscle oblique interne|Muscle transverse de l’abdomen|Nerfs intercostaux', .55, .4),
  M('Rt21', 'Rt21, Dabao', 'Sur le côté du torse, sous l’aisselle', '« Grande étreinte ». C’est la fin de la ligne. La tradition le relie aux membres faibles ou douloureux.', 'Fausses côtes (8 à 10)|Muscles intercostaux externes|Muscle dentelé antérieur|Muscle oblique externe', .6, .9)])
 L_('coeur', 'C', 'Méridien du Cœur', 'De l’aisselle au petit doigt', 9, [
- M('C1', 'C1, Jiquan', 'Au creux de l’aisselle', '« Source la plus haute ». La tradition le relie à la poitrine serrée et aux émotions. Ici, il est dessiné devant l’aisselle.', 'Muscle grand pectoral|Muscle dentelé antérieur', .5, .2),
+ M('C1', 'C1, Jiquan', 'Au creux de l’aisselle', '« Source la plus haute ». La tradition le relie à la poitrine serrée et aux émotions.', 'Muscle grand pectoral|Muscle dentelé antérieur', .5, .2),
  M('C3', 'C3, Shaohai', 'Au bout du pli du coude, côté petit doigt', '« Petite mer ». La tradition le relie à l’anxiété et au stress.', 'Muscle rond pronateur|Muscle brachial|Humérus|Veines basilique et médiane de l’avant-bras', .4, -.2),
  M('C7', 'C7, Shenmen', 'Dans le pli du poignet, côté petit doigt', '« Porte de l’esprit ». La tradition le relie à l’anxiété, au sommeil et aux palpitations.', 'Muscle fléchisseur ulnaire du carpe|Nerf ulnaire|Artère ulnaire|Triquetrum et pisiforme', .28, -.1),
  M('C9', 'C9, Shaochong', 'Au coin de l’ongle du petit doigt', '« Petit élan ». C’est la fin de la ligne. La tradition le relie aux palpitations.', 'Phalanges de la main|Nerfs digitaux dorsaux (ulnaire)|Artères des doigts', .26, 0)])
@@ -189,13 +203,15 @@ L_('foie', 'F', 'Méridien du Foie', 'Du gros orteil aux côtes', 14, [
  M('F8', 'F8, Ququan', 'Au bout du pli du genou, côté intérieur', '« Source du virage ». La tradition le relie au bas-ventre et à la vessie.', 'Muscle sartorius|Muscle gracile|Nerf saphène|Grande veine saphène', .42, -1.4),
  M('F13', 'F13, Zhangmen', 'Sur le côté du ventre, sous les côtes', 'Il est au bout de la 11e côte, qui n’est accrochée à rien devant. La tradition le relie à la diarrhée.', 'Muscle oblique externe|Muscle oblique interne|Côtes flottantes (11 et 12)', .5, .8),
  M('F14', 'F14, Qimen', 'Sous la poitrine, entre deux côtes', '« Porte du cycle ». C’est la fin de la ligne. La tradition le relie à la dépression.', 'Muscle grand pectoral|Muscle oblique externe|Muscles intercostaux externes|Vraies côtes (1 à 7)', .5, .3)])
-L_('gouverneur', 'VG', 'Vaisseau gouverneur', 'Du bas du dos à la lèvre, par le sommet du crâne', 28, [
+L_('gouverneur', 'VG', 'Vaisseau gouverneur', 'Du coccyx à la lèvre, par le sommet du crâne', 28, [
+ M('VG1', 'VG1, Changqiang', 'Entre le coccyx et l’anus', 'Le départ de la ligne. Elle remonte ensuite tout le long de la colonne vertébrale.', 'Coccyx|Sacrum|Plancher pelvien', .4, 2.8),
  M('VG4', 'VG4, Mingmen', 'Au milieu du bas du dos, sous la 2e lombaire', '« Porte de la vie ». Cette ligne est au milieu du corps : il n’y en a qu’une. La tradition relie ce point aux règles et à l’impuissance.', 'Vertèbres lombaires (L1 à L5)|Muscle longissimus|Muscle grand dorsal', .5, 2.9),
  M('VG14', 'VG14, Dazhui', 'À la base du cou, sous la bosse de la nuque', '« Grande vertèbre ». La bosse est la 7e vertèbre du cou. La tradition le relie à la fièvre et à la nuque raide.', 'Vertèbres cervicales (C3 à C7)|Vertèbres thoraciques (T1 à T12)|Muscle trapèze', .42, 2.9),
  M('VG16', 'VG16, Fengfu', 'Dans la nuque, sous la bosse du crâne', '« Palais du vent ». La tradition le relie à la nuque raide et au rhume.', 'Os occipital|Muscle trapèze|Muscles sous-occipitaux', .32, 2.9),
  M('VG20', 'VG20, Baihui', 'Au sommet du crâne', '« Cent réunions ». Il est à mi-chemin entre le haut des deux oreilles. La tradition le relie aux vertiges, au sommeil et au mal de tête.', 'Aponévrose épicrânienne|Os pariétaux|Sinus veineux du cerveau', .34, .5, f=.95),
  M('VG26', 'VG26, Renzhong', 'Entre le nez et la lèvre', '« Milieu de la personne ». La tradition le relie à l’évanouissement et au coup de chaleur.', 'Muscle orbiculaire de la bouche|Maxillaires|Dents', .26, .3)])
-L_('conception', 'VC', 'Vaisseau conception', 'Du bas-ventre au menton, par le milieu', 24, [
+L_('conception', 'VC', 'Vaisseau conception', 'De l’entrejambe au menton, par le milieu', 24, [
+ M('VC1', 'VC1, Huiyin', 'À l’entrejambe, juste devant l’anus', 'Le départ de la ligne. Elle passe ensuite devant le pubis et monte tout droit sur le ventre.', 'Plancher pelvien|Os coxaux (bassin)', .45, .3),
  M('VC4', 'VC4, Guanyuan', 'Au milieu du ventre, sous le nombril', '« Barrière de l’origine ». Cette ligne est au milieu du corps : il n’y en a qu’une. La tradition relie ce point à la fatigue et aux règles.', 'Ligne blanche|Muscle droit de l’abdomen|Intestin grêle', .5, .1),
  M('VC6', 'VC6, Qihai', 'Un peu sous le nombril', '« Mer du qi ». La tradition le relie à la fatigue et au mal de ventre.', 'Ligne blanche|Muscle droit de l’abdomen|Intestin grêle', .5, .1),
  M('VC8', 'VC8, Shenque', 'Le nombril lui-même', '« Palais de l’esprit ». La tradition le relie à la digestion.', 'Ligne blanche|Muscle droit de l’abdomen|Intestin grêle', .5, .1),
@@ -205,10 +221,11 @@ L_('conception', 'VC', 'Vaisseau conception', 'Du bas-ventre au menton, par le m
  M('VC24', 'VC24, Chengjiang', 'Dans le creux entre la lèvre et le menton', 'C’est la fin de la ligne. La tradition le relie aux gencives gonflées.', 'Muscle orbiculaire de la bouche|Mandibule|Abaisseurs de la lèvre et muscle du menton', .26, .25)])
 ORDRE = ['poumon', 'gros-intestin', 'estomac', 'rate', 'coeur', 'intestin-grele', 'vessie', 'rein', 'maitre-du-coeur', 'triple-rechauffeur', 'vesicule-biliaire', 'foie', 'gouverneur', 'conception']
 TXM.sort(key=lambda t: ORDRE.index(t['k'][3:]))   # ordre traditionnel, le même que QI dans app.js
+MOITIE = [PEAU['f'].submesh([np.flatnonzero(q)], append=True) for q in (lambda x: (x > -.007, x < -.007))(PEAU['f'].triangles_center[:, 0])] + [PEAU['f']]   # femme : gauche, droite, entière (sinon un point de la cuisse part sur l'autre jambe)
 def trace(t, s, dr=0):
-    S = PEAU[s]; c = {k: trimesh.proximity.closest_point(PEAU['h'], [v * [-1, 1, 1]])[0][0] for k, v in C.items()} if dr else C; B = {k: (v if s == 'h' else trimesh.proximity.closest_point(S, bend(v))[0][0]) for k, v in c.items()}; Q = []; W = []; cut = []; n = 0; noms = []
+    S = PEAU[s]; c = {k: v * [-1, 1, 1] if k in INT else trimesh.proximity.closest_point(PEAU['h'], [v * [-1, 1, 1]])[0][0] for k, v in C.items()} if dr else C; B = {k: (v if s == 'h' else bend(v[None])[0] if k in INT else trimesh.proximity.closest_point(MOITIE[dr if abs(v[0]) > .002 else 2], bend(v))[0][0]) for k, v in c.items()}; Q = []; W = []; cut = []; n = 0; noms = []
     for l in LI[t['l']]:
-        l = l.split(); q, ix = peau([B[k] for k in l], S)
+        l = l.split(); q, ix = peau([B[k] for k in l], S, N=l)
         if n: cut.append(n)
         Q.append(q); W += [n + i for i in ix]; noms += l; n += len(q)
     K = []; last = -1
@@ -243,7 +260,21 @@ def couche(J_):
                 if s == 'h': IX.append(dict(n=n, g='qi%d' % (g + 1), d=x, x=1, f='meridiens'))
         json.dump(R, open(W + ('' if s == 'h' else 'femme-') + 'meridiens.json', 'w', encoding='utf-8'), separators=(',', ':'), ensure_ascii=False)
     json.dump(IX, open(W + 'index.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':') if '", "' not in brut else None); print(len(IX), 'éléments')
+CTRL = [('le poignet', .857, .02025, 'P7 1.5 P8 1 P6 7 GI7 5 C5 1 IG7 5 MC4 5 MC6 2 TR5 2 TR8 4'), ('le pli du coude', 1.1, .0222, 'C2 3'), ('le pli de l’aisselle', 1.299, .0222, 'P3 -3 P4 -4 MC2 -2'), ('GI11', 1.108, .0211, 'GI10 -2 GI14 7'), ('l’olécrane', 1.111, .0222, 'TR10 1 TR12 5'), ('TR14', 1.39, .0222, 'TR13 -3'),
+        ('le nombril, vers le haut', 1.029, .0264, 'E19 6 E21 4 E25 0 Rt15 0 Rt16 3 R16 0 R19 4 R21 6 VC12 4 VC15 7'), ('le nombril, vers le bas', 1.029, .0334, 'E27 -2 Rt14 -1.3 R11 -5 R14 -2 VC4 -3 VC6 -1.5'), ('le haut de la rotule', .465, .02205, 'Rt10 2 Rt11 8 E32 6 E34 2'), ('le pli du genou', .437, .0221, 'VB31 7 VB33 3 V55 -2.1 V57 -8.7'),
+        ('la malléole interne', .075, .0238, 'Rt6 3 F5 5 F6 7 R7 2.1 R9 5.1'), ('la malléole externe', .055, .0239, 'VB37 5 VB39 3 E40 8 V58 7.3'), ('E35', .419, .0239, 'E36 -3 E37 -6'),
+        ('sous une vertèbre', 0, 0, 'V13 1.378 V15 1.321 V18 1.200 V20 1.142 V23 1.050 V25 .998 V42 1.378 V43 1.354 V47 1.200 V52 1.050 VG3 .998 VG4 1.050 VG6 1.142 VG9 1.255 VG12 1.378 VG14 1.438 IG11 1.354'), ('entre deux côtes', 0, 0, 'E15 1.36 E16 1.337 E18 1.256 F14 1.209 VB24 1.167 R22 1.237 R24 1.303 VC17 1.270 VC20 1.369')]
+LARG = 'E15 4 E16 4 E17 4 E18 4 E19 2 E21 2 E25 2 E27 2 E30 2 Rt12 3.5 Rt13 4 Rt14 4 Rt15 4 Rt16 4 R11 .5 R14 .5 R16 .5 R19 .5 R21 .5 R22 2 R24 2 R27 2 F12 2.5 F14 4 VB24 4 MC1 5'
+def controle():
+    """écart entre chaque point et la distance écrite dans les sources, sur l'homme, en cun"""
+    pire = []
+    for nom, y0, u, l in CTRL:
+        l = l.split()
+        for k, n in zip(l[::2], l[1::2]): pire.append((abs(C[k][1] - (y0 + float(n) * u if u else float(n))) / (u or .025), k, nom))
+    l = LARG.split(); pire += [(abs(C[k][0] / .0292 - float(n)), k, 'la ligne du milieu') for k, n in zip(l[::2], l[1::2])]
+    pire.sort(reverse=True); print(len(pire), 'distances,', len({k for _, k, _ in pire}), 'points ; écart moyen %.2f cun' % np.mean([p[0] for p in pire])); [print('  %.2f cun  %s depuis %s' % p) for p in pire[:9]]; return pire
 if __name__ == '__main__':
+    if 'controle' in sys.argv: controle(); sys.exit()
     if 'couche' in sys.argv: couche(load('trajets')); sys.exit()
     noms = {e['n'] for e in load('index')}; J_ = load('trajets'); J_['t'] = [t for t in J_['t'] if not t.get('me')]; J_['p'] = {k: v for k, v in J_['p'].items() if k[:3] != 'me-'}; V_J = load('vues')
     tout = [(f, d) for f in ('muscles', 'nerfs', 'arteres', 'veines', 'os') for d in load(f) if d.get('z') != 'f']

@@ -986,7 +986,7 @@ function frame(now){if(anim){const a=anim,t=Math.min(1,(now-a.t0)/800),e=t<0?0:1
  if(dirty){dirty=false;tr&&tr.cm&&!tr.wait?cmDraw():r.render(sc,cam);place();pace(now)}else pt=0;if(!self.STOP)requestAnimationFrame(frame)}
 requestAnimationFrame(frame);
 }
-const VER='1.38.0';if(!self.AndroidUpdate&&!self.STOPVER)setTimeout(async()=>{try{const v=await(await fetch('version.json',{cache:'no-store'})).json();if(!v.version||v.version===VER||sessionStorage.getItem('atlas-maj')===v.version)return;sessionStorage.setItem('atlas-maj',v.version);for(const f in v.files)if(/^(index\.html|app\.|index\.json|fiches|liens|causes|trajets|quand|sain)/.test(f))await(await fetch(f,{cache:'reload'})).arrayBuffer();location.reload()}catch(e){}},1500);
+const VER='1.39.0';if(!self.AndroidUpdate&&!self.STOPVER)setTimeout(async()=>{try{const v=await(await fetch('version.json',{cache:'no-store'})).json();if(!v.version||v.version===VER||sessionStorage.getItem('atlas-maj')===v.version)return;sessionStorage.setItem('atlas-maj',v.version);for(const f in v.files)if(/^(index\.html|app\.|index\.json|fiches|liens|causes|trajets|quand|sain)/.test(f))await(await fetch(f,{cache:'reload'})).arrayBuffer();location.reload()}catch(e){}},1500);
 
 // site web : marche sans réseau pour ce qui a déjà été ouvert (sw.js) ; l'appli Android a déjà tout sur le téléphone
 const SWOK='serviceWorker'in navigator&&!self.AndroidUpdate&&/(^|\.)github\.io$|^localhost$/.test(location.hostname);if(SWOK)navigator.serviceWorker.register('sw.js').catch(()=>{});
