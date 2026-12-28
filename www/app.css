@@ -176,3 +176,5 @@ footer{left:188px;right:auto;width:456px;padding:0 18px 18px;background:none}#to
 #tl .mr button{flex:none;height:44px;display:flex;align-items:center;gap:7px;padding:0 11px;border-radius:22px;background:var(--pan2);font-size:15px;font-weight:600;color:var(--ink)}#tl .mr button::before{content:'';width:10px;height:10px;border-radius:50%;background:#c9504c}#tl .mr .up::before{background:#ffa526}#tl .mr .dn::before{background:#7a9dff}#tl .mr button[aria-pressed=true]{outline:2px solid var(--hi);outline-offset:-2px}
 .film.mv small::before{content:none}
 @media(max-height:620px) and (max-width:899px) and (orientation:portrait){#tl .mr{flex:none;overflow:visible;margin-right:12px}#tl .mr small{flex:none}.gu #tw{height:20vh}}
+#gm{height:44px;margin:-6px 0;padding:0 14px;border-radius:22px;background:var(--pan2);color:var(--ink);font-size:15px}#gm[hidden]{display:none}#gm[aria-pressed=true]{background:var(--ink);color:var(--pan)}
+@media(max-height:620px) and (max-width:899px) and (orientation:portrait){.bouge #td{display:none}.bouge #tw{height:15vh}}
