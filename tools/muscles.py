@@ -15,6 +15,8 @@ class Muscle:
         """m : maillage ; org, ins : masques des sommets collés à l'os d'origine et à l'os d'insertion"""
         s.V0 = V = np.array(m.vertices); s.F = F = np.array(m.faces); N = len(V); s.ins = ins; s.uni = uni; s.fix = org | ins
         E = m.edges_unique; s.nc, s.comp = sparse.csgraph.connected_components(sparse.coo_matrix((np.ones(len(E)), E.T), (N, N)), directed=False); s.N0 = normales(V, F); s.vol0c = volume(V - V.mean(0), F, s.comp, s.nc)
+        s.rig = 0 if org.any() and ins.any() else 1 if ins.any() else 2          # un morceau attaché d'un seul côté suit simplement cet os
+        if s.rig: s.P0 = V[:1, None]; s.att = np.ones(N); L = sparse.coo_matrix((np.ones(2 * len(E)), (np.r_[E[:, 0], E[:, 1]], np.r_[E[:, 1], E[:, 0]])), (N, N)).tocsr(); s.A = sparse.diags(1 / np.asarray(L.sum(1)).ravel()) @ L; return
         # champ u : 0 à l'origine, 1 à l'insertion ; son gradient donne le sens des fibres
         L = sparse.coo_matrix((np.ones(2 * len(E)), (np.r_[E[:, 0], E[:, 1]], np.r_[E[:, 1], E[:, 0]])), (N, N)).tocsr(); s.A = sparse.diags(1 / np.asarray(L.sum(1)).ravel()) @ L; G = sparse.diags(np.asarray(L.sum(1)).ravel()) - L; lib = ~s.fix; u = np.where(ins, 1., 0.); u[lib] = spsolve(G[lib][:, lib].tocsc(), -(G[lib][:, ~lib] @ u[~lib])); s.u = u
         t = V[F]; n = np.cross(t[:, 1] - t[:, 0], t[:, 2] - t[:, 0]); a2 = np.einsum('ij,ij->i', n, n) + 1e-20; g = sum(u[F[:, i]][:, None] * np.cross(n, t[:, (i + 2) % 3] - t[:, (i + 1) % 3]) for i in range(3)) / a2[:, None]; s.gF = g
@@ -116,7 +118,7 @@ def axe_angle(R, ref):
     v = Rotation.from_matrix(R).as_rotvec(); t = np.linalg.norm(v)
     if t < 1e-6: return ref, 0.
     a = v / t; return (-a, 2 * np.pi - t) if a @ ref < 0 and t > 1.6 else (a, t)
-def calculer(specs, cles, mouv, axe0):
+def calculer(specs, cles, mouv, axe0, essai=None):
     """specs : dict(n, m maillage, o/i [(nom, maillage, art, part)], fo/fi filtres sur les sommets, mere, obs [(maillage, art, part)], pou [(point, art)]).
     mouv(art, part, k) -> fonction qui déplace des points avec l'os. Rend, par muscle, positions, normales et longueurs à chaque clé"""
     dens = {}
@@ -143,9 +145,15 @@ def calculer(specs, cles, mouv, axe0):
             fO = attache(sp['o'], k) if sp['o'] else sp['tO'](k); RO = (rotde(mouv(sp['o'][0][2], sp['o'][0][3], k)) / .01).T if sp['o'] else np.eye(3)
             if sp.get('mere') is not None: me = M_[sp['mere']]; fI = porte(me); R = me.Rv[cKDTree(me.V0).query(s.V0[s.ins])[1]].mean(0); u_, _, v_ = np.linalg.svd(R); RI = u_ @ v_
             else: fI = attache(sp['i'], k); RI = (rotde(mouv(sp['i'][0][2], sp['i'][0][3], k)) / .01).T
-            if k < 0 and not getattr(s, 'neg', 0): s.neg = 1; s.Tp = s.T; s.axe = np.array(axe0, float)
-            s.axe, t = axe_angle(RI @ RO.T, s.axe) if k else (s.axe, 0.); pou = [(np.linalg.norm(s.P0 - np.array(c)[None, None], axis=2).mean(0).argmin(), mouv(j, *(w or [1]), k)) for c, j, *w in sp.get('pou', [])]; pou = [g(s.P0[:, nd]) for nd, g in pou]
+            if s.rig: y = (fI if s.rig == 1 else fO)(s.V0); s.Y = y; s.out.append((q, y, normales(y, s.F), 1., 1., 1., np.zeros(len(y)))); continue
+            if k < 0 and not getattr(s, 'neg', 0): s.neg = 1; l_ = np.linspace(0, 1, s.K)[None, :, None]; q_ = s.T.reshape(-1, 3); s.Tp = fO(q_).reshape(s.T.shape) * (1 - l_) + fI(q_).reshape(s.T.shape) * l_; s.axe = np.array(axe0, float)
+            s.axe, t = axe_angle(RI @ RO.T, s.axe) if k else (s.axe, 0.); pou = [(np.linalg.norm(s.P0 - np.array(c)[None, None], axis=2).mean(0).argmin(), mouv(j, *(w or [1]), k)) for c, j, *w in sp.get('pou', [])] + [(abs(s.P0[:, :, 1].mean(0) - y_).argmin(), mouv(j, 1, k)) for y_, j in sp.get('pouy', [])]; pou = [g(s.P0[:, nd]) for nd, g in pou]
             if k == 0: s.preparer(ob, pou, sp.get('jeu', 1.))
+            elif sp.get('suit'):        # départ de la pose : chaque noeud suit l'os dont il est le plus proche au repos, pour rester du bon côté
+                co = [(o[1], o[2], o[3]) for o in list(sp['o']) + list(sp['i'])] + list(sp['obs']); q_ = s.T.reshape(-1, 3); nr = np.argmin([os3(m)[2].query(q_)[0] for m, j, w in co], 0); po_ = np.stack([mouv(j, w, k)(q_) for m, j, w in co])
+                Y_ = po_[nr, np.arange(len(q_))].reshape(s.T.shape); Y_[:, 0], Y_[:, -1] = fO(s.T[:, 0]), fI(s.T[:, -1])
+                for _ in range(3): Y_[:, 1:-1] = (Y_[:, :-2] + 2 * Y_[:, 1:-1] + Y_[:, 2:]) / 4
+                s.Tp = Y_
             if sp.get('fixe'):          # tendon seul : son bout libre monte ou descend pour garder la même longueur
                 d0, d1 = s.dh if hasattr(s, 'dh') else 0., None; x0 = d0; y = s.poser(ob, (sp['tO'](x0), lambda e: e), (fI, 0), s.axe, t, pou); L0 = s.out[0][3] if s.out else s.L; e0 = s.L - L0; x1 = x0 - e0
                 for _ in range(4):
@@ -154,6 +162,11 @@ def calculer(specs, cles, mouv, axe0):
                     x0, x1, e0 = x1, x1 - e1 * (x1 - x0) / (e1 - e0), e1
                 s.dh = x1
             else: y = s.poser(ob, (fO, lambda e, RO=RO: e @ RO.T), (fI, 0), s.axe, t, pou)
+            if essai and sp['i'] and essai[0] in [o[2] for o in sp['i']]:    # bras de levier comme dans les publications : on tourne la seule articulation étudiée de 3 degrés de chaque côté
+                ja, ce, ax = essai; pa = mouv(ja, 0, k); ck, ak = pa(np.array([ce]))[0], pa(np.array([ce, ce + ax])); ak = ak[1] - ak[0]; l_ = []
+                for dt in (-.0524, .0524):
+                    tn = lambda X: ck + rotv(X - ck, ak, dt); o2 = [(tn(B), rotv(BN, ak, dt), cKDTree(tn(B))) if j == ja else o_ for (B, BN, T), o_, (m, j, w) in zip(ob, ob, sp['obs'])] + ob[len(sp['obs']):]; P = s.tendre(s.Tp, s.a_, tn(s.b_), o2, s.mg, pou=pou); l_.append(np.linalg.norm(np.diff(P, axis=1), axis=2).sum(1))
+                s.lev = getattr(s, 'lev', {}); s.lev[k] = (l_[0] - l_[1]) / .1048 * 100
             s.out.append((q, y, normales(y, s.F), s.L, float(s.vr.min()), float(s.vr.max()), s.gon))
     for s in M_: s.out.sort(key=lambda t: t[0])
     return M_
