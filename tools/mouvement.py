@@ -95,10 +95,11 @@ def calcul(K, L, specs, cles):
         vol = np.array([s.vol0c.sum() for s in g]); l = np.array([sum(v * s.out[q][3] / s.out[z0][3] for v, s in zip(vol, g)) / vol.sum() for q in range(len(cles))]); Lg[e[0]] = l.round(3).tolist(); ab = np.array([sum(v * s.out[q][3] for v, s in zip(vol, g)) / vol.sum() for q in range(len(cles))]); lev = -np.diff(ab) / np.radians(np.diff(ang)) * 100
         print('  %-38s longueur %s  levier cm %s  volume %.2f-%.2f  écart repos %.1f mm' % (e[0], ' '.join('%.2f' % x for x in l), ' '.join('%.1f' % x for x in lev), min(s.out[q][4] for s in g for q in range(len(cles))), max(s.out[q][5] for s in g for q in range(len(cles))), np.abs(D[z0]).max() * 1000)); D[z0] = D[z0] * 0
         for s in g:
-            if hasattr(s, 'lev'): print('     levier seul', s.V0.mean(0).round(2), '|'.join(' '.join('%.1f' % x for x in s.lev[c]) for c in cles[::2]))
+            if hasattr(s, 'lev'): print('     levier seul', s.V0.mean(0).round(2), '|'.join(' '.join('%.1f' % x for x in s.lev[c]) for c in cles))
         gon = np.concatenate([s.out[-1 if cles[-1] else 0][6] for s in g]); out.append((e[0], e[1], m, w, None, gon.clip(-BM, BM), i, e[7], np.array(D), np.array(NN), Lg[e[0]]))
     return out
-POIDS = {}; SANS = ['Muscle poplité']; LCH = {}
+POIDS = {}; SANS = ['Muscle poplité', 'Muscles lombricaux de la main']; LCH = {}
+MONTRE = dict(hanche=['Muscle grand fessier', 'Muscle biceps fémoral', 'Muscle semi-tendineux', 'Muscle semi-membraneux'], poignet=['Muscle fléchisseur radial du carpe', 'Muscle fléchisseur ulnaire du carpe', 'Muscles extenseurs radiaux du carpe', 'Muscle extenseur ulnaire du carpe'], machoire=['Muscle masséter'])
 def ecrire(k, K, L, plus, peau_, wp, alpha):
     """L : (nom, type, maillage, w, g, b, i, mode) ; type o os, c cartilage ou tendon, f et e les deux groupes, n autres muscles, p peau"""
     z = lambda m, x, d=0.: np.full(len(m.vertices), d) if x is None else np.broadcast_to(np.asarray(x, float), len(m.vertices))
@@ -114,7 +115,7 @@ def ecrire(k, K, L, plus, peau_, wp, alpha):
             if len(K['j']) > 1: o['n2'] = base64.b64encode(I.tobytes()).decode()
             if calc:
                 D, NN, lg = calc; e = float(np.abs(D).max()) + 1e-9; o.update(D=base64.b64encode((D / e * 32767).round().astype('<i2').tobytes()).decode(), N=base64.b64encode((NN * 127).round().astype('i1').tobytes()).decode(), e=round(e, 6))
-                if t != 'n' and n not in SANS and not (k == 'epaule' and n not in ('Muscle deltoïde', 'Muscle grand pectoral')) and k not in ('hanche', 'poignet', 'machoire'): o['L'] = lg     # on n'affiche la longueur que si le bras de levier est proche des mesures publiées
+                if t != 'n' and n not in SANS and not (k == 'epaule' and n not in ('Muscle deltoïde', 'Muscle grand pectoral')) and (k not in MONTRE or n in MONTRE[k]): o['L'] = lg     # on n'affiche la longueur que si le bras de levier est proche des mesures publiées
             if n in LCH and t != 'n': o['L'] = LCH[n]
             if K.get('sy') and m.vertices[:, 0].mean() > .004: o['y'] = 1      # à dessiner aussi en miroir
             if lin is not None: tx = K['j'][-1]['t']; am = tx[-1][1]; o['L'] = [round(1 + lin * (float(np.interp(c, *zip(*tx))) / am), 3) for c in K.setdefault('k', [0, .25, .5, .75, 1])]
@@ -127,12 +128,14 @@ os_ = lambda n, w=1, i=0, f='os', t='o': (n, t, gauche(n, f), w, None, None, i, 
 def muscle(n, t, wf, gl=0, go=0, av=1, i=0, mode=None, fin=1, lisse=1):
     """gl : glissement du ventre vers le haut, go : gonflement, av : côté libre (+ devant, - derrière)"""
     POIDS[n] = wf
-    m = gauche(n, 'muscles'); m = affine(m) if lisse else m; V = m.vertices; u = (V[:, 1].max() - V[:, 1]) / np.ptp(V[:, 1]) / fin; r = wf(V); w, i = r if isinstance(r, tuple) else (r, i)
+    m = gauche(n, 'muscles'); m = trimesh.Trimesh(RETOUCHE[n](m.vertices), m.faces, process=False) if n in RETOUCHE else m; m = affine(m) if lisse else m; V = m.vertices; u = (V[:, 1].max() - V[:, 1]) / np.ptp(V[:, 1]) / fin; r = wf(V); w, i = r if isinstance(r, tuple) else (r, i)
     d = np.clip(m.vertex_normals @ np.array([.35, 0, av]) + .25, 0, 1); return (n, t, m, w, gl * S(u, .02, .70) * (1 - S(u, .72, .97)), go * np.sin(np.pi * np.clip(u / .85, 0, 1)) ** 1.6 * d, i, mode)
+RETOUCHE = {}      # correction d'un maillage avant calcul : nom -> fonction sur les sommets
 def sp(n, o, i, obs, fo=lambda V: V[:, 0] > -9, fi=lambda V: V[:, 0] > -9, seul=None, **k):
     """une fiche de calcul par morceau du muscle ; un petit maillage est affiné"""
     r = []
     for q, c in enumerate([gauche(n, 'muscles')] if k.get('uni') else sorted(morceaux(n, 'muscles'), key=lambda c: c.vertices[:, 1].min())):
+        if n in RETOUCHE: c = trimesh.Trimesh(RETOUCHE[n](c.vertices), c.faces, process=False)
         if seul is None or q in seul: r.append(dict(n=n, m=affine(c) if len(c.vertices) < (0 if k.get('brut') else 520) else c, o=o, i=i, obs=obs, fo=fo, fi=fi, **k))
     return r
 haut = lambda y: (lambda V: V[:, 1] > y); bas_ = lambda y: (lambda V: V[:, 1] < y); bout = lambda V: V[:, 1] < V[:, 1].min() + .012
@@ -166,6 +169,33 @@ FAIRE = [a for a in sys.argv[1:] if a in TOUT] or TOUT
 main = ['Os scaphoïde', 'Os lunatum', 'Triquetrum et pisiforme', 'Trapèze et trapézoïde', 'Capitatum et hamatum', 'Métacarpiens', 'Phalanges de la main']; pied = ['Talus', 'Calcanéus', 'Naviculaire, cuboïde et cunéiformes', 'Métatarsiens', 'Phalanges du pied']
 AVB = ['Muscle rond pronateur', 'Muscle fléchisseur radial du carpe', 'Muscle long palmaire', 'Muscle fléchisseur ulnaire du carpe', 'Muscles extenseurs radiaux du carpe', 'Muscles extenseurs des doigts', 'Muscle extenseur ulnaire du carpe', 'Muscle fléchisseur superficiel des doigts', 'Muscle fléchisseur profond des doigts', 'Muscle long fléchisseur du pouce', 'Muscle supinateur', 'Muscles profonds du pouce et de l’index']
 JB = ['Muscle soléaire', 'Muscle tibial antérieur', 'Muscle long extenseur des orteils', 'Muscle long fibulaire', 'Muscle court fibulaire', 'Muscle tibial postérieur', 'Muscle long fléchisseur des orteils', 'Muscle long fléchisseur de l’hallux', 'Muscle long extenseur de l’hallux']
+def accroche(L, K, cles, os_, d0=.009):
+    """muscles posés sur des os qui bougent : les sommets proches d'un os le suivent exactement, les autres se répartissent entre eux (équation de Laplace sur la surface).
+    os_ : [(maillage, art, part, poses)] ; poses : positions à chaque clé, ou None pour un os qui suit une articulation"""
+    from scipy import sparse; from scipy.sparse.linalg import splu
+    KK = {**K, 'j': [dict(j, a=U(j['a'])) for j in K['j']]}; z0 = cles.index(0); R = np.concatenate([m.vertices for m, *_ in os_]); N_ = np.concatenate([m.vertex_normals for m, *_ in os_]); T = cKDTree(R); P = []
+    for c in cles:
+        q = []
+        for m, j, w, po in os_:
+            v = m.vertices
+            if po is not None: q.append(po[cles.index(c)])
+            elif j is None: q.append(v)
+            else: A = np.zeros((len(v), 4)); A[:, 0] = 255 * w; A[:, 1:3] = 128; q.append(plie(v, v * 0, A, np.full(len(v), j), KK, c))
+        P.append(np.concatenate(q))
+    out = []
+    for e in L:
+        n, t, m, w, g, b, i, mo = e[:8]; V = m.vertices; w = np.broadcast_to(w, len(V)); i = np.broadcast_to(i, len(V)); A = np.stack([(w * 255).round(), 0 * w + 128, 0 * w + 128, 0 * w], 1); d, q = T.query(V, k=5); fx = d[:, 0] < d0; E = m.edges_unique; nv = len(V)
+        W_ = sparse.coo_matrix((np.ones(2 * len(E)), (np.r_[E[:, 0], E[:, 1]], np.r_[E[:, 1], E[:, 0]])), (nv, nv)).tocsr(); G = sparse.diags(np.asarray(W_.sum(1)).ravel() + 1e-3) - W_; li = ~fx; lu = splu(G[li][:, li].tocsc()) if li.any() else None; p = 1 / (d + .002); p /= p.sum(1)[:, None]; D = []; NN = []; Y = []
+        for c, Q in zip(cles, P):
+            B = plie(V, V * 0, A, i, KK, c); r = np.zeros_like(V)
+            if c: r[fx] = np.einsum('nk,nki->ni', p[fx], Q[q[fx]] - R[q[fx]]) + V[fx] - B[fx]
+            # l'écart entre l'os et son voisin tourne avec l'os : on corrige avec la rotation simple, déjà dans B
+            if li.any() and c: r[li] = lu.solve(-(G[li][:, fx] @ r[fx]))
+            for _ in range(2): r = np.where(fx[:, None], r * .6 + .4 * (W_ @ r) / np.asarray(W_.sum(1)), r)
+            y = B + r; D.append(r); Y.append(y); NN.append(muscles.normales(y, m.faces))
+        qz = np.clip(((V[:, 1] - V[:, 1].min()) / np.ptp(V[:, 1]) * 24).astype(int), 0, 23); lg = np.array([np.linalg.norm(np.diff(np.array([y[qz == z].mean(0) for z in range(24) if (qz == z).any()]), axis=0), axis=1).sum() for y in Y]); lg = lg / lg[z0]; print('  %-46s longueur %s  attachés %d/%d  écart max %.0f mm' % (n, ' '.join('%.2f' % x for x in lg), fx.sum(), nv, max(np.abs(x).max() for x in D) * 1000)); LCH.pop(n, None)
+        out.append((n, t, m, w, None, None, i, None, np.array(D), np.array(NN), lg.round(3).tolist()))
+    return out
 if 'coude' in FAIRE:        # charnière au centre du bas de l'humérus
     h = gauche('Humérus', 'os').vertices; y, z_, r = cercle(h[h[:, 1] < 1.098]); C = [.218, y, z_]; s = lambda V: C[1] - V[:, 1]; fl = lambda a, b: (lambda V: S(s(V), a, b))
     K = dict(M=140, j=[dict(c=C, a=-U([1, .06, -.10]), p=-1, t=[[0, 0], [1, 140]])]); hu, sc, ra, ul = (gauche(n, 'os') for n in ('Humérus', 'Scapulas (omoplates)', 'Radius', 'Ulna (cubitus)')); H_, S_, R_, U_ = ('h', hu, None, 1), ('s', sc, None, 1), ('r', ra, 0, 1), ('u', ul, 0, 1); ob = [(hu, None, 1), (ra, 0, 1), (ul, 0, 1)]
@@ -238,7 +268,9 @@ if 'epaule' in FAIRE:       # clavicule autour du sternum, omoplate autour du bo
     sps = sp('Muscle supra-épineux', [SC_], [HU], [], lambda V: V[:, 0] < .11, lambda V: V[:, 0] > .165, do=.012, di=.010) + sp('Muscle dentelé antérieur', [CO_], [SC_], [(cot, None, 1)], lambda V: V[:, 2] > -.02, lambda V: V[:, 2] < -.06, do=.012, di=.010)
     sps += sp('Muscle deltoïde', [SC_, CL], [HU], [(hu, 2, 1)], haut(1.375), bas_(1.30), do=.014, di=.012, jeu=.8, joint=1)
     sps += sp('Muscle grand pectoral', [CO_, CL], [HU], [(hu, 2, 1), (cot, None, 1)], lambda V: V[:, 0] < V[:, 0].min() + .045, lambda V: V[:, 0] > .160, do=.03, di=.014, joint=1, lis=1)
-    sps += sp('Muscle grand dorsal', [VE], [HU], tous, lambda V: (V[:, 0] < .012) | (V[:, 1] < V[:, 1].min() + .02), lambda V: (V[:, 0] > .150) & (V[:, 1] > 1.312), do=.2, di=.012, joint=1, lis=1)
+    # sur l'humérus, le grand dorsal s'attache environ 5 cm sous le petit tubercule (dissections) ; le maillage descendait 2 cm trop bas
+    axe_h = U(h[h[:, 1] > 1.36].mean(0) - h[h[:, 1] < 1.14].mean(0)); RETOUCHE['Muscle grand dorsal'] = lambda V: V + axe_h * (.019 * S(V[:, 0], .115, .172) * S(V[:, 1], 1.20, 1.28))[:, None]
+    sps += sp('Muscle grand dorsal', [VE], [HU], tous, lambda V: (V[:, 0] < .012) | (V[:, 1] < V[:, 1].min() + .02), lambda V: (V[:, 0] > .150) & (V[:, 1] > 1.318), do=.2, di=.012, joint=1, lis=1)
     sps += sp('Muscle trapèze', [VE], [SC_, CL], [(scp, 1, 1), (cot, None, 1)], lambda V: V[:, 0] < .012, lambda V: (V[:, 0] > .055) & (V[:, 1] > 1.335 + .45 * (V[:, 0] - .06)), do=.2, di=.012, joint=1, lis=1, sur=[len(sps) - 1])
     cer = trimesh.util.concatenate([gauche(n, 'os', milieu=1) for n in ('Vertèbres cervicales (C3 à C7)', 'Atlas (C1)', 'Axis (C2)')]); B1 = dict(brut=1, do=.012, di=.012)
     for n in ('Muscle infra-épineux', 'Muscle petit rond', 'Muscle subscapulaire'): sps += sp(n, [SC_], [HU], [(hu, 2, 1)], lambda V: V[:, 0] < .135, lambda V: V[:, 0] > .160, jeu=.6, **B1)
@@ -286,9 +318,10 @@ if 'main' in FAIRE:         # 3 articulations par doigt, de l'auriculaire (0) au
     av = lambda V: V[:, 1] > .872
     def mou(V): w, i = doigts(V); w[av(V)] = 0; return w, i
     rig = [(('Métacarpiens' if i == 0 else 'Phalanges de la main'), 'o', x, 1. if d == 4 or i else 0., None, None, b0 + (i if d == 4 else max(0, i - 1)), None) for x, d, i, b0 in seg]
-    ecrire('main', dict(M=100, j=J), [os_(n, 0) for n in ['Radius', 'Ulna (cubitus)', 'Humérus'] + main[:5]] + rig +
-        [course('Muscle fléchisseur superficiel des doigts', 'f', mou, J, 1, 0, [[3 * d, 3 * d + 1] for d in range(4)]), course('Muscle fléchisseur profond des doigts', 'f', mou, J, 1, 0, [[3 * d, 3 * d + 1, 3 * d + 2] for d in range(4)]), course('Muscle long fléchisseur du pouce', 'f', mou, J, 1, 0, [[13, 14]]), muscle('Muscles lombricaux de la main', 'f', mou), course('Muscles extenseurs des doigts', 'e', mou, J, -1, 0, [[3 * d, 3 * d + 1, 3 * d + 2] for d in range(4)]), course('Muscles profonds du pouce et de l’index', 'e', mou, J, -1, 0, [[13, 14]])],
-        autres(['Muscles superficiels de la paume', 'Muscles interosseux de la main', 'Muscles profonds de la paume', 'Muscle carré pronateur', 'Muscle brachio-radial', 'Muscle anconé', 'Muscle supinateur'] + AVB[:5] + ['Muscle extenseur ulnaire du carpe'], mou),
+    Km = dict(M=100, j=J, k=[0, .25, .5, .75, 1]); PA = ['Muscles superficiels de la paume', 'Muscles interosseux de la main', 'Muscles profonds de la paume', 'Muscles lombricaux de la main']; oh = [(x[2], x[6], x[3], None) for x in rig] + [(gauche(n, 'os'), None, 1, None) for n in main[:5]]; pau = accroche([muscle(n, 'f' if 'lomb' in n else 'n', mou, lisse='lomb' in n) for n in PA], Km, Km['k'], oh, .006)
+    ecrire('main', Km, [os_(n, 0) for n in ['Radius', 'Ulna (cubitus)', 'Humérus'] + main[:5]] + rig +
+        [course('Muscle fléchisseur superficiel des doigts', 'f', mou, J, 1, 0, [[3 * d, 3 * d + 1] for d in range(4)]), course('Muscle fléchisseur profond des doigts', 'f', mou, J, 1, 0, [[3 * d, 3 * d + 1, 3 * d + 2] for d in range(4)]), course('Muscle long fléchisseur du pouce', 'f', mou, J, 1, 0, [[13, 14]]), pau[3], course('Muscles extenseurs des doigts', 'e', mou, J, -1, 0, [[3 * d, 3 * d + 1, 3 * d + 2] for d in range(4)]), course('Muscles profonds du pouce et de l’index', 'e', mou, J, -1, 0, [[13, 14]])],
+        pau[:3] + autres(['Muscle carré pronateur', 'Muscle brachio-radial', 'Muscle anconé', 'Muscle supinateur'] + AVB[:5] + ['Muscle extenseur ulnaire du carpe'], mou),
         peau(lambda c: (c[:, 0] > .15) & (c[:, 1] < 1.16)), lambda V: (*mou(V), 0), lambda V, w: 1 - S(V[:, 1], 1.08, 1.15))
 class Chaine:
     """colonne : une articulation par disque, de bas en haut ; chaque sommet suit celle qui est à sa hauteur, avec un passage doux"""
@@ -323,14 +356,16 @@ if 'hanche' in FAIRE:       # tête du fémur au centre ; le genou plie en même
     sps += sp('Muscle droit fémoral', [B_], [T_, ('r', ro, 1, RO)], [(fe, 0, 1), (ro, 1, RO)], haut(.86), bas_(.415), do=.016, di=.012, pou=[([.090, .468, .012], 1, RO), ([.090, .428, .010], 1, RO)])
     sps += sp('Muscle sartorius', [B_], [T_], [(fe, 0, 1)], haut(.90), bas_(.40), do=.03, di=.03, jeu=.5) + sp('Muscle tenseur du fascia lata', [B_], [F_], [(fe, 0, 1)], haut(.92), bas_(.84), do=.03, di=.4, jeu=.6)
     sps += sp('Muscle grand fessier', [B_, SA], [F_], hb, lambda V: V[:, 0] < .075, lambda V: V[:, 0] > .095, do=.022, di=.022, joint=1, lis=1, jeu=.8)
-    sps += [x for n, y0, y1, de in (('Muscle biceps fémoral', .76, .425, [P_, T_]), ('Muscle semi-tendineux', .77, .375, [T_]), ('Muscle semi-membraneux', .76, .42, [T_])) for x in sp(n, [B_, F_], de, hg, haut(.55 if 'biceps' in n else y0), bas_(y1), do=.015, di=.012)]
+    sps += [dict(x, o=[B_] if x['m'].vertices[:, 1].max() > .75 else [F_], fo=haut(.76) if x['m'].vertices[:, 1].max() > .75 else haut(.55)) for x in sp('Muscle biceps fémoral', [B_], [P_, T_], hg, haut(.55), bas_(.425), do=.015, di=.012)] + [x for n, y0, y1, de in (('Muscle semi-tendineux', .77, .375, [T_]), ('Muscle semi-membraneux', .76, .42, [T_])) for x in sp(n, [B_], de, hg, haut(y0), bas_(y1), do=.015, di=.012)]
     B1 = dict(brut=1, do=.014, di=.014, jeu=.7); med = lambda V: V[:, 0] < .06; lat = lambda V: V[:, 0] > .085
     for n in ('Muscle moyen fessier', 'Muscle petit fessier'): sps += sp(n, [B_], [F_], hb, haut(.90), bas_(.875), **B1)
     sps += sp('Muscle piriforme', [SA, B_], [F_], hb, med, lat, **B1) + sp('Rotateurs profonds de la hanche', [B_], [F_], hb, med, lat, **B1)
-    for n, y0, y1 in (('Muscle long adducteur', .80, .72), ('Muscle court adducteur', .80, .76), ('Muscle grand adducteur', .765, .72), ('Muscle pectiné', .82, .79)): sps += sp(n, [B_], [F_], hb, haut(y0), bas_(y1), **{**B1, 'do': .03 if 'grand' in n else .014})
+    for n, y0, y1 in (('Muscle long adducteur', .80, .72), ('Muscle court adducteur', .80, .76), ('Muscle grand adducteur', .795, .72), ('Muscle pectiné', .82, .79)): sps += sp(n, [B_], [F_], hb, haut(y0), bas_(y1), lis='grand' in n, **{**B1, 'do': .010 if 'grand' in n else .014})
     sps += sp('Muscle gracile', [B_], [T_], hg, haut(.79), bas_(.40), brut=1, do=.02, di=.02, jeu=.5) + [x for n in ('Muscle vaste latéral', 'Muscle vaste médial', 'Muscle vaste intermédiaire') for x in sp(n, [F_], [T_, ('r', ro, 1, RO)], [(fe, 0, 1), (ro, 1, RO)], haut(.62), bas_(.415), brut=1, do=.014, di=.012, pou=[([.090, .468, .012], 1, RO), ([.090, .428, .010], 1, RO)])]
     sps += sp('Muscle gastrocnémien', [F_], [T_], [(fe, 0, 1)], haut(.465), bas_(.30), brut=1, do=.012, di=.4)
     fm = lambda n: (n, 'o', gauche(n, 'os', milieu=1), 0, None, None, 0, None)
+    for x in sps:
+        if x['n'] == 'Muscle grand adducteur' and x['m'].vertices[:, 1].min() > .70: x['fi'] = lambda V: (V[:, 1] < .772) & (V[:, 0] > .07); x['di'] = .02      # petit faisceau du haut, attaché plus haut sur le fémur
     for x in sps: x['suit'] = 1
     A_, B2 = scinder(calcul(K, [os_('Os coxaux (bassin)', 0), fm('Sacrum'), fm('Vertèbres lombaires (L1 à L5)'), os_('Fémurs', 1, 0), os_('Rotules', RO, 1), os_('Tibias', 1, 1), os_('Fibulas (péronés)', 1, 1)] + [os_(n, 1, 1) for n in pied] +
         [muscle('Muscle ilio-psoas', 'f', cui), muscle('Muscle droit fémoral', 'f', deux), muscle('Muscle sartorius', 'f', deux), muscle('Muscle tenseur du fascia lata', 'f', cui), muscle('Muscle grand fessier', 'e', cui)] + [muscle(n, 'e', deux) for n in ('Muscle biceps fémoral', 'Muscle semi-tendineux', 'Muscle semi-membraneux')] +
@@ -344,6 +379,7 @@ if 'poignet' in FAIRE:      # la main tourne d'un bloc autour de la tête du cap
     sps = [x for n in fl_ + ex_ for x in pw(n)] + [x for n in au for x in pw(n, .96, brut=1)]
     for x in sps:
         x['suit'] = 1
+        if x['n'] == 'Muscle fléchisseur ulnaire du carpe' and x['m'].vertices[:, 1].min() < .85: x['fi'] = bas_(.856)      # il s'arrête sur le pisiforme
         if x['m'].vertices[:, 1].min() > .828: x['pouy'] = [(.876, None)]      # celui qui s'arrête au poignet n'a qu'une gaine
     A_, B_ = scinder(calcul(K, [os_('Humérus', 0), os_('Radius', 0), os_('Ulna (cubitus)', 0)] + [os_(n) for n in main] + [muscle(n, 'f', W0) for n in fl_] + [muscle(n, 'e', W0) for n in ex_] + autres(au, W0) + autres(['Muscle brachio-radial', 'Muscle anconé', 'Muscle supinateur', 'Muscle rond pronateur', 'Muscle carré pronateur'], lambda V: V[:, 0] * 0) + autres(['Muscles superficiels de la paume', 'Muscles profonds de la paume', 'Muscles interosseux de la main', 'Muscles lombricaux de la main'], lambda V: V[:, 0] * 0 + 1), sps, CL_))
     ecrire('poignet', K, A_, B_, peau(lambda c: (c[:, 0] > .15) & (c[:, 1] < 1.16)), lambda V: (S(C[1] - V[:, 1], -.026, .026), 0, 0), lambda V, w: 1 - S(V[:, 1], 1.08, 1.15))
@@ -358,18 +394,43 @@ if 'cou' in FAIRE:          # huit articulations, de C7-T1 au crâne ; symétriq
     fixe = [au_milieu(x, 0, 0) for x in ('Vertèbres thoraciques (T1 à T12)', 'Sternum', 'Clavicules', 'Vraies côtes (1 à 7)', 'Scapulas (omoplates)')]
     cra = trimesh.util.concatenate([gauche(x, 'os', milieu=1) for x in ('Os temporaux', 'Os occipital')]); st = trimesh.util.concatenate([gauche(x, 'os', milieu=1) for x in ('Sternum', 'Clavicules')]); ce = trimesh.util.concatenate(cv)
     sps = sp('Muscle sterno-cléido-mastoïdien', [('s', st, None, 1)], [('c', cra, 7, 1)], [], bas_(1.43), haut(1.55), do=.02, di=.014)
-    P2 = suivre(['Muscles scalènes', 'Muscles prévertébraux du cou'], 'f', ch, K, CL_) + suivre(['Muscles splénius', 'Muscles semi-épineux', 'Muscle trapèze'], 'e', ch, K, CL_)
-    A_, B_ = scinder(calcul(K, fixe + os2 + [muscle('Muscle sterno-cléido-mastoïdien', 'f', ch)] + P2 + suivre(['Muscles sous-occipitaux', 'Muscle longissimus', 'Muscle épineux', 'Muscle élévateur de la scapula', 'Muscles multifides et petits muscles vertébraux', 'Muscles sterno-hyoïdien et omo-hyoïdien', 'Muscle masséter', 'Muscle temporal'], 'n', ch, K, CL_), sps, CL_))
+    fx_ = [(x[2], None, 1, None) for x in fixe]; mob_ = [(x[2], x[6], 1, None) for x in os2]
+    P2 = suivre(['Muscles scalènes', 'Muscles prévertébraux du cou'], 'f', ch, K, CL_) + suivre(['Muscles splénius', 'Muscles semi-épineux', 'Muscle trapèze'], 'e', ch, K, CL_) + suivre(['Muscles sous-occipitaux', 'Muscle longissimus', 'Muscle épineux', 'Muscle élévateur de la scapula', 'Muscles multifides et petits muscles vertébraux', 'Muscles sterno-hyoïdien et omo-hyoïdien', 'Muscle masséter', 'Muscle temporal'], 'n', ch, K, CL_)
+    A_, B_ = scinder(calcul(K, fixe + os2 + [muscle('Muscle sterno-cléido-mastoïdien', 'f', ch)], sps, CL_) + accroche(P2, K, CL_, fx_ + mob_))
     ecrire('cou', K, A_, B_, peau(lambda c: (c[:, 1] > 1.22) & (abs(c[:, 0]) < .20)), lambda V: (*ch(V, 2.6), 0), lambda V, w: S(V[:, 1], 1.26, 1.40) * (1 - S(abs(V[:, 0]), .13, .19)))
-if 'dos' in FAIRE:          # bassin fixe ; lombaires et dernières dorsales mobiles ; le thorax (T1 à T10 avec ses côtes) bouge d'un bloc
-    D_ = dis(); D_ = D_[(D_[:, 1] > .95) & (D_[:, 1] < 1.21)]; Cx = [[0, y, z] for x, y, z in D_]; n = len(Cx); print(n, 'disques', np.round(Cx, 3).tolist()); assert n == 8
-    pf = np.array([14.7, 22, 21.5, 22.4, 19.3, 13, 9, 7]); px = pf * [1.5, 1.2, 1, .9, .8, .7, .5, .4]; pf *= 60 / pf.sum(); px *= 25 / px.sum(); CL_ = [-25 / 60, -.2, 0, .33, .67, 1]
-    K = dict(M=60, sy=1, k=CL_, j=[dict(c=c, a=[1, 0, 0], p=j - 1, t=[[-25 / 60, -round(float(px[j]), 2)], [0, 0], [1, round(float(pf[j]), 2)]]) for j, c in enumerate(Cx)]); ch = Chaine(Cx, [.015] * 6 + [.014, .014])
-    lo = sorted(morceaux('Vertèbres lombaires (L1 à L5)', 'os', milieu=1), key=lambda c: c.vertices[:, 1].mean()); th = sorted(morceaux('Vertèbres thoraciques (T1 à T12)', 'os', milieu=1), key=lambda c: c.vertices[:, 1].mean()); fl_ = sorted(morceaux('Côtes flottantes (11 et 12)', 'os', milieu=1), key=lambda c: c.vertices[:, 1].mean())
-    os2 = [au_milieu(x, 1, 7) for x in ('Vertèbres cervicales (C3 à C7)', 'Axis (C2)', 'Atlas (C1)')] + [('Vertèbres lombaires (L1 à L5)', 'o', v, 1, None, None, j, None) for j, v in enumerate(lo)] + [('Vertèbres thoraciques (T1 à T12)', 'o', v, 1, None, None, min(5 + j, 7), None) for j, v in enumerate(th)] + [('Côtes flottantes (11 et 12)', 'o', v, 1, None, None, 5 + j // 2, None) for j, v in enumerate(fl_)] + [au_milieu(x, 1, 7) for x in ('Vraies côtes (1 à 7)', 'Fausses côtes (8 à 10)', 'Cartilages des côtes', 'Sternum')] + [au_milieu(x, 0, 0) for x in ('Os coxaux (bassin)', 'Sacrum', 'Coccyx')]
-    # la paroi du ventre suit la colonne ; elle se plisse devant, là où tout se rapproche
-    L = os2 + suivre(['Muscle droit de l’abdomen', 'Muscle oblique externe', 'Muscle oblique interne'], 'f', ch, K, CL_) + suivre(['Muscle ilio-costal', 'Muscle longissimus', 'Muscles multifides et petits muscles vertébraux', 'Muscle carré des lombes'], 'e', ch, K, CL_)
-    ecrire('dos', K, L, suivre(['Muscle transverse de l’abdomen', 'Muscle épineux', 'Muscles dentelés postérieurs', 'Muscles semi-épineux', 'Muscle grand dorsal', 'Muscle dentelé antérieur', 'Muscle ilio-psoas'], 'n', ch, K, CL_), peau(lambda c: (c[:, 1] > .74) & (c[:, 1] < 1.47) & (abs(c[:, 0]) < .185)), lambda V: (*ch(V, 1.8), 0), lambda V, w: S(V[:, 1], .76, .86) * (1 - S(V[:, 1], 1.38, 1.46)) * (1 - S(abs(V[:, 0]), .150, .182)))
+if 'dos' in FAIRE:          # bassin fixe ; une articulation par disque, de L5-S1 à T4-T5 ; chaque côte part de sa vertèbre et arrive au sternum
+    D_ = dis(); D_ = D_[D_[:, 1] > .95][:14]; Cx = [[0, y, z] for x, y, z in D_]; print(len(Cx), 'disques', np.round(Cx, 3).tolist())
+    lom = np.array([14.7, 22, 21.5, 22.4, 19.3]); tho = np.array([3.5, 3, 2.7, 2.3, 2, 1.9, 1.8, 1.7, 1.6]); pf = np.r_[lom * 51 / lom.sum(), tho * 21 / tho.sum()]; px = np.r_[lom * 25 / lom.sum(), tho * 9 / tho.sum()]     # lombaires 51 et 25 degrés, thorax 21 et 9 (mesures publiées)
+    CL_ = [-34 / 72, -.24, 0, .25, .5, .75, 1]; K = dict(M=72, sy=1, k=CL_, j=[dict(c=c, a=[1, 0, 0], p=j - 1, t=[[-34 / 72, -round(float(px[j]), 2)], [0, 0], [1, round(float(pf[j]), 2)]]) for j, c in enumerate(Cx)]); ch = Chaine(Cx, [.015] * 6 + [.013] * 8); KK = {**K, 'j': [dict(j, a=U(j['a'])) for j in K['j']]}
+    ordre = lambda n: sorted(morceaux(n, 'os', milieu=1), key=lambda c: c.vertices[:, 1].mean()); lo = ordre('Vertèbres lombaires (L1 à L5)'); th = ordre('Vertèbres thoraciques (T1 à T12)'); bout_ = [v for v in th if len(v.vertices) < 60]; th = [v for v in th if len(v.vertices) >= 60]; cen = lambda v: v.vertices.mean(0)
+    jv = [(v, min(5 + j, 13)) for j, v in enumerate(th)] + [(b, 5 + int(np.argmin([cKDTree(v.vertices).query(b.vertices)[0].min() for v in th]))) for b in bout_]
+    def pose(V, j, c): A = np.zeros((len(V), 4)); A[:, 0] = 255; A[:, 1:3] = 128; return plie(np.array(V, float), np.zeros((len(V), 3)), A, np.full(len(V), j), KK, c)
+    cot = sorted([(n, c) for n in ('Côtes flottantes (11 et 12)', 'Fausses côtes (8 à 10)', 'Vraies côtes (1 à 7)') for c in morceaux(n, 'os')], key=lambda x: x[1].vertices[x[1].vertices[:, 2].argmin(), 1]); assert len(cot) == 12
+    ster = gauche('Sternum', 'os', milieu=1); sb = ster.vertices.mean(0)
+    # tête : le point de la côte le plus près de la colonne ; bout : le plus loin en suivant la côte
+    R_ = []
+    for r, (n, c) in enumerate(cot): V = c.vertices; te = V[V[:, 0] < V[:, 0].min() + .012] if r > 1 else V[V[:, 0] < V[:, 0].min() + .010]; te = te[te[:, 2] < 0].mean(0) if (te[:, 2] < 0).any() else te.mean(0); bo = V[V[:, 2] > V[:, 2].max() - .012].mean(0); R_.append((n, c, min(5 + r, 13), te, bo))
+    from scipy.optimize import minimize; from scipy.spatial.transform import Rotation as Ro
+    def stern(X, p): return (X - sb) @ Ro.from_rotvec([p[0], 0, 0]).as_matrix().T + sb + [0, p[1], p[2]]
+    PS, ps = [], np.zeros(3)
+    for c in sorted(CL_, key=lambda c: (c < 0, abs(c))):        # le sternum se place pour que les côtes 1 à 7 gardent leur longueur
+        if c == CL_[1]: ps = np.zeros(3)
+        A_ = pose(ster.vertices[::20], 13, c); B_ = ster.vertices[::20]
+        def cout(p): return sum((np.linalg.norm(stern(bo[None], p)[0] - pose(te[None], j, c)[0]) - np.linalg.norm(bo - te)) ** 2 for n, m, j, te, bo in R_[5:]) * 1e5 + 1.2e2 * ((stern(B_, p) - A_) ** 2).sum(1).mean() * 10
+        ps = minimize(cout, ps, method='Nelder-Mead', options=dict(maxiter=900, xatol=1e-6, fatol=1e-9)).x; PS.append((c, ps)); print('clé %.2f sternum %.0f degrés, côtes étirées de %.1f mm au plus' % (c, np.degrees(ps[0]), max(abs(np.linalg.norm(stern(bo[None], ps)[0] - pose(te[None], j, c)[0]) - np.linalg.norm(bo - te)) for n, m, j, te, bo in R_[5:]) * 1000))
+    PS = dict(PS); suitS = [0, 0, .15, .35, .6, 1, 1, 1, 1, 1, 1, 1]
+    def cote(r, c):                 # rotation rigide qui met la tête sur sa vertèbre et le bout vers le sternum
+        n, m, j, te, bo = R_[r]; V = m.vertices; V1 = pose(V, j, c); t1, b1 = pose(np.array([te, bo]), j, c); vis = b1 * (1 - suitS[r]) + stern(bo[None], PS[c])[0] * suitS[r]; a, b = b1 - t1, vis - t1; x = np.cross(a, b); l = np.linalg.norm(x); th_ = np.arctan2(l, a @ b)
+        return t1 + Ro.from_rotvec(x / (l + 1e-12) * th_).apply(V1 - t1) * 1. + ((vis - t1) - Ro.from_rotvec(x / (l + 1e-12) * th_).apply(a)) * np.clip(((V - te) @ (bo - te)) / ((bo - te) @ (bo - te)), 0, 1)[:, None]
+    def elem(n, m, w, i, Y): V = m.vertices; A = np.zeros((len(V), 4)); A[:, 0] = 255 * w; A[:, 1:3] = 128; I_ = np.full(len(V), i); return (n, 'o', m, w, None, None, i, None, np.array([y - plie(V, V * 0, A, I_, KK, c) for y, c in zip(Y, CL_)]), np.array([muscles.normales(y, m.faces) for y in Y]), [1.] * len(CL_))
+    YR = [[cote(r, c) for c in CL_] for r in range(12)]; YS = [stern(ster.vertices, PS[c]) for c in CL_]; os2 = [elem(R_[r][0], R_[r][1], 1, R_[r][2], YR[r]) for r in range(12)] + [elem('Sternum', ster, 1, 13, YS)]
+    os3 = [(R_[r][1], None, 1, YR[r]) for r in range(12)] + [(ster, None, 1, YS)]
+    rig = [('Vertèbres lombaires (L1 à L5)', 'o', v, 1, None, None, j, None) for j, v in enumerate(lo)] + [('Vertèbres thoraciques (T1 à T12)', 'o', v, 1, None, None, j, None) for v, j in jv] + [au_milieu(x, 1, 13) for x in ('Vertèbres cervicales (C3 à C7)', 'Axis (C2)', 'Atlas (C1)')] + [au_milieu(x, 0, 0) for x in ('Os coxaux (bassin)', 'Sacrum', 'Coccyx')]
+    os3 += [(x[2], x[6], x[3], None) for x in rig]
+    ca = gauche('Cartilages des côtes', 'os'); wc, ic = ch(ca.vertices); car = accroche([('Cartilages des côtes', 'o', ca, wc, None, None, ic, None)], K, CL_, os3, .010); os4 = os3 + [(ca, None, 1, [plie(ca.vertices, ca.vertices * 0, np.stack([(wc * 255).round(), wc * 0 + 128, wc * 0 + 128, wc * 0], 1), ic, KK, c) + car[0][8][q] for q, c in enumerate(CL_)])]
+    P2 = suivre(['Muscle droit de l’abdomen', 'Muscle oblique externe', 'Muscle oblique interne'], 'f', ch, K, CL_) + suivre(['Muscle ilio-costal', 'Muscle longissimus', 'Muscles multifides et petits muscles vertébraux', 'Muscle carré des lombes'], 'e', ch, K, CL_) + suivre(['Muscle transverse de l’abdomen', 'Muscle épineux', 'Muscles dentelés postérieurs', 'Muscles semi-épineux', 'Muscle grand dorsal', 'Muscle dentelé antérieur', 'Muscle ilio-psoas', 'Muscles intercostaux externes'], 'n', ch, K, CL_)
+    A_, B_ = scinder(rig + os2 + car + accroche(P2, K, CL_, os4, .010))
+    ecrire('dos', K, A_, B_, peau(lambda c: (c[:, 1] > .74) & (c[:, 1] < 1.47) & (abs(c[:, 0]) < .185)), lambda V: (*ch(V, 1.8), 0), lambda V, w: S(V[:, 1], .76, .86) * (1 - S(V[:, 1], 1.38, 1.46)) * (1 - S(abs(V[:, 0]), .150, .182)))
 if 'machoire' in FAIRE:     # le condyle tourne et avance en même temps : cela revient à tourner autour d'un point 32 mm plus bas (mesure publiée)
     ma = gauche('Mandibule', 'os', milieu=1); mv = ma.vertices; co = mv[(mv[:, 1] > 1.572) & (mv[:, 0] > 0)].mean(0); C = [0, co[1] - .0324, co[2]]; de = morceaux('Dents', 'os', milieu=1); bas = trimesh.util.concatenate([d for d in de if d.vertices[:, 1].mean() < 1.532]); hau = trimesh.util.concatenate([d for d in de if d.vertices[:, 1].mean() >= 1.532]); print('condyle', co.round(3), len(de))
     inc = bas.vertices[bas.vertices[:, 1] > bas.vertices[:, 1].max() - .02]; inc = np.array([[0, 1.5285, .083]]); R0 = np.linalg.norm(inc[0] - C); an = np.degrees(2 * np.arcsin(.0485 / 2 / R0)); print('angle', an); CL_ = [0, .25, .5, .75, 1]
@@ -378,8 +439,8 @@ if 'machoire' in FAIRE:     # le condyle tourne et avance en même temps : cela 
     tous_ = lambda V: V[:, 0] > -9; mob = lambda V: S(np.minimum((1.553 - V[:, 1]) / .02, 1), 0, 1) * 1.
     G2 = dict(do=.006, di=.006)
     sps = sp('Muscle masséter', [CR], [MA], [(ma, 0, 1)], haut(1.558), bas_(1.545), jeu=.7, do=.008, di=.008) + sp('Muscle temporal', [CR], [MA], [(cr, None, 1)], haut(1.592), bas_(1.575), jeu=.7, do=.008, di=.008) + sp('Muscle ptérygoïdien médial', [CR], [MA], [], haut(1.555), bas_(1.54), do=.008, di=.008) + sp('Muscle ptérygoïdien latéral', [CR], [MA], [], lambda V: V[:, 2] > .026, lambda V: V[:, 2] < .016, do=.008, di=.008)
-    sps += sp('Muscles digastrique et stylo-hyoïdien', [CR, HY], [MA], [], lambda V: V[:, 2] < .043, lambda V: V[:, 2] > .058, do=.05, di=.014) + sp('Plancher de la bouche', [HY], [MA], [], lambda V: V[:, 2] < .045, lambda V: V[:, 2] > .055, brut=1, do=.02, di=.010)
-    A_, B_ = scinder(calcul(K, [au_milieu(x, 0, 0) for x in CRANE + ['Vertèbres cervicales (C3 à C7)', 'Atlas (C1)', 'Axis (C2)']] + [au_milieu('Os hyoïde', .4, 0), ('Mandibule', 'o', ma, 1, None, None, 0, None), ('Dents', 'o', bas, 1, None, None, 0, None), ('Dents', 'o', hau, 0, None, None, 0, None)] + [muscle('Muscle ptérygoïdien latéral', 'f', lambda V: S(-V[:, 2], -.03, -.012)), muscle('Muscles digastrique et stylo-hyoïdien', 'f', lambda V: S(V[:, 2], .035, .06))] + [muscle(n, 'e', lambda V, a=a, b=b: 1 - S(V[:, 1], a, b)) for n, a, b in (('Muscle masséter', 1.525, 1.565), ('Muscle temporal', 1.565, 1.60), ('Muscle ptérygoïdien médial', 1.53, 1.565))] + autres(['Plancher de la bouche'], lambda V: S(V[:, 2], .04, .06)) + autres(['Muscle sterno-cléido-mastoïdien', 'Muscles prévertébraux du cou'], lambda V: V[:, 0] * 0), sps, CL_))
+    sps += sp('Plancher de la bouche', [HY], [MA], [], lambda V: V[:, 2] < .045, lambda V: V[:, 2] > .055, brut=1, do=.02, di=.010)
+    A_, B_ = scinder(calcul(K, [au_milieu(x, 0, 0) for x in CRANE + ['Vertèbres cervicales (C3 à C7)', 'Atlas (C1)', 'Axis (C2)']] + [au_milieu('Os hyoïde', .4, 0), ('Mandibule', 'o', ma, 1, None, None, 0, None), ('Dents', 'o', bas, 1, None, None, 0, None), ('Dents', 'o', hau, 0, None, None, 0, None)] + [muscle('Muscle ptérygoïdien latéral', 'f', lambda V: S(-V[:, 2], -.03, -.012))] + accroche([muscle('Muscles digastrique et stylo-hyoïdien', 'f', lambda V: S(V[:, 2], .035, .06))], K, CL_, [(cr, None, 1, None), (ma, 0, 1, None), (HY[1], 0, .4, None)], .006) + [muscle(n, 'e', lambda V, a=a, b=b: 1 - S(V[:, 1], a, b)) for n, a, b in (('Muscle masséter', 1.525, 1.565), ('Muscle temporal', 1.565, 1.60), ('Muscle ptérygoïdien médial', 1.53, 1.565))] + autres(['Plancher de la bouche'], lambda V: S(V[:, 2], .04, .06)) + autres(['Muscle sterno-cléido-mastoïdien', 'Muscles prévertébraux du cou'], lambda V: V[:, 0] * 0), sps, CL_))
     # joue et menton : la peau suit la mâchoire sous la ligne des lèvres
     def pj(V): lig = np.interp(V[:, 2], [.0, .05, .085], [1.545, 1.535, 1.532]); return S(lig - V[:, 1], -.004, .010) * S(V[:, 2], -.02, .02) * S(V[:, 1], 1.44, 1.495), 0, 0
     ecrire('machoire', K, A_, B_, peau(lambda c: (c[:, 1] > 1.42) & (abs(c[:, 0]) < .11)), pj, lambda V, w: S(V[:, 1], 1.43, 1.50))

@@ -1,5 +1,5 @@
 {
- "version": "1.43.0",
+ "version": "1.44.0",
  "base": "https://qapinext-john.github.io/atlas-corps/",
  "apkMin": 1,
  "files": {
@@ -8,8 +8,8 @@
    "s": 83938
   },
   "app.js": {
-   "h": "64a74563dd0184df46daa3ecac33288ab2ca815bf97180f7905233da58cb1a16",
-   "s": 233510
+   "h": "b1996d1ac7fd9b0fc482953a89c5c65b04ca8c8b0a95aeecb2b561f0e4c5ae50",
+   "s": 233527
   },
   "arteres.json": {
    "h": "bf743723c1d6d2823ee8a663d855c4f1cc02f6b36b452e7c0f9816664846754e",
@@ -152,12 +152,12 @@
    "s": 1145693
   },
   "mouv-cou-plus.json": {
-   "h": "f9f03e307c1fceea701fd9952ca60c97965688bd65ed230583154ad64920ca66",
-   "s": 132152
+   "h": "9ad1f0af03af4130acfb18f7eb7eae88bada7a4d2dace03f1c9ca91fc1cc411d",
+   "s": 388027
   },
   "mouv-cou.json": {
-   "h": "d56cb9467c842b8789bca8dc9abd0af7177e654c8e650ab82882f840be110c95",
-   "s": 1861439
+   "h": "21b4e5674bc9cbeb7ea117925597406bf3490f99c001a4ca152d5323c3f303ad",
+   "s": 2656750
   },
   "mouv-coude-plus.json": {
    "h": "6806475936117692c7616bd86a9dfc402f839bcdccc8124509b4013e1c4b85e6",
@@ -168,20 +168,20 @@
    "s": 1375975
   },
   "mouv-dos-plus.json": {
-   "h": "92e37a850008e6642e516e7f29b4ca231656e85ddba973522af6bdc2c88b2fde",
-   "s": 193634
+   "h": "444026a37040a691175b324b57b3412ca0b0bd969611a983c5c5d15b772106d6",
+   "s": 881552
   },
   "mouv-dos.json": {
-   "h": "0b76093a6d7ad44e9fc88d9cf17ec2cf482ed37f21eb1b34ae01500768982cf6",
-   "s": 1512295
+   "h": "9282acfe166114d411ce3d863a0a57eda4692cfd96a3a1228b285102d1c82af2",
+   "s": 2975734
   },
   "mouv-epaule-plus.json": {
    "h": "41d413c89772abb73ae871049841b4a3dcf22d6318cb4ecca5763599d0e6087c",
    "s": 613392
   },
   "mouv-epaule.json": {
-   "h": "adaa591ffc6c82d866faeaa71a9ff9214dbf29fe916fafde803d3b3ac3b787bd",
-   "s": 2679131
+   "h": "8bd0bce7ab5f94800364e6bfe702134d1c06113f0a06816ddd69c9b834297fc4",
+   "s": 2679130
   },
   "mouv-genou-plus.json": {
    "h": "958041910ce1bd65e8d5a0aeeeb807943de767dd45ea0b68d92a85d278e69314",
@@ -192,36 +192,36 @@
    "s": 1717805
   },
   "mouv-hanche-plus.json": {
-   "h": "2594ea05e9bda7f22309684b5697fdc262a0f2c6470fb7087521f8f3bd4a17c1",
+   "h": "a4d62f9d25a8173fd1585667b56c9741060794995baec4c0a3844d9d5ad33d66",
    "s": 1104010
   },
   "mouv-hanche.json": {
-   "h": "31f12bfb6ba6ad45906dec6892d733e94c6fdafc1d3e21490f00bce82396b26c",
-   "s": 2202067
+   "h": "d67e609496ca2695de5dcaa3ffcf5c6156c6b4aa32e8a66815797c5d8501a668",
+   "s": 2202294
   },
   "mouv-machoire-plus.json": {
    "h": "05345fd8d0b3271ecf143286940e66941e68fc1d77eb03d810935c81a3bf0de7",
    "s": 60523
   },
   "mouv-machoire.json": {
-   "h": "1d593a90d8fdff1aa31ec40af8a017552eb7ecb150b12d2364bdcdba6dfd4213",
-   "s": 1138885
+   "h": "3e09a9ffdeb9dba8fbeb9292c3fc3cee6cbcf058dd67727298a7587a73282ab1",
+   "s": 1138919
   },
   "mouv-main-plus.json": {
-   "h": "3a832c6aa140f34de05f9b6c1b26edf60b9fcdd3c0d05d5d2b41579ec6c86cd9",
-   "s": 154832
+   "h": "2ad1055aa002430322465b5a5f9eda333e45d2fa0c02083a876f6634e4168035",
+   "s": 213773
   },
   "mouv-main.json": {
-   "h": "60da4d0fdfbcf3ce49e2d8e518905753f114586236f7683cb5a0dbc486bd9b12",
-   "s": 630554
+   "h": "ab0ce30883b20e7b222418137f88bc38e4a0c3de3f4a15433a952a05bf572c39",
+   "s": 693701
   },
   "mouv-poignet-plus.json": {
    "h": "eef1c9324bdc83da2ea01960c07af352afa2a06ce7a0e8806e019d23ac5a10aa",
    "s": 353326
   },
   "mouv-poignet.json": {
-   "h": "fc97a18c339fb3ea3e418b0fd9f44f5567fab13565c30e344059e2ee4a7e335a",
-   "s": 1323180
+   "h": "1857a38ad40bcf133ea4cddbff9a8652e1c875fa8b36d3f426f7ef4d259ba113",
+   "s": 1323362
   },
   "muscles.json": {
    "h": "e994d8c9da4c715827c1ad347767113e5b01e8e9617b5f347e2483d56f066d04",
@@ -284,8 +284,8 @@
    "s": 2510975
   },
   "sain.json": {
-   "h": "f158b593645cf729e0f5eedc5c4d344507fb9eafb806b840b785bef90db8a75f",
-   "s": 56155
+   "h": "7dc2cea132a7ff257e04271b24bd71350bc5252c76542c733194a10f0494712d",
+   "s": 56981
   },
   "sw.js": {
    "h": "02bec39a02dcdcdff23a4e165b681c452e0b904f6a30e2d69aec2106737b221a",
@@ -308,8 +308,8 @@
    "s": 603445
   },
   "vues.json": {
-   "h": "6887783908ef6e3ce78a131afb23c73a81d8d9c3497244f381733b613f358d0f",
-   "s": 450417
+   "h": "db1c80b1a56c678fb421f37d4611cc6ebe2f9389a21a050827757f36e9d87581",
+   "s": 450241
   }
  }
 }

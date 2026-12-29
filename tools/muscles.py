@@ -128,7 +128,7 @@ def calculer(specs, cles, mouv, axe0, essai=None):
     M_ = []
     for sp in specs:
         V = sp['m'].vertices; masque = lambda L, f, d: (np.min([os3(o[1])[2].query(V)[0] for o in L], 0) < d) & f(V)
-        o = masque(sp['o'], sp['fo'], sp.get('do', .007)) if sp['o'] else sp['fo'](V); i = sp['fi'](V) if sp.get('mere') is not None or not sp['i'] else masque(sp['i'], sp['fi'], sp.get('di', .007)); s = Muscle(sp['m'], o & ~i, i, sp.get('uni', 0)); s.sp = sp; M_.append(s); s.axe = np.array(axe0, float); s.out = []; print('  ', sp['n'], len(V), 'attaches', o.sum(), i.sum(), 'fibres', len(s.P0), flush=True)
+        o = masque(sp['o'], sp['fo'], sp.get('do', .007)) if sp['o'] else sp['fo'](V); i = sp['fi'](V) if sp.get('mere') is not None or not sp['i'] else masque(sp['i'], sp['fi'], sp.get('di', .007)); s = Muscle(sp['m'], o & ~i, i, sp.get('uni', 0)); s.sp = sp; M_.append(s); s.axe = np.array(axe0, float); s.out = []; print('  ', sp['n'], len(V), 'attaches', o.sum(), i.sum(), 'fibres', len(s.P0), ['', 'RIGIDE insertion', 'RIGIDE origine'][s.rig], V.min(0).round(3), V.max(0).round(3), flush=True)
     def attache(L, k):
         if len(L) == 1: return mouv(L[0][2], L[0][3], k)
         def f(X): q = np.argmin([os3(o[1])[2].query(X)[0] for o in L], 0); return np.where((q == 0)[:, None], mouv(L[0][2], L[0][3], k)(X), sum((q == z)[:, None] * mouv(L[z][2], L[z][3], k)(X) for z in range(1, len(L)))) 
@@ -162,10 +162,10 @@ def calculer(specs, cles, mouv, axe0, essai=None):
                     x0, x1, e0 = x1, x1 - e1 * (x1 - x0) / (e1 - e0), e1
                 s.dh = x1
             else: y = s.poser(ob, (fO, lambda e, RO=RO: e @ RO.T), (fI, 0), s.axe, t, pou)
-            if essai and sp['i'] and essai[0] in [o[2] for o in sp['i']]:    # bras de levier comme dans les publications : on tourne la seule articulation étudiée de 3 degrés de chaque côté
-                ja, ce, ax = essai; pa = mouv(ja, 0, k); ck, ak = pa(np.array([ce]))[0], pa(np.array([ce, ce + ax])); ak = ak[1] - ak[0]; l_ = []
+            if essai and sp['i'] and any(o[2] is not None and o[2] >= essai[0] for o in sp['i']):    # bras de levier comme dans les publications : on tourne la seule articulation étudiée de 3 degrés de chaque côté
+                ja, ce, ax = essai; pa = mouv(ja, 0, k); mo = lambda j: j is not None and j >= ja; pj = [c[1] for c in sp.get('pou', [])] + [c[1] for c in sp.get('pouy', [])]; ck, ak = pa(np.array([ce]))[0], pa(np.array([ce, ce + ax])); ak = ak[1] - ak[0]; l_ = []
                 for dt in (-.0524, .0524):
-                    tn = lambda X: ck + rotv(X - ck, ak, dt); o2 = [(tn(B), rotv(BN, ak, dt), cKDTree(tn(B))) if j == ja else o_ for (B, BN, T), o_, (m, j, w) in zip(ob, ob, sp['obs'])] + ob[len(sp['obs']):]; P = s.tendre(s.Tp, s.a_, tn(s.b_), o2, s.mg, pou=pou); l_.append(np.linalg.norm(np.diff(P, axis=1), axis=2).sum(1))
+                    tn = lambda X: ck + rotv(X - ck, ak, dt); o2 = [(tn(B), rotv(BN, ak, dt), cKDTree(tn(B))) if j is not None and j >= ja else o_ for (B, BN, T), o_, (m, j, w) in zip(ob, ob, sp['obs'])] + ob[len(sp['obs']):]; P = s.tendre(s.Tp, tn(s.a_) if mo(sp['o'][0][2]) else s.a_, tn(s.b_), o2, s.mg, pou=[tn(p) if mo(j) else p for p, j in zip(pou, pj)]); l_.append(np.linalg.norm(np.diff(P, axis=1), axis=2).sum(1))
                 s.lev = getattr(s, 'lev', {}); s.lev[k] = (l_[0] - l_[1]) / .1048 * 100
             s.out.append((q, y, normales(y, s.F), s.L, float(s.vr.min()), float(s.vr.max()), s.gon))
     for s in M_: s.out.sort(key=lambda t: t[0])
